@@ -442,14 +442,15 @@ function Korridor({ gruppe }: { gruppe: Muskelgruppe }) {
 function Legende({ faerbung }: { faerbung: Faerbung }) {
   const eintraege = faerbung === 'frische'
     ? [
-        { farbe: '#ef4444', text: 'belastet' },
-        { farbe: '#facc15', text: 'erholt sich' },
-        { farbe: '#22c55e', text: 'bereit' },
+        // Dieselben Werte wie SKALA_FRISCHE und SKALA_ABDECKUNG im Modell.
+        { farbe: '#e0523a', text: 'belastet' },
+        { farbe: '#ffb000', text: 'erholt sich' },
+        { farbe: '#8fe3a0', text: 'bereit' },
       ]
     : [
-        { farbe: '#39414f', text: 'kommt nicht dran' },
-        { farbe: '#2b7fd4', text: 'arbeitet mit' },
-        { farbe: '#5eb2ff', text: 'Hauptziel' },
+        { farbe: '#6d5f4e', text: 'kommt nicht dran' },
+        { farbe: '#e09a12', text: 'arbeitet mit' },
+        { farbe: '#ffe066', text: 'Hauptziel' },
       ];
   return (
     <div className="legende">
@@ -464,8 +465,8 @@ function Legende({ faerbung }: { faerbung: Faerbung }) {
 }
 
 function farbeFrische(wert: number): string {
-  if (wert >= 0.8) return '#22c55e';
-  if (wert >= 0.6) return '#4ade80';
-  if (wert >= 0.35) return '#facc15';
-  return '#ef4444';
+  if (wert >= 0.8) return '#8fe3a0';
+  if (wert >= 0.6) return '#b9d97a';
+  if (wert >= 0.35) return '#ffb000';
+  return '#e0523a';
 }

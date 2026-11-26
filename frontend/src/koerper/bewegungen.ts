@@ -11,6 +11,19 @@
  * Eine Bewegung ist ein Paar aus zwei Stellungen. Dazwischen wird
  * interpoliert und wieder zurueck. Die Rotationen stehen in Grad, weil man
  * sie so von Hand nachbessern kann, ohne zu rechnen.
+ *
+ * Achsen: x ist vorne-hinten (negativ heisst nach vorne, wie beim
+ * Frontheben), z ist seitlich in der Koerperebene. Die linke Seite liegt bei
+ * x > 0, deshalb fuehrt z POSITIV den linken Arm nach aussen (Seitheben links
+ * +88, rechts -88). Bis 2026-11-22 stand es ueberall umgekehrt: beim
+ * Seitheben kreuzten die Arme vor der Brust, beim Klimmzug verschwanden sie im
+ * Rumpf. Nachgerechnet ueber die Handposition, nicht am Bild geraten. Der Ellenbogen
+ * ist ein Scharnier um x: Armbeugen ist Unterarm x negativ. Bis 2026-11-22
+ * beugten fast alle Muster den Unterarm um z, und die Figur klappte beim
+ * Bizepscurl die Unterarme vor den Bauch und hielt beim Bankdruecken die Haende
+ * flach neben dem Kopf. Aufgefallen ist das erst an den Uebungsbildern. Um z
+ * ist nur richtig, wenn Ober- und Unterarm in der Koerperebene bleiben
+ * (Schulterdruecken, Klimmzug mit weitem Griff).
  */
 
 import type { KnochenId } from './skelett';
@@ -31,8 +44,8 @@ export interface Bewegung {
 }
 
 const NEUTRAL_ARME: Pose = {
-  oberarm_l: [0, 0, -8],
-  oberarm_r: [0, 0, 8],
+  oberarm_l: [0, 0, 8],
+  oberarm_r: [0, 0, -8],
 };
 
 export const BEWEGUNGEN: Record<string, Bewegung> = {
@@ -41,13 +54,15 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     lage: 'liegend_rueck',
     dauer: 1100,
     hinweis: 'Absenken bis die Brust gedehnt ist, dann wegdrücken.',
+    // Oben: Arme gestreckt zur Decke. Unten: Oberarme seitlich, Unterarme
+    // senkrecht über dem Ellenbogen.
     start: {
-      oberarm_l: [0, 0, -78], oberarm_r: [0, 0, 78],
+      oberarm_l: [-86, 0, 10], oberarm_r: [-86, 0, -10],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
     },
     ende: {
-      oberarm_l: [0, 0, -58], oberarm_r: [0, 0, 58],
-      unterarm_l: [0, 0, -74], unterarm_r: [0, 0, 74],
+      oberarm_l: [0, 0, 66], oberarm_r: [0, 0, -66],
+      unterarm_l: [-90, 0, 0], unterarm_r: [-90, 0, 0],
       brustkorb: [4, 0, 0],
     },
   },
@@ -56,12 +71,12 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     dauer: 1100,
     hinweis: 'Wie horizontales Drücken, nur schräg nach oben.',
     start: {
-      oberarm_l: [-22, 0, -74], oberarm_r: [-22, 0, 74],
+      oberarm_l: [-108, 0, 10], oberarm_r: [-108, 0, -10],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
     },
     ende: {
-      oberarm_l: [-14, 0, -56], oberarm_r: [-14, 0, 56],
-      unterarm_l: [0, 0, -70], unterarm_r: [0, 0, 70],
+      oberarm_l: [-22, 0, 60], oberarm_r: [-22, 0, -60],
+      unterarm_l: [-96, 0, 0], unterarm_r: [-96, 0, 0],
     },
   },
   druecken_vertikal: {
@@ -69,27 +84,33 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     dauer: 1100,
     hinweis: 'Von Ohrhöhe gerade nach oben, Rippen unten lassen.',
     start: {
-      oberarm_l: [0, 0, -96], oberarm_r: [0, 0, 96],
-      unterarm_l: [0, 0, -92], unterarm_r: [0, 0, 92],
+      oberarm_l: [0, 0, 96], oberarm_r: [0, 0, -96],
+      unterarm_l: [0, 0, 92], unterarm_r: [0, 0, -92],
     },
     ende: {
-      oberarm_l: [0, 0, -166], oberarm_r: [0, 0, 166],
+      oberarm_l: [0, 0, 166], oberarm_r: [0, 0, -166],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
     },
   },
+  // Aufrecht im Stütz am Barren, nicht 'stuetz' (das ist die Planke): mit
+  // der Planke lag die Figur bei Dips fast waagerecht.
   dip: {
-    lage: 'stuetz',
+    lage: 'haengend',
     dauer: 1200,
     hinweis: 'Bis die Oberarme waagerecht sind, nicht tiefer.',
     start: {
-      oberarm_l: [4, 0, -6], oberarm_r: [4, 0, 6],
+      oberarm_l: [0, 0, 8], oberarm_r: [0, 0, -8],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
       brustkorb: [6, 0, 0],
+      oberschenkel_l: [-12, 0, 0], oberschenkel_r: [-12, 0, 0],
+      unterschenkel_l: [70, 0, 0], unterschenkel_r: [70, 0, 0],
     },
     ende: {
-      oberarm_l: [-28, 0, -6], oberarm_r: [-28, 0, 6],
-      unterarm_l: [0, 0, -86], unterarm_r: [0, 0, 86],
-      brustkorb: [14, 0, 0],
+      oberarm_l: [72, 0, 8], oberarm_r: [72, 0, -8],
+      unterarm_l: [-80, 0, 0], unterarm_r: [-80, 0, 0],
+      brustkorb: [16, 0, 0],
+      oberschenkel_l: [-12, 0, 0], oberschenkel_r: [-12, 0, 0],
+      unterschenkel_l: [70, 0, 0], unterschenkel_r: [70, 0, 0],
     },
   },
 
@@ -99,13 +120,15 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     dauer: 1300,
     hinweis: 'Schulterblätter zuerst nach unten, dann die Arme beugen.',
     start: {
-      oberarm_l: [0, 0, -168], oberarm_r: [0, 0, 168],
+      oberarm_l: [0, 0, 168], oberarm_r: [0, 0, -168],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
       brustkorb: [0, 0, 0],
     },
+    // Oben: Ellenbogen schräg nach unten-außen, Unterarme senkrecht zur
+    // Stange. Beides in der Körperebene, deshalb hier die z-Achse.
     ende: {
-      oberarm_l: [0, 0, -128], oberarm_r: [0, 0, 128],
-      unterarm_l: [0, 0, -122], unterarm_r: [0, 0, 122],
+      oberarm_l: [0, 0, 52], oberarm_r: [0, 0, -52],
+      unterarm_l: [0, 0, 128], unterarm_r: [0, 0, -128],
       brustkorb: [-8, 0, 0],
     },
   },
@@ -115,13 +138,13 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     hinweis: 'Ellenbogen zur Hüfte führen, Schulterblätter zusammen.',
     start: {
       brustkorb: [36, 0, 0],
-      oberarm_l: [-34, 0, -6], oberarm_r: [-34, 0, 6],
+      oberarm_l: [-34, 0, 6], oberarm_r: [-34, 0, -6],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
     },
     ende: {
       brustkorb: [34, 0, 0],
-      oberarm_l: [22, 0, -8], oberarm_r: [22, 0, 8],
-      unterarm_l: [0, 0, -96], unterarm_r: [0, 0, 96],
+      oberarm_l: [40, 0, 8], oberarm_r: [40, 0, -8],
+      unterarm_l: [-84, 0, 0], unterarm_r: [-84, 0, 0],
     },
   },
 
@@ -137,11 +160,11 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
       ...NEUTRAL_ARME,
     },
     ende: {
-      oberschenkel_l: [-88, 0, -6], oberschenkel_r: [-88, 0, 6],
+      oberschenkel_l: [-88, 0, 6], oberschenkel_r: [-88, 0, -6],
       unterschenkel_l: [96, 0, 0], unterschenkel_r: [96, 0, 0],
       fuss_l: [-24, 0, 0], fuss_r: [-24, 0, 0],
       becken: [24, 0, 0], brustkorb: [8, 0, 0],
-      oberarm_l: [-72, 0, -10], oberarm_r: [-72, 0, 10],
+      oberarm_l: [-72, 0, 10], oberarm_r: [-72, 0, -10],
     },
   },
   ausfallschritt: {
@@ -165,13 +188,13 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     hinweis: 'Hüfte nach hinten schieben, Knie fast gestreckt lassen.',
     start: {
       becken: [0, 0, 0], brustkorb: [0, 0, 0],
-      oberarm_l: [0, 0, -4], oberarm_r: [0, 0, 4],
+      oberarm_l: [0, 0, 4], oberarm_r: [0, 0, -4],
     },
     ende: {
       becken: [66, 0, 0], brustkorb: [-6, 0, 0],
       oberschenkel_l: [-8, 0, 0], oberschenkel_r: [-8, 0, 0],
       unterschenkel_l: [14, 0, 0], unterschenkel_r: [14, 0, 0],
-      oberarm_l: [-62, 0, -4], oberarm_r: [-62, 0, 4],
+      oberarm_l: [-62, 0, 4], oberarm_r: [-62, 0, -4],
     },
   },
   wade: {
@@ -192,55 +215,58 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     dauer: 1000,
     hinweis: 'Ellenbogen bleiben am Körper, nur der Unterarm bewegt sich.',
     start: {
-      oberarm_l: [0, 0, -6], oberarm_r: [0, 0, 6],
+      oberarm_l: [0, 0, 6], oberarm_r: [0, 0, -6],
       unterarm_l: [0, 0, 0], unterarm_r: [0, 0, 0],
     },
     ende: {
-      oberarm_l: [-8, 0, -6], oberarm_r: [-8, 0, 6],
-      unterarm_l: [0, 0, -132], unterarm_r: [0, 0, 132],
+      oberarm_l: [-8, 0, 6], oberarm_r: [-8, 0, -6],
+      unterarm_l: [-132, 0, 0], unterarm_r: [-132, 0, 0],
     },
   },
   armstrecken: {
     lage: 'stehend',
     dauer: 1000,
     hinweis: 'Oberarm steht still, der Unterarm streckt sich.',
+    // Oberarm über Kopf; der Unterarm hängt hinter den Kopf. Positiv um x,
+    // weil der Oberarm um fast 180 Grad gedreht ist und vorne damit hinten wird.
     start: {
-      oberarm_l: [0, 0, -164], oberarm_r: [0, 0, 164],
-      unterarm_l: [0, 0, -140], unterarm_r: [0, 0, 140],
+      oberarm_l: [0, 0, 164], oberarm_r: [0, 0, -164],
+      unterarm_l: [140, 0, 0], unterarm_r: [140, 0, 0],
     },
     ende: {
-      oberarm_l: [0, 0, -166], oberarm_r: [0, 0, 166],
-      unterarm_l: [0, 0, -6], unterarm_r: [0, 0, 6],
+      oberarm_l: [0, 0, 166], oberarm_r: [0, 0, -166],
+      unterarm_l: [6, 0, 0], unterarm_r: [6, 0, 0],
     },
   },
   seitheben: {
     lage: 'stehend',
     dauer: 1100,
     hinweis: 'Bis Schulterhöhe, kein Schwung.',
-    start: { oberarm_l: [0, 0, -6], oberarm_r: [0, 0, 6] },
+    start: { oberarm_l: [0, 0, 6], oberarm_r: [0, 0, -6] },
     ende: {
-      oberarm_l: [0, 0, -88], oberarm_r: [0, 0, 88],
-      unterarm_l: [0, 0, -8], unterarm_r: [0, 0, 8],
+      oberarm_l: [0, 0, 88], oberarm_r: [0, 0, -88],
+      unterarm_l: [0, 0, 8], unterarm_r: [0, 0, -8],
     },
   },
   frontheben: {
     lage: 'stehend',
     dauer: 1100,
     hinweis: 'Gerade nach vorne bis Schulterhöhe.',
-    start: { oberarm_l: [0, 0, -6], oberarm_r: [0, 0, 6] },
-    ende: { oberarm_l: [-86, 0, -6], oberarm_r: [-86, 0, 6] },
+    start: { oberarm_l: [0, 0, 6], oberarm_r: [0, 0, -6] },
+    ende: { oberarm_l: [-86, 0, 6], oberarm_r: [-86, 0, -6] },
   },
   fliegende: {
     lage: 'liegend_rueck',
     dauer: 1300,
     hinweis: 'Im Bogen öffnen und schließen, Ellenbogen leicht gebeugt.',
     start: {
-      oberarm_l: [0, 0, -80], oberarm_r: [0, 0, 80],
-      unterarm_l: [0, 0, -14], unterarm_r: [0, 0, 14],
+      oberarm_l: [0, 0, 80], oberarm_r: [0, 0, -80],
+      unterarm_l: [0, 0, 14], unterarm_r: [0, 0, -14],
     },
+    // Geschlossen über der Brust, Arme zur Decke (vorher entlang des Körpers).
     ende: {
-      oberarm_l: [0, 0, -6], oberarm_r: [0, 0, 6],
-      unterarm_l: [0, 0, -14], unterarm_r: [0, 0, 14],
+      oberarm_l: [-84, 0, 8], oberarm_r: [-84, 0, -8],
+      unterarm_l: [0, 0, 14], unterarm_r: [0, 0, -14],
     },
   },
   reverse_fly: {
@@ -249,11 +275,11 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     hinweis: 'Vorgebeugt zur Seite öffnen, Schulterblätter zusammen.',
     start: {
       brustkorb: [56, 0, 0],
-      oberarm_l: [-52, 0, -6], oberarm_r: [-52, 0, 6],
+      oberarm_l: [-52, 0, 6], oberarm_r: [-52, 0, -6],
     },
     ende: {
       brustkorb: [56, 0, 0],
-      oberarm_l: [-46, 0, -84], oberarm_r: [-46, 0, 84],
+      oberarm_l: [-46, 0, 84], oberarm_r: [-46, 0, -84],
     },
   },
 
@@ -284,11 +310,11 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     hinweis: 'Aus dem Rumpf drehen, die Hüfte bleibt ruhig.',
     start: {
       brustkorb: [0, -34, 0],
-      oberarm_l: [-72, 0, -10], oberarm_r: [-72, 0, 10],
+      oberarm_l: [-72, 0, 10], oberarm_r: [-72, 0, -10],
     },
     ende: {
       brustkorb: [0, 34, 0],
-      oberarm_l: [-72, 0, -10], oberarm_r: [-72, 0, 10],
+      oberarm_l: [-72, 0, 10], oberarm_r: [-72, 0, -10],
     },
   },
   halten: {
@@ -307,14 +333,14 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     start: {
       oberschenkel_l: [-52, 0, 0], unterschenkel_l: [42, 0, 0],
       oberschenkel_r: [16, 0, 0], unterschenkel_r: [26, 0, 0],
-      oberarm_l: [34, 0, -8], oberarm_r: [-34, 0, 8],
-      unterarm_l: [0, 0, -76], unterarm_r: [0, 0, 76],
+      oberarm_l: [34, 0, 8], oberarm_r: [-34, 0, -8],
+      unterarm_l: [-76, 0, 0], unterarm_r: [-76, 0, 0],
     },
     ende: {
       oberschenkel_l: [16, 0, 0], unterschenkel_l: [26, 0, 0],
       oberschenkel_r: [-52, 0, 0], unterschenkel_r: [42, 0, 0],
-      oberarm_l: [-34, 0, -8], oberarm_r: [34, 0, 8],
-      unterarm_l: [0, 0, -76], unterarm_r: [0, 0, 76],
+      oberarm_l: [-34, 0, 8], oberarm_r: [34, 0, -8],
+      unterarm_l: [-76, 0, 0], unterarm_r: [-76, 0, 0],
     },
   },
   dehnen: {
@@ -323,12 +349,12 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
     hinweis: 'In die Dehnung gehen und dort ruhig atmen.',
     start: {
       brustkorb: [0, 0, 0],
-      oberarm_l: [0, 0, -10], oberarm_r: [0, 0, 10],
+      oberarm_l: [0, 0, 10], oberarm_r: [0, 0, -10],
     },
     ende: {
-      brustkorb: [0, 0, -16],
-      oberarm_l: [0, 0, -158], oberarm_r: [0, 0, 24],
-      unterarm_l: [0, 0, -34], unterarm_r: [0, 0, 10],
+      brustkorb: [0, 0, 16],
+      oberarm_l: [0, 0, 158], oberarm_r: [0, 0, -24],
+      unterarm_l: [0, 0, 34], unterarm_r: [0, 0, -10],
     },
   },
 };

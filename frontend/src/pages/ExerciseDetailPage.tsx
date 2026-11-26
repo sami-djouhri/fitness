@@ -10,6 +10,7 @@ import type {
   Progressionsvorschlag,
 } from '../types';
 import ProgressChart from '../components/ProgressChart';
+import Uebungsbild from '../components/Uebungsbild';
 import { dez, zahl } from '../zahlformat';
 
 /** Wie auf der Körperseite nachgeladen: three.js gehört nicht ins Hauptbündel. */
@@ -24,7 +25,7 @@ export default function ExerciseDetailPage() {
   const [prs, setPrs] = useState<PersonalRecord[]>([]);
   const [strengthLevel, setStrengthLevel] = useState<StrengthLevel | null>(null);
   const [suggestion, setSuggestion] = useState<Progressionsvorschlag | null>(null);
-  const [zeigtBewegung, setZeigtBewegung] = useState(true);
+  const [zeigtModell, setZeigtModell] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showAllHistory, setShowAllHistory] = useState(false);
@@ -163,29 +164,44 @@ export default function ExerciseDetailPage() {
         )}
       </div>
 
-      {/* 1b. Die Bewegung, am Modell vorgeführt.
-           Animiert wird das Bewegungsmuster der Übung, nicht die Übung
-           selbst: 22 Muster decken alle 167 Einträge ab. Eine eigene
-           Keyframe-Spur je Übung hätte bedeutet, dass die letzten fünfzig
-           nie eine bekommen. */}
-      {exercise.muster && (
+      {/* 1b. Die Bewegung: zuerst als Bildstreifen der Figur, das drehbare
+           Modell auf Wunsch. Das Modell lädt three.js und rechnet die Haut;
+           für "wie geht die Übung" reicht das Bild, und es läuft auch auf
+           einem schwachen Telefon flüssig. Animiert wird das Bewegungsmuster
+           der Übung, golden leuchten ihre Muskeln nach Anteil. */}
+      {(exercise.animation || exercise.muster) && (
         <div className="karte" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="karte-kopf" style={{ padding: '12px 14px 0', marginBottom: 0 }}>
             <strong>Bewegung</strong>
-            <button className="knopf-flach" onClick={() => setZeigtBewegung(!zeigtBewegung)}>
-              {zeigtBewegung ? 'anhalten' : 'abspielen'}
-            </button>
+            <div className="segment klein" role="group" aria-label="Darstellung">
+              {exercise.animation && (
+                <button className={!zeigtModell ? 'aktiv' : ''} aria-pressed={!zeigtModell}
+                        onClick={() => setZeigtModell(false)}>Ablauf</button>
+              )}
+              {exercise.muster && (
+                <button className={zeigtModell ? 'aktiv' : ''} aria-pressed={zeigtModell}
+                        onClick={() => setZeigtModell(true)}>3D</button>
+              )}
+            </div>
           </div>
-          <Suspense fallback={<div className="skeleton" style={{ height: 320, margin: 12 }} />}>
-            <Koerpermodell
-              werte={Object.fromEntries(
-                Object.entries(exercise.muskel_anteile ?? {}))}
-              faerbung="abdeckung"
-              hoehe={320}
-              muster={zeigtBewegung ? exercise.muster : null}
-              fusszeile={exercise.ausfuehrung ?? undefined}
-            />
-          </Suspense>
+          {zeigtModell || !exercise.animation ? (
+            <Suspense fallback={<div className="skeleton" style={{ height: 320, margin: 12 }} />}>
+              <Koerpermodell
+                werte={Object.fromEntries(
+                  Object.entries(exercise.muskel_anteile ?? {}))}
+                faerbung="abdeckung"
+                hoehe={320}
+                muster={exercise.muster}
+              />
+            </Suspense>
+          ) : (
+            <div className="bewegung-buehne">
+              <Uebungsbild bild={exercise.animation} />
+            </div>
+          )}
+          {exercise.ausfuehrung && (
+            <div className="koerpermodell-fuss">{exercise.ausfuehrung}</div>
+          )}
           {exercise.fehler && (
             <div style={{ padding: '0 14px 12px' }}>
               <span className="klein warnung">Häufiger Fehler: </span>

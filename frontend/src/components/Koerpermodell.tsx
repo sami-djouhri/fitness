@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { skelettBauen, neutral, type Skelett, type KnochenId } from '../koerper/skelett';
 import {
-  muskelformenAlle, FUELLFORMEN, RUHESTELLUNG, type Form, type Muskelform,
+  muskelformenAlle, RUHESTELLUNG, type Form, type Muskelform,
 } from '../koerper/muskelformen';
+import { hautRechnen, type HautPaket } from '../koerper/haut';
 import { bewegungFuer, LAGEN, type Pose } from '../koerper/bewegungen';
 
 /**
@@ -12,6 +13,12 @@ import { bewegungFuer, LAGEN, type Pose } from '../koerper/bewegungen';
  * Löst die SVG-Karte ab, die zwei feste Ansichten kannte und in der jeder
  * angetippte Oberschenkelmuskel auf die Region `quads` fiel. Hier trägt jedes
  * Mesh seine eigene Muskelkennung, und die ist dieselbe wie im Backend.
+ *
+ * Seit 2026-11-22 ist die Figur eine durchgehende Haut (koerper/geometrie.ts),
+ * in die die Muskeln als Relief geformt sind (koerper/relief.ts); vorher saß
+ * jeder Muskel als eigene Kugel auf Füllkugeln. Gerechnet wird die Haut in
+ * einem Worker (koerper/haut.worker.ts), weil sie auf dem Pi kalt rund zwei
+ * Sekunden kostet.
  *
  * Zwei Einfärbungen:
  *   `frische`    wie lange der Muskel Ruhe hatte (Zustandsansicht)
@@ -37,30 +44,50 @@ interface Props {
   hoehe?: number;
   /** Beschriftung unter dem Modell, etwa der Name des Muskels. */
   fusszeile?: string;
+  /** Blickwinkel beim Start in Grad: 0 vorne, 180 hinten. */
+  startDrehung?: number;
+  /** Blick von oben beim Start in Grad (liegende Übungen). */
+  startNeigung?: number;
+  /**
+   * Fester Stand der Bewegung zwischen 0 (Start) und 1 (Ende) statt der
+   * laufenden Uhr. Für das Werkzeug, das daraus Übungsbilder rendert.
+   */
+  phase?: number | null;
+  /** Ohne Bedienleiste, nur die Bühne (Übungsbilder). */
+  nurBuehne?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Farben                                                             */
 /* ------------------------------------------------------------------ */
 
-const GRUNDFARBE = new THREE.Color('#39414f');
-const FUELLFARBE = new THREE.Color('#2b313c');
+// Warmes Schwarz wie die übrigen Saganta-Apps: die Haut ein warmer Stein,
+// Muskeln ohne Wert eine Spur heller, damit die Gliederung auch ungefärbt
+// lesbar bleibt.
+const HAUT = new THREE.Color('#574c3f');
+const MUSKEL_GRUND = new THREE.Color('#6d5f4e');
+/** Helligkeit der Fuge zwischen zwei Muskeln. */
+const FUGE = 0.55;
 
-/** Frische: rot heißt lange her, grün heißt frisch trainiert. */
+const AUSWAHL = new THREE.Color('#FFE066');
+const HERVOR = new THREE.Color('#FFB000');
+const WEISS = new THREE.Color('#ffffff');
+
+/** Frische: rot heißt frisch belastet, grün heißt erholt und bereit. */
 const SKALA_FRISCHE = [
-  { wert: 0.0, farbe: new THREE.Color('#ef4444') },
-  { wert: 0.35, farbe: new THREE.Color('#f97316') },
-  { wert: 0.6, farbe: new THREE.Color('#facc15') },
-  { wert: 0.8, farbe: new THREE.Color('#4ade80') },
-  { wert: 1.0, farbe: new THREE.Color('#22c55e') },
+  { wert: 0.0, farbe: new THREE.Color('#e0523a') },
+  { wert: 0.35, farbe: new THREE.Color('#ff7a00') },
+  { wert: 0.6, farbe: new THREE.Color('#ffb000') },
+  { wert: 0.8, farbe: new THREE.Color('#b9d97a') },
+  { wert: 1.0, farbe: new THREE.Color('#8fe3a0') },
 ];
 
-/** Abdeckung: von grau (kommt nicht dran) nach blau (wird voll getroffen). */
+/** Abdeckung: vom Grundton (kommt nicht dran) nach Gold (wird voll getroffen). */
 const SKALA_ABDECKUNG = [
-  { wert: 0.0, farbe: new THREE.Color('#39414f') },
-  { wert: 0.3, farbe: new THREE.Color('#1e4d7b') },
-  { wert: 0.6, farbe: new THREE.Color('#2b7fd4') },
-  { wert: 1.0, farbe: new THREE.Color('#5eb2ff') },
+  { wert: 0.0, farbe: MUSKEL_GRUND.clone() },
+  { wert: 0.3, farbe: new THREE.Color('#9a6f2a') },
+  { wert: 0.6, farbe: new THREE.Color('#e09a12') },
+  { wert: 1.0, farbe: new THREE.Color('#ffe066') },
 ];
 
 function ausSkala(skala: typeof SKALA_FRISCHE, wert: number): THREE.Color {
@@ -81,34 +108,55 @@ function ausSkala(skala: typeof SKALA_FRISCHE, wert: number): THREE.Color {
 /* ------------------------------------------------------------------ */
 
 /**
- * Eine Grundkugel für alle Muskeln, je Form einmal verzerrt.
- *
- * Vier Geometrien für 90 Meshes statt 90 eigener: das ist der Unterschied
- * zwischen flüssig und ruckelig auf einem Telefon. Die Verzerrung steckt in
- * der Geometrie, nicht in der Skalierung des Meshes, weil `scale` sonst auch
- * die Normalen verzieht und die Beleuchtung flackert.
+ * Grundform für die Schatten tiefer Muskeln (Transversus, Soleus, ...), die
+ * im Relief von außen nie sichtbar werden. Sie erscheinen nur, wenn genau so
+ * ein Muskel gewählt oder hervorgehoben ist, durchscheinend über der Haut.
  */
 function geometrieFuer(form: Form): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 10, 7);
+  const g = new THREE.SphereGeometry(1, 20, 14);
   const pos = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
     if (form === 'spindel') {
-      // An den Enden schlanker: ein Muskelbauch, kein Ei.
       const f = 1 - 0.22 * y * y;
       pos.setXYZ(i, x * f, y, z * f);
     } else if (form === 'platte') {
       pos.setXYZ(i, x, y, z * 0.55);
     } else if (form === 'keil') {
-      // Zum oberen Ende hin schmaler: Trapez, Latissimus, Rückenstrecker.
       const f = 0.42 + 0.58 * (1 - (y + 1) / 2);
       pos.setXYZ(i, x * f, y, z * f);
     }
   }
   g.computeVertexNormals();
   return g;
+}
+
+/** Unter so vielen sichtbaren Hautpunkten gilt ein Muskel als tief. */
+const TIEF_SCHWELLE = 30;
+
+/** Weicher Schatten unter den Füßen, als Verlauf auf eine Scheibe gemalt. */
+function bodenschatten(): THREE.Mesh {
+  const leinwand = document.createElement('canvas');
+  leinwand.width = 128;
+  leinwand.height = 128;
+  const k = leinwand.getContext('2d');
+  if (k) {
+    const v = k.createRadialGradient(64, 64, 4, 64, 64, 64);
+    v.addColorStop(0, 'rgba(0,0,0,0.55)');
+    v.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+    v.addColorStop(1, 'rgba(0,0,0,0)');
+    k.fillStyle = v;
+    k.fillRect(0, 0, 128, 128);
+  }
+  const textur = new THREE.CanvasTexture(leinwand);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.2, 3.4),
+    new THREE.MeshBasicMaterial({ map: textur, transparent: true, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
 }
 
 const GRAD = Math.PI / 180;
@@ -123,17 +171,17 @@ const GRAD = Math.PI / 180;
  * und Füße abgeschnitten. Beides sieht man erst im gerenderten Bild, und
  * beides lässt sich rechnen.
  *
- * Die Figur reicht von etwa y = -8.8 (Fußsohle) bis y = +7.4 (Scheitel),
- * gemessen an der Knochenkette in skelett.ts plus den Füllformen. Das sind
- * 16.2 Einheiten um eine Mitte bei -0.7. Bei senkrechtem Öffnungswinkel
+ * Die Figur reicht von etwa y = -9.06 (Fußsohle) bis y = +7.9 (Scheitel),
+ * gemessen an der Knochenkette in skelett.ts plus den Körperteilen aus
+ * geometrie.ts. Das sind rund 17 Einheiten um eine Mitte bei -0.55. Bei senkrechtem Öffnungswinkel
  * FOV gilt: sichtbare Höhe = 2 * Abstand * tan(FOV / 2).
  *
  * Nach 18.6 sichtbaren Einheiten aufgelöst bleibt die Figur mit etwas Luft
  * im Bild, ohne im Rahmen zu schwimmen.
  */
 const FOV = 32;
-const FIGUR_MITTE_Y = -0.7;
-const FIGUR_HOEHE = 16.2;
+const FIGUR_MITTE_Y = -0.55;
+const FIGUR_HOEHE = 17.0;
 const LUFT = 1.06;
 const STANDARDABSTAND = Math.round(
   (FIGUR_HOEHE * LUFT) / (2 * Math.tan((FOV / 2) * GRAD)),
@@ -164,34 +212,104 @@ function poseAnwenden(skelett: Skelett, a: Pose, b: Pose, t: number): void {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Haut, einmal je Seitenaufruf                                       */
+/* ------------------------------------------------------------------ */
+
+let hautVersprechen: Promise<HautPaket> | null = null;
+
+/**
+ * Das Relief kostet auf dem Pi kalt rund zwei Sekunden. Im Hauptfaden
+ * stand die Seite so lange still. Gerechnet wird es deshalb einmal je
+ * Seitenaufruf in einem Worker; jedes weitere Modell auf der Seite
+ * bekommt dasselbe Ergebnis. Ohne Worker (sehr alte Browser) eben im
+ * Hauptfaden.
+ */
+function hautLaden(): Promise<HautPaket> {
+  if (hautVersprechen) return hautVersprechen;
+  hautVersprechen = new Promise<HautPaket>((fertig) => {
+    try {
+      const w = new Worker(new URL('../koerper/haut.worker.ts', import.meta.url), { type: 'module' });
+      w.onmessage = (ev: MessageEvent<HautPaket>) => { fertig(ev.data); w.terminate(); };
+      w.onerror = () => { fertig(hautRechnen()); w.terminate(); };
+      w.postMessage(null);
+    } catch {
+      fertig(hautRechnen());
+    }
+  });
+  return hautVersprechen;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Komponente                                                         */
 /* ------------------------------------------------------------------ */
 
+interface Hautteil {
+  mesh: THREE.Mesh;
+  farben: THREE.BufferAttribute;
+  muskel: (string | null)[];
+  fuge: Float32Array;
+  nachbarn: Int32Array;
+  /** Arbeitsfeld für die rohen Farben vor dem Weichzeichnen. */
+  roh: Float32Array;
+}
+
+interface Kamera {
+  drehungY: number;
+  drehungX: number;
+  abstand: number;
+}
+
+/** Liegt die Figur, schaut die Kamera tiefer und tritt zurück. */
+const LIEGEND = new Set(['liegend_rueck', 'liegend_bauch', 'stuetz']);
+const BLICK_LIEGEND_Y = -7.2;
+
+const ANSICHTEN: { name: string; drehungY: number }[] = [
+  { name: 'Vorne', drehungY: 0 },
+  { name: 'Seite', drehungY: Math.PI / 2 },
+  { name: 'Hinten', drehungY: Math.PI },
+];
+
+/** Kürzester Weg zwischen zwei Winkeln, damit "Vorne" nicht dreimal kreiselt. */
+function winkelZiel(von: number, nach: number): number {
+  const d = ((nach - von) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+  return von + d;
+}
+
 export default function Koerpermodell({
   werte, faerbung, ausgewaehlt, hervorgehoben, onMuskelKlick,
-  muster, hoehe = 420, fusszeile,
+  muster, hoehe = 420, fusszeile, startDrehung = 0, startNeigung = 3, phase = null,
+  nurBuehne = false,
 }: Props) {
   const behaelterRef = useRef<HTMLDivElement>(null);
   const [ueberfahren, setUeberfahren] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
+  // Zählt hoch, sobald die Haut aus dem Worker da ist: löst das Einfärben aus.
+  const [hautStand, setHautStand] = useState(0);
 
   // Alles, was zwischen den Renderdurchläufen bestehen bleibt. In einem Ref,
   // damit ein Neuzeichnen von React die Szene nicht neu aufbaut.
   const szene = useRef<{
-    renderer: THREE.WebGLRenderer;
-    scene: THREE.Scene;
     kamera: THREE.PerspectiveCamera;
-    skelett: Skelett;
-    wurzel: THREE.Group;
-    muskeln: Map<string, THREE.Mesh[]>;
-    anklickbar: THREE.Mesh[];
+    haut: Hautteil[];
+    schatten: Map<string, THREE.Mesh[]>;
     aufraeumen: () => void;
   } | null>(null);
 
-  const zustand = useRef({
-    drehungY: 0, drehungX: 0.05, abstand: STANDARDABSTAND,
-    zeigerUnten: false, letzteX: 0, letzteY: 0, bewegt: 0,
-    startAbstand: 0,
+  // Ziel und Ist der Kamera: gezogen wird am Ziel, die Kamera folgt weich.
+  const ziel = useRef<Kamera>({
+    drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, abstand: STANDARDABSTAND,
+  });
+  const ist = useRef<Kamera>({ ...ziel.current });
+  // Ein neuer Startblick (anderes Übungsbild auf derselben Bühne) gilt sofort.
+  const ersterBlick = useRef(true);
+  useEffect(() => {
+    if (ersterBlick.current) { ersterBlick.current = false; return; }
+    ziel.current = { drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, abstand: STANDARDABSTAND };
+    ist.current = { ...ziel.current };
+  }, [startDrehung, startNeigung]);
+  const zeiger = useRef({
+    unten: false, letzteX: 0, letzteY: 0, bewegt: 0, startAbstand: 0,
+    schwungY: 0, schwungX: 0,
   });
 
   /* --- Aufbau, einmalig --- */
@@ -201,7 +319,9 @@ export default function Koerpermodell({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      // Die Bühne allein (Übungsbilder) muss ihr Bild nach dem Zeichnen noch
+      // abgeben können; sonst ist der Puffer dann schon leer.
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: nurBuehne });
     } catch {
       // Ohne WebGL keine leere Fläche, sondern eine Ansage. Ein schwarzes
       // Rechteck sieht wie ein Ladefehler aus, und man sucht ihn im Netz.
@@ -210,18 +330,26 @@ export default function Koerpermodell({
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(behaelter.clientWidth, hoehe);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     behaelter.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const kamera = new THREE.PerspectiveCamera(
       FOV, behaelter.clientWidth / hoehe, 0.5, 200);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.62));
-    const licht = new THREE.DirectionalLight(0xffffff, 0.85);
-    licht.position.set(6, 14, 12);
+    // Licht wie in einem Studio: warmes Hauptlicht schräg von vorn, ein
+    // bernsteinfarbenes Kantenlicht von hinten links, das die Silhouette
+    // vom dunklen Grund löst, und ein kühles Gegenlicht für die Tiefe.
+    scene.add(new THREE.HemisphereLight(0xfff1dc, 0x1a140e, 1.1));
+    const licht = new THREE.DirectionalLight(0xfff4e6, 2.2);
+    licht.position.set(6, 12, 11);
     scene.add(licht);
-    const gegenlicht = new THREE.DirectionalLight(0x93b8ff, 0.28);
-    gegenlicht.position.set(-8, 6, -10);
+    const kante = new THREE.DirectionalLight(0xffb35c, 1.6);
+    kante.position.set(-8, 6, -9);
+    scene.add(kante);
+    const gegenlicht = new THREE.DirectionalLight(0x9db8ff, 0.7);
+    gegenlicht.position.set(9, 2, -7);
     scene.add(gegenlicht);
 
     const wurzel = new THREE.Group();
@@ -232,47 +360,112 @@ export default function Koerpermodell({
     wurzel.position.y = -9.2;
     scene.add(traeger);
 
-    const skelett = skelettBauen(wurzel);
+    const boden = bodenschatten();
+    boden.position.y = -9.2 + 0.13;
+    scene.add(boden);
 
+    const skelett = skelettBauen(wurzel);
+    const alleMuskeln = muskelformenAlle() as Muskelform[];
+
+    // Haut je Körperteil, mit eingeformten Muskeln und Farbe je Punkt. Sie
+    // kommt aus dem Worker; bis dahin ist die Bühne leer und blendet dann ein.
+    const haut: Hautteil[] = [];
+    const sichtbar = new Map<string, number>();
+    let abgebaut = false;
+    hautLaden().then((paket) => {
+      if (abgebaut) return;
+      for (const t of paket.teile) {
+        const geometrie = new THREE.BufferGeometry();
+        // Kopien, weil das Paket für ein zweites Modell auf der Seite bleibt.
+        geometrie.setAttribute('position', new THREE.BufferAttribute(t.position.slice(), 3));
+        geometrie.setAttribute('normal', new THREE.BufferAttribute(t.normale.slice(), 3));
+        geometrie.setIndex(new THREE.BufferAttribute(t.index, 1));
+        const farben = new THREE.BufferAttribute(new Float32Array(t.position.length), 3);
+        geometrie.setAttribute('color', farben);
+        const mesh = new THREE.Mesh(geometrie, new THREE.MeshStandardMaterial({
+          vertexColors: true, roughness: 0.58, metalness: 0.0,
+        }));
+        skelett[t.knochen].add(mesh);
+        const muskel = Array.from(t.muskel, (n) => (n >= 0 ? paket.ids[n] : null));
+        haut.push({
+          mesh, farben, muskel, fuge: t.fuge, nachbarn: t.nachbarn,
+          roh: new Float32Array(t.position.length),
+        });
+        for (const id of muskel) {
+          if (id) sichtbar.set(id, (sichtbar.get(id) ?? 0) + 1);
+        }
+      }
+      for (const m of alleMuskeln) {
+        if ((sichtbar.get(m.id) ?? 0) >= TIEF_SCHWELLE) continue;
+        const knochen = skelett[m.knochen as KnochenId];
+        if (!knochen) continue;
+        const mesh = new THREE.Mesh(geometrien[m.form], schattenMaterial);
+        mesh.position.set(...m.pos);
+        mesh.scale.set(...m.groesse);
+        if (m.drehung) {
+          mesh.rotation.set(m.drehung[0] * GRAD, m.drehung[1] * GRAD, m.drehung[2] * GRAD);
+        }
+        mesh.renderOrder = 10;
+        mesh.visible = false;
+        knochen.add(mesh);
+        const liste = schatten.get(m.id) ?? [];
+        liste.push(mesh);
+        schatten.set(m.id, liste);
+      }
+      setHautStand((n) => n + 1);
+      behaelter.dataset.bereit = '1';
+    });
+
+    // Schatten der tiefen Muskeln, unsichtbar bis zur Auswahl; angelegt,
+    // sobald die Haut da ist und man weiß, welche Muskeln sie verdeckt.
     const geometrien: Record<Form, THREE.BufferGeometry> = {
       spindel: geometrieFuer('spindel'),
       platte: geometrieFuer('platte'),
       keil: geometrieFuer('keil'),
       rund: geometrieFuer('rund'),
     };
+    const schattenMaterial = new THREE.MeshBasicMaterial({
+      color: AUSWAHL, transparent: true, opacity: 0.5, depthTest: false,
+    });
+    const schatten = new Map<string, THREE.Mesh[]>();
 
-    // Deckend statt durchscheinend: mit Transparenz verschwand der
-    // Rumpf hinter den Muskeln, und die Figur las sich als Traube grüner
-    // Blasen statt als Körper. Die Silhouette muss der Füllkörper tragen.
-    const fuellmaterial = new THREE.MeshLambertMaterial({ color: FUELLFARBE });
-    for (const f of FUELLFORMEN) {
-      const mesh = new THREE.Mesh(geometrien[f.form], fuellmaterial);
-      mesh.position.set(...f.pos);
-      mesh.scale.set(...f.groesse);
-      mesh.userData.fuellung = true;
-      skelett[f.knochen].add(mesh);
-    }
-
-    const muskeln = new Map<string, THREE.Mesh[]>();
-    const anklickbar: THREE.Mesh[] = [];
-    for (const m of muskelformenAlle() as Muskelform[]) {
-      const material = new THREE.MeshLambertMaterial({ color: GRUNDFARBE });
-      const mesh = new THREE.Mesh(geometrien[m.form], material);
-      mesh.position.set(...m.pos);
-      mesh.scale.set(...m.groesse);
-      if (m.drehung) {
-        mesh.rotation.set(m.drehung[0] * GRAD, m.drehung[1] * GRAD, m.drehung[2] * GRAD);
+    // Beim Beugen der Knie hob die Figur die Füße vom Boden und schwebte
+    // über ihrem Schatten. Im Stehen wird sie deshalb nach jeder Pose so weit
+    // abgesenkt, dass der tiefere Fuß wieder aufsteht.
+    // Liegend und im Stütz lag sie außermittig, halb aus dem Bild: die
+    // Drehung um die x-Achse schwenkt sie um einen Punkt am Kopfende. Sie
+    // wird dann mittig über den Schatten gelegt und auf den Boden gesenkt.
+    const punkt = new THREE.Vector3();
+    const MESSPUNKTE: KnochenId[] = ['kopf', 'brustkorb', 'becken', 'hand_l', 'hand_r', 'fuss_l', 'fuss_r'];
+    const ausrichten = (lage: string) => {
+      traeger.position.set(0, 0, 0);
+      if (lage !== 'stehend' && lage !== 'liegend_rueck' && lage !== 'liegend_bauch' && lage !== 'stuetz') return;
+      traeger.updateMatrixWorld(true);
+      if (lage === 'stehend') {
+        let tiefste = Infinity;
+        for (const id of ['fuss_l', 'fuss_r'] as KnochenId[]) {
+          skelett[id].getWorldPosition(punkt);
+          tiefste = Math.min(tiefste, punkt.y);
+        }
+        // In der Neutralstellung liegt das Sprunggelenk 0,7 über der Wurzel.
+        wurzel.position.y += (-9.2 + 0.7) - tiefste;
+        return;
       }
-      mesh.renderOrder = m.schicht ?? 1;
-      mesh.userData.muskel = m.id;
-      const knochen = skelett[m.knochen as KnochenId];
-      if (!knochen) continue;
-      knochen.add(mesh);
-      const liste = muskeln.get(m.id) ?? [];
-      liste.push(mesh);
-      muskeln.set(m.id, liste);
-      anklickbar.push(mesh);
-    }
+      const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+      const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+      for (const id of MESSPUNKTE) {
+        skelett[id].getWorldPosition(punkt);
+        min.min(punkt);
+        max.max(punkt);
+      }
+      // Halbe Körpertiefe unter der Knochenlinie liegt der Boden.
+      traeger.position.set(-(min.x + max.x) / 2, (-9.2 + 0.6) - min.y, -(min.z + max.z) / 2);
+    };
+
+    // Blickpunkt und Abstandsfaktor folgen der Lage weich, damit eine liegende
+    // Figur nicht aus dem Bild ragt und eine stehende nicht verloren wirkt.
+    let blickY = FIGUR_MITTE_Y;
+    let faktor = 1;
 
     let laeuft = true;
     let rahmen = 0;
@@ -281,25 +474,48 @@ export default function Koerpermodell({
     const zeichnen = () => {
       if (!laeuft) return;
       rahmen = requestAnimationFrame(zeichnen);
-      const z = zustand.current;
+      if (document.hidden) return;
+      const z = ziel.current;
+      const k = ist.current;
+      const p = zeiger.current;
 
-      // Kamera auf einer Kugel um die Figur.
-      const phi = z.drehungY;
-      const theta = Math.max(-1.1, Math.min(1.1, z.drehungX));
-      kamera.position.set(
-        z.abstand * Math.cos(theta) * Math.sin(phi),
-        FIGUR_MITTE_Y + z.abstand * Math.sin(theta),
-        z.abstand * Math.cos(theta) * Math.cos(phi),
-      );
-      // Auf die Mitte der Figur schauen, nicht auf den Ursprung: sonst sitzt
-      // sie außermittig im Rahmen und wird an einem Ende abgeschnitten.
-      kamera.lookAt(0, FIGUR_MITTE_Y, 0);
+      // Schwung nach dem Loslassen, langsam auslaufend.
+      if (!p.unten && (Math.abs(p.schwungY) > 1e-4 || Math.abs(p.schwungX) > 1e-4)) {
+        z.drehungY += p.schwungY;
+        z.drehungX += p.schwungX;
+        p.schwungY *= 0.92;
+        p.schwungX *= 0.92;
+      }
+      z.drehungX = Math.max(-1.1, Math.min(1.1, z.drehungX));
+      k.drehungY += (z.drehungY - k.drehungY) * 0.2;
+      k.drehungX += (z.drehungX - k.drehungX) * 0.2;
+      k.abstand += (z.abstand - k.abstand) * 0.2;
 
       // Bewegung, falls ein Muster gesetzt ist.
       const bew = bewegungFuer(musterRef.current);
+      const liegt = !!bew && LIEGEND.has(bew.lage ?? 'stehend');
+      // Quer im Bild braucht die Figur die Breite statt der Höhe: im
+      // Hochformat also mehr Abstand, um 1 / Seitenverhältnis.
+      const zielFaktor = liegt ? Math.max(1, 1 / kamera.aspect) * 0.92 : 1;
+      const zielBlick = liegt ? BLICK_LIEGEND_Y : FIGUR_MITTE_Y;
+      const fest = phaseRef.current !== null;
+      blickY = fest ? zielBlick : blickY + (zielBlick - blickY) * 0.12;
+      faktor = fest ? zielFaktor : faktor + (zielFaktor - faktor) * 0.12;
+      const d = k.abstand * faktor;
+
+      kamera.position.set(
+        d * Math.cos(k.drehungX) * Math.sin(k.drehungY),
+        blickY + d * Math.sin(k.drehungX),
+        d * Math.cos(k.drehungX) * Math.cos(k.drehungY),
+      );
+      // Auf die Mitte der Figur schauen, nicht auf den Ursprung: sonst sitzt
+      // sie außermittig im Rahmen und wird an einem Ende abgeschnitten.
+      kamera.lookAt(0, blickY, 0);
+
       if (bew) {
         const t = ((performance.now() - uhrStart) % (bew.dauer * 2)) / bew.dauer;
-        const fortschritt = t <= 1 ? t : 2 - t;
+        const fest = phaseRef.current;
+        const fortschritt = fest ?? (t <= 1 ? t : 2 - t);
         // Weich ein- und ausschwingen, damit es nicht mechanisch wirkt.
         const weich = fortschritt * fortschritt * (3 - 2 * fortschritt);
         neutral(skelett);
@@ -307,10 +523,12 @@ export default function Koerpermodell({
         const lage = LAGEN[bew.lage ?? 'stehend'];
         traeger.rotation.x = lage.drehung[0] * GRAD;
         wurzel.position.y = -9.2 + lage.hoehe;
+        ausrichten(bew.lage ?? 'stehend');
       } else {
         neutral(skelett);
         ruhestellung(skelett);
         traeger.rotation.x = 0;
+        traeger.position.set(0, 0, 0);
         wurzel.position.y = -9.2;
       }
 
@@ -327,16 +545,21 @@ export default function Koerpermodell({
     window.addEventListener('resize', beiGroesse);
 
     szene.current = {
-      renderer, scene, kamera, skelett, wurzel, muskeln, anklickbar,
+      kamera, haut, schatten,
       aufraeumen: () => {
         laeuft = false;
+        abgebaut = true;
         cancelAnimationFrame(rahmen);
         window.removeEventListener('resize', beiGroesse);
         for (const g of Object.values(geometrien)) g.dispose();
-        for (const liste of muskeln.values()) {
-          for (const mesh of liste) (mesh.material as THREE.Material).dispose();
+        for (const h of haut) {
+          h.mesh.geometry.dispose();
+          (h.mesh.material as THREE.Material).dispose();
         }
-        fuellmaterial.dispose();
+        schattenMaterial.dispose();
+        boden.geometry.dispose();
+        (boden.material as THREE.MeshBasicMaterial).map?.dispose();
+        (boden.material as THREE.Material).dispose();
         renderer.dispose();
         if (renderer.domElement.parentNode === behaelter) {
           behaelter.removeChild(renderer.domElement);
@@ -356,6 +579,8 @@ export default function Koerpermodell({
   // ohne dass die Szene bei jeder Änderung neu entsteht.
   const musterRef = useRef<string | null | undefined>(muster);
   useEffect(() => { musterRef.current = muster; }, [muster]);
+  const phaseRef = useRef<number | null>(phase);
+  useEffect(() => { phaseRef.current = phase; }, [phase]);
 
   /* --- Einfärben --- */
   useEffect(() => {
@@ -364,109 +589,155 @@ export default function Koerpermodell({
     const skala = faerbung === 'frische' ? SKALA_FRISCHE : SKALA_ABDECKUNG;
     const hervor = new Set(hervorgehoben ?? []);
 
-    for (const [id, meshes] of s.muskeln) {
+    // Je Muskel einmal rechnen, nicht je Hautpunkt.
+    const jeMuskel = new Map<string, THREE.Color>();
+    const farbeFuer = (id: string): THREE.Color => {
+      let f = jeMuskel.get(id);
+      if (f) return f;
       const wert = werte[id];
-      let farbe: THREE.Color;
-      if (wert === undefined || wert === null) {
-        farbe = GRUNDFARBE.clone();
-      } else {
-        farbe = ausSkala(skala, wert);
+      f = wert === undefined || wert === null ? MUSKEL_GRUND.clone() : ausSkala(skala, wert);
+      if (ausgewaehlt === id) f.lerp(AUSWAHL, 0.6);
+      else if (hervor.has(id)) f.lerp(HERVOR, 0.4);
+      else if (ueberfahren === id) f.lerp(WEISS, 0.2);
+      jeMuskel.set(id, f);
+      return f;
+    };
+
+    for (const h of s.haut) {
+      const roh = h.roh;
+      for (let i = 0; i < h.muskel.length; i++) {
+        const id = h.muskel[i];
+        const f = id ? farbeFuer(id) : HAUT;
+        roh[i * 3] = f.r;
+        roh[i * 3 + 1] = f.g;
+        roh[i * 3 + 2] = f.b;
       }
-      const istAusgewaehlt = ausgewaehlt === id;
-      const istHervor = hervor.has(id);
-      for (const mesh of meshes) {
-        const mat = mesh.material as THREE.MeshLambertMaterial;
-        mat.color.copy(farbe);
-        if (istAusgewaehlt) {
-          mat.emissive = new THREE.Color('#60a5fa');
-          mat.emissiveIntensity = 0.55;
-        } else if (istHervor) {
-          mat.emissive = new THREE.Color('#2b7fd4');
-          mat.emissiveIntensity = 0.3;
-        } else if (ueberfahren === id) {
-          mat.emissive = new THREE.Color('#ffffff');
-          mat.emissiveIntensity = 0.22;
-        } else {
-          mat.emissive = new THREE.Color('#000000');
-          mat.emissiveIntensity = 0;
+      // Einmal über die vier Nachbarn mitteln: die Grenze zweier Muskeln
+      // folgt sonst den Treppenstufen des Gitters.
+      const a = h.farben.array as Float32Array;
+      const nb = h.nachbarn;
+      for (let i = 0; i < h.muskel.length; i++) {
+        let r = roh[i * 3] * 2;
+        let g = roh[i * 3 + 1] * 2;
+        let b = roh[i * 3 + 2] * 2;
+        let zahl = 2;
+        for (let q = 0; q < 4; q++) {
+          const x = nb[i * 4 + q];
+          if (x < 0) continue;
+          r += roh[x * 3];
+          g += roh[x * 3 + 1];
+          b += roh[x * 3 + 2];
+          zahl++;
         }
-        mat.needsUpdate = true;
+        const dunkel = (1 - (1 - FUGE) * Math.min(1, h.fuge[i])) / zahl;
+        a[i * 3] = r * dunkel;
+        a[i * 3 + 1] = g * dunkel;
+        a[i * 3 + 2] = b * dunkel;
       }
+      h.farben.needsUpdate = true;
     }
-  }, [werte, faerbung, ausgewaehlt, hervorgehoben, ueberfahren]);
+
+    for (const [id, meshes] of s.schatten) {
+      const zeigen = ausgewaehlt === id || hervor.has(id) || ueberfahren === id;
+      for (const m of meshes) m.visible = zeigen;
+    }
+  }, [werte, faerbung, ausgewaehlt, hervorgehoben, ueberfahren, hautStand]);
 
   /* --- Steuerung --- */
   const treffer = useCallback((ev: React.PointerEvent): string | null => {
     const s = szene.current;
     if (!s) return null;
     const rechteck = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-    const zeiger = new THREE.Vector2(
+    const punkt = new THREE.Vector2(
       ((ev.clientX - rechteck.left) / rechteck.width) * 2 - 1,
       -((ev.clientY - rechteck.top) / rechteck.height) * 2 + 1,
     );
     const strahl = new THREE.Raycaster();
-    strahl.setFromCamera(zeiger, s.kamera);
-    const schnitte = strahl.intersectObjects(s.anklickbar, false);
-    return schnitte.length > 0 ? (schnitte[0].object.userData.muskel as string) : null;
+    strahl.setFromCamera(punkt, s.kamera);
+    const schnitt = strahl.intersectObjects(s.haut.map((h) => h.mesh), false)[0];
+    if (!schnitt || !schnitt.face) return null;
+    const teil = s.haut.find((h) => h.mesh === schnitt.object);
+    if (!teil) return null;
+    // Der Muskel der nächstgelegenen Ecke des getroffenen Dreiecks.
+    const { a, b, c } = schnitt.face;
+    return teil.muskel[a] ?? teil.muskel[b] ?? teil.muskel[c] ?? null;
   }, []);
 
   const beiZeigerRunter = (ev: React.PointerEvent) => {
-    const z = zustand.current;
-    z.zeigerUnten = true;
-    z.letzteX = ev.clientX;
-    z.letzteY = ev.clientY;
-    z.bewegt = 0;
+    const p = zeiger.current;
+    p.unten = true;
+    p.letzteX = ev.clientX;
+    p.letzteY = ev.clientY;
+    p.bewegt = 0;
+    p.schwungY = 0;
+    p.schwungX = 0;
     (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
   };
 
   const beiZeigerBewegung = (ev: React.PointerEvent) => {
-    const z = zustand.current;
-    if (z.zeigerUnten) {
-      const dx = ev.clientX - z.letzteX;
-      const dy = ev.clientY - z.letzteY;
-      z.bewegt += Math.abs(dx) + Math.abs(dy);
-      z.drehungY -= dx * 0.008;
-      z.drehungX += dy * 0.006;
-      z.letzteX = ev.clientX;
-      z.letzteY = ev.clientY;
+    const p = zeiger.current;
+    if (p.unten) {
+      const dx = ev.clientX - p.letzteX;
+      const dy = ev.clientY - p.letzteY;
+      p.bewegt += Math.abs(dx) + Math.abs(dy);
+      p.schwungY = -dx * 0.008;
+      p.schwungX = dy * 0.006;
+      ziel.current.drehungY += p.schwungY;
+      ziel.current.drehungX += p.schwungX;
+      p.letzteX = ev.clientX;
+      p.letzteY = ev.clientY;
       return;
     }
     // Nur auf Zeigergeräten überfahren: auf dem Touchscreen gibt es kein
     // Schweben, und ein hängengebliebener Hover-Zustand verwirrt.
-    if (ev.pointerType === 'mouse') setUeberfahren(treffer(ev));
+    if (ev.pointerType === 'mouse') {
+      const id = treffer(ev);
+      if (id !== ueberfahren) setUeberfahren(id);
+    }
   };
 
   const beiZeigerHoch = (ev: React.PointerEvent) => {
-    const z = zustand.current;
-    z.zeigerUnten = false;
+    const p = zeiger.current;
+    p.unten = false;
     // Unter zehn Pixel Bewegung war es ein Antippen, kein Drehen.
-    if (z.bewegt < 10) {
+    if (p.bewegt < 10) {
+      p.schwungY = 0;
+      p.schwungX = 0;
       const id = treffer(ev);
       if (id && onMuskelKlick) onMuskelKlick(id);
     }
   };
 
   const beiRad = (ev: React.WheelEvent) => {
-    const z = zustand.current;
+    const z = ziel.current;
     z.abstand = Math.max(12, Math.min(60, z.abstand + ev.deltaY * 0.03));
   };
 
   // Zwei Finger zum Zoomen.
-  const beruehrungen = useRef<Map<number, { x: number; y: number }>>(new Map());
   const beiBeruehrung = (ev: React.TouchEvent) => {
     if (ev.touches.length !== 2) return;
     const [a, b] = [ev.touches[0], ev.touches[1]];
     const abstand = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    const z = zustand.current;
+    const p = zeiger.current;
     if (ev.type === 'touchstart') {
-      z.startAbstand = abstand;
+      p.startAbstand = abstand;
       return;
     }
-    if (z.startAbstand > 0) {
-      const faktor = z.startAbstand / abstand;
+    if (p.startAbstand > 0) {
+      const faktor = p.startAbstand / abstand;
+      const z = ziel.current;
       z.abstand = Math.max(12, Math.min(60, z.abstand * (1 + (faktor - 1) * 0.25)));
-      z.startAbstand = abstand;
+      p.startAbstand = abstand;
     }
+  };
+
+  const ansicht = (drehungY: number) => {
+    const z = ziel.current;
+    zeiger.current.schwungY = 0;
+    zeiger.current.schwungX = 0;
+    z.drehungY = winkelZiel(z.drehungY, drehungY);
+    z.drehungX = 0.05;
+    z.abstand = STANDARDABSTAND;
   };
 
   if (fehler) {
@@ -482,33 +753,22 @@ export default function Koerpermodell({
         onPointerDown={beiZeigerRunter}
         onPointerMove={beiZeigerBewegung}
         onPointerUp={beiZeigerHoch}
-        onPointerLeave={() => { zustand.current.zeigerUnten = false; setUeberfahren(null); }}
+        onPointerLeave={() => { zeiger.current.unten = false; setUeberfahren(null); }}
         onWheel={beiRad}
         onTouchStart={beiBeruehrung}
         onTouchMove={beiBeruehrung}
-        onTouchEnd={() => { zustand.current.startAbstand = 0; beruehrungen.current.clear(); }}
+        onTouchEnd={() => { zeiger.current.startAbstand = 0; }}
       />
-      <div className="koerpermodell-hilfe">
-        <span>Ziehen zum Drehen, zwei Finger zum Zoomen</span>
-        <button
-          type="button"
-          className="modell-knopf"
-          onClick={() => {
-            zustand.current.drehungY = 0;
-            zustand.current.drehungX = 0.05;
-            zustand.current.abstand = STANDARDABSTAND;
-          }}
-        >
-          Ansicht zurücksetzen
-        </button>
-        <button
-          type="button"
-          className="modell-knopf"
-          onClick={() => { zustand.current.drehungY += Math.PI; }}
-        >
-          Umdrehen
-        </button>
-      </div>
+      {!nurBuehne && <div className="koerpermodell-hilfe">
+        <span>Ziehen dreht, zwei Finger zoomen</span>
+        <div className="modell-ansichten" role="group" aria-label="Ansicht">
+          {ANSICHTEN.map((a) => (
+            <button key={a.name} type="button" className="modell-knopf" onClick={() => ansicht(a.drehungY)}>
+              {a.name}
+            </button>
+          ))}
+        </div>
+      </div>}
       {fusszeile && <div className="koerpermodell-fuss">{fusszeile}</div>}
     </div>
   );

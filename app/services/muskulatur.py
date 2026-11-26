@@ -399,11 +399,6 @@ def region_von_gruppe(gruppe_id: str) -> str | None:
     return g.region if g else None
 
 
-def region_von_muskel(muskel_id: str) -> str | None:
-    g = gruppe_von_muskel(muskel_id)
-    return region_von_gruppe(g) if g else None
-
-
 PPL_JE_GRUPPE: dict[str, str] = {g.id: g.ppl for g in GRUPPEN.values()}
 
 # Anteil, den eine ausgewogene Woche je Bewegungsrichtung haben sollte.

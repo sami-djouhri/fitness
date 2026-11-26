@@ -57,14 +57,6 @@ def test_update_activity_level_no_base_url(monkeypatch):
     ac.assert_not_called()  # no HTTP attempted
 
 
-def test_sync_body_metric_no_base_url(monkeypatch):
-    monkeypatch.setattr(mealprep_adapter.settings, "MEALPREP_BASE_URL", "")
-    with patch.object(mealprep_adapter.httpx, "AsyncClient") as ac:
-        result = asyncio.run(mealprep_adapter.sync_body_metric(72.5))
-    assert result is False
-    ac.assert_not_called()
-
-
 def test_get_targets_no_base_url(monkeypatch):
     monkeypatch.setattr(mealprep_adapter.settings, "MEALPREP_BASE_URL", "")
     with patch.object(mealprep_adapter.httpx, "AsyncClient") as ac:
@@ -103,22 +95,6 @@ def test_update_activity_level_success():
     assert client.put.call_args.kwargs["json"] == {"activity_level": "very_active"}
 
 
-def test_sync_body_metric_weight_only():
-    cm, client = _async_client_mock(status_code=201)
-    with patch.object(mealprep_adapter.httpx, "AsyncClient", return_value=cm):
-        result = asyncio.run(mealprep_adapter.sync_body_metric(75.0))
-    assert result is True
-    assert client.post.call_args.kwargs["json"] == {"weight_kg": 75.0}
-
-
-def test_sync_body_metric_with_body_fat():
-    cm, client = _async_client_mock(status_code=201)
-    with patch.object(mealprep_adapter.httpx, "AsyncClient", return_value=cm):
-        result = asyncio.run(mealprep_adapter.sync_body_metric(75.0, body_fat_pct=18.5))
-    assert result is True
-    assert client.post.call_args.kwargs["json"] == {"weight_kg": 75.0, "body_fat_pct": 18.5}
-
-
 def test_get_targets_success():
     payload = {"kcal": 2400, "protein_g": 180, "carbs_g": 270, "fat_g": 70}
     cm, _client = _async_client_mock(response_json=payload, status_code=200)
@@ -144,17 +120,6 @@ def test_update_activity_level_http_error_returns_false(caplog):
             result = asyncio.run(mealprep_adapter.update_activity_level("light"))
     assert result is False
     assert any("Activity-Level" in r.message for r in caplog.records)
-
-
-def test_sync_body_metric_network_error_returns_false(caplog):
-    cm = MagicMock()
-    cm.__aenter__ = AsyncMock(side_effect=httpx.ConnectError("nope"))
-    cm.__aexit__ = AsyncMock(return_value=None)
-    with patch.object(mealprep_adapter.httpx, "AsyncClient", return_value=cm):
-        with caplog.at_level("WARNING"):
-            result = asyncio.run(mealprep_adapter.sync_body_metric(70.0))
-    assert result is False
-    assert any("Körperdaten" in r.message for r in caplog.records)
 
 
 def test_get_targets_http_error_returns_none(caplog):

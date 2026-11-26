@@ -1,0 +1,253 @@
+/* Warmes Schwarz (Owner-Wahl 2026-11-22): derselbe Satz wie Notizen,
+ * Aufgaben, Tardis, Schach und Karten, und wie SagantaColorsAmber in
+ * saganta-apps/core (Color.kt), das die Fitness-APK trägt.
+ *
+ * Grund fast neutral, Schrift warmes Weiß, Licht als Verlauf
+ * Gold-Amber-Orange. Gerechnet (WCAG) gegen #0A0907 / #16130F: Text 18,1 /
+ * 16,8, gedämpft 10,0 / 9,3, Akzent 10,9 / 10,1, Feldrahmen 3,4 / 3,1,
+ * Schrift auf Akzent 10,6.
+ *
+ * Warum eine eigene Datei über der Nachtstudie: `nachtstudie.css` ist
+ * erzeugt und wird täglich auf Abweichung geprüft. Notizen und Aufgaben
+ * setzen den Satz genauso in ihrer app.css über die erzeugten Werte.
+ *
+ * Leuchten nur am Hauptknopf, an der gewählten Wahl und am aktiven Punkt der
+ * Leiste. Leuchtet alles, leuchtet nichts.
+ */
+
+:root {
+  --saganta-surface: #0a0907;
+  --saganta-surface-rgb: 10 9 7;
+  --saganta-surface-2: #16130f;
+  --saganta-surface-2-rgb: 22 19 15;
+  --saganta-surface-hover: #201c16;
+  --saganta-surface-hover-rgb: 32 28 22;
+  --saganta-surface-sunken: #070605;
+  --saganta-surface-sunken-rgb: 7 6 5;
+  --saganta-text: #fbf3e6;
+  --saganta-text-rgb: 251 243 230;
+  --saganta-muted: #c2b6a2;
+  --saganta-muted-rgb: 194 182 162;
+  --saganta-text-dim: #948a78;
+  --saganta-text-dim-rgb: 148 138 120;
+  --saganta-border: #2a251d;
+  --saganta-border-rgb: 42 37 29;
+  --saganta-border-stark: #6e6350;
+  --saganta-border-stark-rgb: 110 99 80;
+  --saganta-focus: #ffb000;
+  --saganta-focus-rgb: 255 176 0;
+  --saganta-akzent: #ffb000;
+  --saganta-akzent-rgb: 255 176 0;
+  --saganta-akzent-stark: #ffe066;
+  --saganta-akzent-stark-rgb: 255 224 102;
+  --saganta-kupfer: #ff7a00;
+  --saganta-kupfer-rgb: 255 122 0;
+  --saganta-auf-messing: #140b00;
+  --saganta-erfolg: #8fe3a0;
+  --saganta-erfolg-rgb: 143 227 160;
+  --saganta-warnung: #ffe14d;
+  --saganta-warnung-rgb: 255 225 77;
+  --saganta-fehler: #ff5a4e;
+  --saganta-fehler-rgb: 255 90 78;
+  --saganta-info: #c2b6a2;
+  --saganta-info-rgb: 194 182 162;
+
+  --bg-surface: #110f0c;
+  --verlauf: linear-gradient(90deg, #ffe066, #ffb000 45%, #ff7a00);
+  --leuchten: 0 0 20px -4px rgb(255 160 0 / 0.65);
+  --schrift-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+
+  /* Frische: dieselbe Skala wie das Körpermodell (Koerpermodell.tsx). */
+  --muscle-fresh: #8fe3a0;
+  --muscle-optimal: #b9d97a;
+  --muscle-due: #ffb000;
+  --muscle-overdue: #ff7a00;
+  --muscle-neglected: #e0523a;
+}
+
+/* Nebel wie in den Apps: zwei schwache Lichtflecken und eine Vignette, fest
+   hinter dem Inhalt. Stehend; im Browser-Tab wäre Bewegung ein Dauerlauf. */
+html, body {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -8%, rgb(255 176 0 / 0.13), transparent 70%),
+    radial-gradient(ellipse 70% 35% at 50% 110%, rgb(255 122 0 / 0.08), transparent 70%),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45)),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Schrift                                                            */
+/* ------------------------------------------------------------------ */
+
+.page h1, .seiten-kopf h1 {
+  font-size: 1.7rem;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+
+/* Abschnittstitel als Versal-Beschriftung wie an einem Bedienfeld. */
+.page h2 {
+  font-family: var(--schrift-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 22px 0 10px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Knöpfe und Wahl                                                    */
+/* ------------------------------------------------------------------ */
+
+.btn-primary {
+  background-image: var(--verlauf);
+  box-shadow: var(--leuchten);
+  border-radius: 12px;
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:disabled { filter: saturate(0.4); box-shadow: none; }
+
+.btn-secondary { border-radius: 12px; }
+
+.dauerwahl button,
+.segment button { transition: background var(--transition-fast), color var(--transition-fast); }
+.dauerwahl button.aktiv,
+.segment button.aktiv {
+  background-image: var(--verlauf);
+  box-shadow: 0 0 14px -4px rgb(255 160 0 / 0.6);
+}
+
+.karte {
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.015), transparent 40%), var(--bg-card);
+}
+.karte.hinweis { border-color: rgb(var(--saganta-akzent-rgb) / 0.6); }
+
+.etikett.gruen { background: var(--success); }
+
+/* ------------------------------------------------------------------ */
+/*  Heute                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Die eine Karte, um die es beim Öffnen geht: Rahmen als Verlauf, oben ein
+   Lichtschein. Statt des harten weißen Strichs links vorher. */
+.heute-karte {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse 90% 60% at 15% -10%, rgb(255 176 0 / 0.12), transparent 60%) padding-box,
+    linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+    linear-gradient(140deg, rgb(255 224 102 / 0.55), rgb(255 122 0 / 0.15) 40%, var(--border) 70%) border-box;
+}
+
+.heute-oberzeile {
+  font-family: var(--schrift-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--primary);
+}
+
+.heute-titel {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 6px 0 6px;
+}
+
+.heute-uebung {
+  font-size: 0.86rem;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.heute-uebung:last-child { border-bottom: none; }
+.heute-uebung .ziel { color: var(--primary-dark); font-weight: 600; }
+
+/* ------------------------------------------------------------------ */
+/*  Untere Leiste                                                      */
+/* ------------------------------------------------------------------ */
+
+.unterleiste {
+  background: rgb(10 9 7 / 0.88);
+  border-top: 1px solid var(--border);
+}
+.unterleiste-punkt.aktiv svg {
+  background: rgb(var(--saganta-akzent-rgb) / 0.16);
+  color: var(--primary);
+  filter: drop-shadow(0 0 6px rgb(255 176 0 / 0.45));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Körpermodell                                                       */
+/* ------------------------------------------------------------------ */
+
+.koerpermodell {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 38%, rgb(255 176 0 / 0.07), transparent 70%),
+    radial-gradient(ellipse at 50% 35%, #1c1812 0%, var(--bg) 80%);
+}
+
+/* Die Figur blendet ein, sobald ihre Haut aus dem Worker da ist. */
+.koerpermodell-buehne canvas { opacity: 0; transition: opacity 320ms var(--saganta-ease); }
+.koerpermodell-buehne[data-bereit="1"] canvas { opacity: 1; }
+
+.modell-ansichten { display: inline-flex; gap: 4px; }
+
+/* ------------------------------------------------------------------ */
+/*  Übungsbilder                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Ein Bildstreifen je Übung (werkzeug/uebungsbilder): N Einzelbilder
+   nebeneinander, abgespielt hin und zurück. `--rahmen` und `--dauer` setzt
+   die Komponente. */
+.uebungsbild {
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  background-size: calc(var(--rahmen) * 100%) 100%;
+  background-position: 0 0;
+  /* Zeitfunktion steps(n - 1) setzt die Komponente, steps() nimmt kein calc(). */
+  animation: uebungsbild var(--dauer) infinite alternate;
+  border-radius: 12px;
+  background-color: #110f0c;
+}
+.uebungsbild.still { animation: none; }
+
+@keyframes uebungsbild {
+  to { background-position: 100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uebungsbild { animation: none; background-position: 50% 0; }
+}
+
+.leer-bild { background: radial-gradient(circle at 50% 40%, #1c1812, #110f0c 70%); }
+
+/* Übungsliste: Bild links, Name und eine ruhige Zeile Merkmale. */
+.uebung-zeile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.uebung-zeile:hover { border-color: var(--border-stark); background: var(--bg-elevated); }
+.uebung-zeile.empfohlen { border-color: rgb(var(--saganta-akzent-rgb) / 0.55); }
+.uebung-zeile-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.uebung-zeile-text strong { font-weight: 600; line-height: 1.25; }
+.uebung-zeile-grund { font-size: 0.75rem; color: var(--primary); }
+.uebung-zeile-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.74rem; color: var(--text-dim); }
+.uebung-zeile-meta .grund { color: var(--primary-dark); }
+
+/* Detailseite: das Bild groß, das Modell auf Wunsch. */
+.bewegung-buehne { display: grid; place-items: center; padding: 6px 14px 4px; }
+.bewegung-buehne .uebungsbild { max-width: 300px; background-color: transparent; }

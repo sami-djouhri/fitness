@@ -41,6 +41,9 @@ class ExerciseCreate(BaseModel):
     secondary_muscles: list[str] = []
     is_compound: bool = False
     notes: str | None = Field(None, max_length=500)
+    # Geraete-Kennungen (services/ausruestung.py), ohne die die Uebung nicht
+    # geht. Leer heisst Koerpergewicht, also ueberall machbar.
+    benoetigt: list[str] = []
 
 
 class ExerciseUpdate(BaseModel):
@@ -55,6 +58,13 @@ class ExerciseUpdate(BaseModel):
 
 class ExerciseSelectUpdate(BaseModel):
     is_selected: bool
+
+
+class UebungsbildOut(BaseModel):
+    url: str
+    rahmen: int
+    groesse: int
+    dauer_ms: int
 
 
 class ExerciseOut(BaseModel):
@@ -91,6 +101,9 @@ class ExerciseOut(BaseModel):
     # Anfrage berechnet und nicht gespeichert.
     machbar: bool = True
     fehlt_namen: list[str] = []
+    # Bildstreifen der 3D-Figur, siehe services/uebungsbilder.py. None, wenn
+    # es (noch) keinen gibt.
+    animation: UebungsbildOut | None = None
 
     model_config = {"from_attributes": True}
 
@@ -621,6 +634,9 @@ class ReadinessAnalyticsResponse(BaseModel):
 
 class ProfilUpdate(BaseModel):
     geraete: list[str] | None = None
+    # Geraete, ueber die entschieden ist (kommt dazu, nie weg). Fehlt das Feld
+    # bei gesetzten ``geraete``, gilt der ganze Katalog als gesehen (alte Apps).
+    geraete_gesehen: list[str] | None = None
     erfahrung: str | None = None
     ziel: str | None = None
     trainingstage_pro_woche: int | None = Field(None, ge=1, le=7)
@@ -636,6 +652,11 @@ class ProfilUpdate(BaseModel):
 class ProfilOut(BaseModel):
     geraete: list[str]
     eingerichtet: bool
+    #: Katalog-Geraete, ueber die noch nie entschieden wurde (nur nach der Einrichtung).
+    neue_geraete: list[str] = []
+    #: Wie viele Uebungen im Katalog mit dem Bestand gehen, und wie viele es gibt.
+    uebungen_machbar: int = 0
+    uebungen_gesamt: int = 0
     erfahrung: str
     ziel: str
     trainingstage_pro_woche: int
@@ -652,6 +673,8 @@ class ProfilOut(BaseModel):
 class GeraetOut(BaseModel):
     id: str
     name: str
+    #: Zu Hause | Studio | Ausdauer, fuer die Gliederung der Auswahl.
+    gruppe: str = ""
     ersatz: list[str] = []
     ersatz_namen: list[str] = []
     hinweis: str = ""

@@ -22,13 +22,15 @@ import { dez, zahl } from '../zahlformat';
 
 type Abschnitt = 'woche' | 'verlauf' | 'kraft' | 'alltag' | 'einheiten';
 
+// Warmes Schwarz: dieselben Töne wie die Frische im Körpermodell, die beiden
+// Überlastungsstufen bewusst kühl, damit "zu viel" nicht wie "zu wenig" aussieht.
 const BEWERTUNGSFARBE: Record<string, string> = {
-  unter_mv: '#ef4444',
-  erhaltung: '#f97316',
-  unter_mev: '#facc15',
-  im_korridor: '#22c55e',
-  ueber_mav: '#38bdf8',
-  ueber_mrv: '#a855f7',
+  unter_mv: '#e0523a',
+  erhaltung: '#ff7a00',
+  unter_mev: '#ffb000',
+  im_korridor: '#8fe3a0',
+  ueber_mav: '#7fc8e8',
+  ueber_mrv: '#c58cf0',
 };
 
 const BEWERTUNGSTEXT: Record<string, string> = {
@@ -121,7 +123,7 @@ export default function ZahlenPage() {
             nicht trainiert hat, hat überall zu wenig. */}
         {!nochAmAnfang && (
           <>
-            <Kennzahl wert={imKorridor} text="im besten Bereich" farbe="#22c55e" />
+            <Kennzahl wert={imKorridor} text="im besten Bereich" farbe="#8fe3a0" />
             <Kennzahl wert={zuWenig} text="unterversorgt"
                       farbe={zuWenig > 0 ? '#f97316' : undefined} />
             {zuViel > 0 && (

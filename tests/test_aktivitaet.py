@@ -13,7 +13,6 @@ Vorrat und fuellt die Einkaufsliste.
 
 from datetime import datetime, timedelta, timezone
 
-import pytest
 
 from app.models import Workout
 from app.services import aktivitaet

@@ -31,6 +31,17 @@ export interface Exercise {
   /** Mit der eingetragenen Ausrüstung machbar. */
   machbar: boolean;
   fehlt_namen: string[];
+  /** Bildstreifen der 3D-Figur, null wenn es keinen gibt. */
+  animation?: Uebungsbild | null;
+}
+
+export interface Uebungsbild {
+  url: string;
+  /** Einzelbilder nebeneinander im Streifen. */
+  rahmen: number;
+  groesse: number;
+  /** Hin und zurück. */
+  dauer_ms: number;
 }
 
 /* --- Muskel-Registry ------------------------------------------------ */
@@ -101,6 +112,10 @@ export interface Gruppenfrische {
 export interface Profil {
   geraete: string[];
   eingerichtet: boolean;
+  /** Katalog-Geräte, über die noch nie entschieden wurde. */
+  neue_geraete: string[];
+  uebungen_machbar: number;
+  uebungen_gesamt: number;
   erfahrung: string;
   ziel: string;
   trainingstage_pro_woche: number;
@@ -117,6 +132,7 @@ export interface Profil {
 export interface Geraet {
   id: string;
   name: string;
+  gruppe: string;
   ersatz: string[];
   ersatz_namen: string[];
   hinweis: string;

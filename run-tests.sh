@@ -41,10 +41,13 @@ fi
 # uebersprungener Test ist schlimmer als keiner: der Lauf meldet gruen, und der
 # Fehler, den er faengt (ein Muskel, der nie eingefaerbt wird), sieht in der
 # Oberflaeche wie ein Messergebnis aus.
+# Dasselbe gilt fuer `frontend/public/uebungen` (tests/test_uebungsbilder.py:
+# jede Katalogübung hat einen gerenderten Bildstreifen).
 exec docker run --rm --user 0:0 --entrypoint sh \
   -v "$PWD/tests:/app/tests:ro" \
   -v "$PWD/app:/app/app:ro" \
   -v "$PWD/frontend/src/koerper:/app/frontend/src/koerper:ro" \
+  -v "$PWD/frontend/public/uebungen:/app/frontend/public/uebungen:ro" \
   -w /app \
   -e PYTHONPATH=/tmp/p:/app \
   -e ADMIN_TOKEN=pruflauf-wegwerfwert \

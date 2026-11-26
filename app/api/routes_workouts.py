@@ -3,14 +3,22 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.models import PlanExercise, Workout, WorkoutSet
 from app.schemas import (
-    WorkoutCreate, WorkoutUpdate, WorkoutOut, WorkoutListOut,
-    WorkoutSetCreate, WorkoutSetUpdate, WorkoutSetOut,
-    ExerciseHistorySession, OverloadSuggestion, LastWeightEntry, PlanTargetOut,
+    WorkoutCreate,
+    WorkoutUpdate,
+    WorkoutOut,
+    WorkoutListOut,
+    WorkoutSetCreate,
+    WorkoutSetUpdate,
+    WorkoutSetOut,
+    OverloadSuggestion,
+    LastWeightEntry,
+    PlanTargetOut,
 )
-from app.services import aktivitaet
+from app.services import aktivitaet, kalender_melder
 from app.services.workouts import WorkoutService
 
 router = APIRouter(prefix="/api/workouts", tags=["workouts"])
@@ -151,6 +159,12 @@ def finish_workout(
         hintergrund.add_task(
             aktivitaet.an_mealprep, niveau, db.info.get("owner_sub") or "",
         )
+
+    # Die Trainingszeit zaehlt auf das Wochenziel im Kalender. Der Stand der
+    # letzten Tage wird hier gerechnet (die Sitzung lebt nur bis zur Antwort),
+    # geschickt wird im Hintergrund.
+    if kalender_melder.aktiv() and workout.owner_sub == settings.DEFAULT_OWNER_SUB:
+        hintergrund.add_task(kalender_melder.senden, kalender_melder.stand(db))
 
     return _workout_out(workout, svc.plan_targets(workout))
 

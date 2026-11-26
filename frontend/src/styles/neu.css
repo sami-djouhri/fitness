@@ -534,37 +534,87 @@
 
 .vorlage:hover { border-color: var(--primary); }
 
+.ausruestung-kopf {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 6px 16px;
+}
+.ausruestung-stand { display: grid; gap: 5px; min-width: 210px; font-size: 0.8rem; color: var(--text-muted); }
+.ausruestung-stand b { color: var(--text); font-weight: 600; }
+.stand-balken { display: block; height: 6px; border-radius: 999px; background: var(--bg-input); overflow: hidden; }
+.stand-balken > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--transition-normal); }
+
+.neu-im-katalog {
+  display: grid; gap: 8px; padding: 12px; margin-bottom: 14px;
+  border-radius: var(--radius); background: var(--warning-soft);
+  border: 1px solid rgb(var(--saganta-warnung-rgb) / 0.45);
+}
+.neu-im-katalog > strong { color: var(--warning); }
+.neu-im-katalog > p { margin: -4px 0 2px; }
+.neu-zeile { display: flex; align-items: center; gap: 8px; }
+.neu-zeile .geraet-text { flex: 1; }
+
+.geraete-gruppe { margin-bottom: 12px; }
+.gruppen-titel {
+  display: flex; align-items: baseline; gap: 8px; margin: 14px 0 8px;
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+.gruppen-titel span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
 .geraeteliste {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 6px;
   margin-bottom: 8px;
 }
 
 .geraet {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: 44px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 9px 11px;
-  font-size: 0.82rem;
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  font-size: 0.85rem;
   cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
-
-.geraet.hat { border-color: var(--success); background: var(--success-soft); }
-.geraet input { width: auto; flex-shrink: 0; }
-.geraet-name { flex: 1; }
+.geraet:hover { background: var(--bg-elevated); }
+.geraet input { position: absolute; opacity: 0; pointer-events: none; }
+.geraet:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.geraet-haken {
+  flex: none; width: 18px; height: 18px; border-radius: 6px;
+  border: 1.5px solid var(--text-dim); display: grid; place-items: center;
+}
+.geraet.hat { border-color: rgb(var(--saganta-akzent-rgb) / 0.55); background: var(--primary-soft); }
+.geraet.hat .geraet-haken { background: var(--primary); border-color: var(--primary); }
+.geraet.hat .geraet-haken::after {
+  content: ""; width: 5px; height: 9px; margin-top: -2px;
+  border: solid var(--auf-primary); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.geraet-text { display: grid; min-width: 0; line-height: 1.25; }
+.geraet-name { color: var(--text); font-weight: 500; }
+.geraet:not(.hat) .geraet-name { color: var(--text-muted); }
+.geraet-zusatz { font-size: 0.72rem; color: var(--text-dim); }
 
 /* Sagt, was der Haken bringt. Eine Liste mit dreißig Kästchen ohne
    sichtbare Wirkung füllt niemand aus. */
 .geraet-gewinn {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--primary);
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Übungsliste: Schalter "nur mit meinen Geräten" und Fehlhinweis */
+.geraete-schalter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.geraete-schalter .klein { margin-left: 4px; }
+.fehlt-hinweis { font-size: 0.75rem; color: var(--warning); margin-top: 4px; }
+.braucht-wahl { display: flex; flex-wrap: wrap; gap: 6px; }
+.braucht-wahl .geraet { min-height: 36px; padding: 5px 9px; }
 
 .wahlgruppe {
   display: grid;

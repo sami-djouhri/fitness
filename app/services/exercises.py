@@ -7,7 +7,7 @@ from app.config import settings
 from app.domain import DomainError
 from app.models import Exercise, ExerciseSelection, PlanExercise, WorkoutSet
 from app.schemas import ExerciseCreate, ExerciseUpdate
-from app.services.muscle_map import MUSCLE_TO_REGION, REGION_TO_MUSCLES
+from app.services.ausruestung import GERAETE, IMMER_VORHANDEN
 from app.suchmuster import ESCAPE, enthaelt
 
 
@@ -203,6 +203,7 @@ class ExerciseService:
         )
         ex.primary_muscles = data.primary_muscles
         ex.secondary_muscles = data.secondary_muscles
+        ex.benoetigt = [g for g in data.benoetigt if g in GERAETE and g not in IMMER_VORHANDEN]
         self.db.add(ex)
         return ex
 

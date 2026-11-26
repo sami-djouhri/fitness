@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     KALENDER_BASE_URL: str = ""
     KALENDER_FEED_TOKEN: str = ""
     KALENDER_TIMEOUT_SEC: int = 5
+    # Der eine Schreibweg dorthin: gemessene Trainingszeit an /api/zeit/ingest
+    # (app/services/kalender_melder.py), Token nur fuer die Quelle `fitness`.
+    # Leer = Melder aus.
+    KALENDER_ZEIT_TOKEN: str = ""
 
     # Multi-Tenant: sub aller Bestandsdaten + Fallback fuer headerlose interne Aufrufe.
     # Mandant fuer headerlose interne Aufrufer (life-ops, assets-api).

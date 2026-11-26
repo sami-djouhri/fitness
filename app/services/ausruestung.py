@@ -118,6 +118,18 @@ GERAETE: dict[str, Geraet] = {g.id: g for g in [
 ]}
 
 
+# Gliederung der Auswahl. Was hier fehlt, landet unter "Zu Hause".
+_GRUPPEN: dict[str, tuple[str, ...]] = {
+    "Studio": ("langhantel", "rack", "kabelzug", "latzug", "beinpresse", "beinstrecker",
+               "beinbeuger", "rudermaschine_kabel", "wadenmaschine", "butterfly",
+               "beinheben_station", "hyperextension"),
+    "Ausdauer": ("laufband", "ergometer", "rudergeraet", "crosstrainer", "springseil"),
+}
+GRUPPE: dict[str, str] = {
+    g: next((n for n, ids in _GRUPPEN.items() if g in ids), "Zu Hause") for g in GERAETE
+}
+
+
 # Vorbelegungen, damit die Einrichtung ein Tippen ist und keine Liste von
 # dreissig Haken. Der Nutzer waehlt eine und feilt danach nach.
 VORLAGEN: dict[str, dict] = {
@@ -143,6 +155,11 @@ VORLAGEN: dict[str, dict] = {
         "geraete": [g for g in GERAETE if g not in IMMER_VORHANDEN],
     },
 }
+
+
+def wahlbare_geraete() -> list[str]:
+    """Was man im Profil an- und abwaehlen kann, in Katalogreihenfolge."""
+    return [g for g in GERAETE if g not in IMMER_VORHANDEN]
 
 
 def geraete_eines_nutzers(gewaehlt: list[str] | None) -> frozenset[str]:

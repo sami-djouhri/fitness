@@ -13,6 +13,7 @@ from app.services.ausruestung import fehlend, machbar as _machbar, name as gerae
 from app.services.exercises import ExerciseService
 from app.services.profil import ProfilService
 from app.services.progression import ProgressionsService
+from app.services.uebungsbilder import animation
 
 router = APIRouter(prefix="/api/exercises", tags=["exercises"])
 
@@ -49,6 +50,7 @@ def _out(e: Exercise, auswahl: dict[int, bool] | None = None,
         fehler=e.fehler,
         machbar=not luecken,
         fehlt_namen=[geraetename(g) for g in luecken],
+        animation=animation(e.name, e.muster),
     )
 
 

@@ -9,6 +9,10 @@
  *
  * Was gilt:
  *
+ * 0. Seit 2026-11-22 liegt `warm.css` darüber (Warmes Schwarz, wie
+ *    Notizen, Aufgaben, Tardis und die Fitness-APK). Geladen in main.tsx
+ *    nach dieser Datei, damit seine Werte gewinnen.
+ *
  * 1. FARBEN aus `nachtstudie.css`, seit 2026-11-02 ERZEUGT aus
  *    `saganta/packages/design-tokens/src/theme.css` per
  *    `saganta/scripts/nachtstudie-erzeugen.py`. Vorher standen sie hier Wert

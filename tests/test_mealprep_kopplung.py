@@ -21,12 +21,11 @@ import hmac
 
 import pytest
 
-from app.services import mealprep_adapter
+from app.services import koerper_zentral, mealprep_adapter
 
 # Gemessen am laufenden Dienst (openapi.json von mealprep, 2026-09-12).
 ADRESSEN = {
     "profil": "/profile",
-    "messungen": "/profile/metrics",
     "ziele": "/profile/targets",
 }
 
@@ -80,13 +79,11 @@ def aufzeichnung(monkeypatch):
 @pytest.mark.anyio
 async def test_pfade_treffen_den_dienst(aufzeichnung):
     await mealprep_adapter.update_activity_level("moderate", owner_sub="A")
-    await mealprep_adapter.sync_body_metric(80.0, owner_sub="A")
     await mealprep_adapter.get_targets(owner_sub="A")
 
     gerufen = [a["url"] for a in aufzeichnung.aufrufe]
     assert gerufen == [
         f"http://mealprep:8000{ADRESSEN['profil']}",
-        f"http://mealprep:8000{ADRESSEN['messungen']}",
         f"http://mealprep:8000{ADRESSEN['ziele']}",
     ]
     assert not any("/api/profile" in u for u in gerufen), \
@@ -95,7 +92,7 @@ async def test_pfade_treffen_den_dienst(aufzeichnung):
 
 @pytest.mark.anyio
 async def test_mandant_reist_mit(aufzeichnung):
-    await mealprep_adapter.sync_body_metric(80.0, owner_sub="MANDANT-A")
+    await mealprep_adapter.update_activity_level("moderate", owner_sub="MANDANT-A")
     assert aufzeichnung.aufrufe[0]["headers"]["X-Saganta-Sub"] == "MANDANT-A"
 
 
@@ -103,55 +100,40 @@ async def test_mandant_reist_mit(aufzeichnung):
 async def test_ohne_mandant_kein_header(aufzeichnung):
     """Ein leerer Mandant darf nicht als Kopfzeile gesendet werden: MealPrep
     nimmt dann seinen internen Weg, statt einen leeren Mandanten anzulegen."""
-    await mealprep_adapter.sync_body_metric(80.0, owner_sub=None)
+    await mealprep_adapter.update_activity_level("moderate", owner_sub=None)
     assert "X-Saganta-Sub" not in aufzeichnung.aufrufe[0]["headers"]
 
 
 @pytest.mark.anyio
 async def test_signatur_wenn_geheimnis_gesetzt(aufzeichnung, monkeypatch):
     monkeypatch.setattr(mealprep_adapter.settings, "MEALPREP_TENANT_SECRET", "gemeinsames-geheimnis")
-    await mealprep_adapter.sync_body_metric(80.0, owner_sub="MANDANT-A")
+    await mealprep_adapter.update_activity_level("moderate", owner_sub="MANDANT-A")
 
     erwartet = hmac.new(b"gemeinsames-geheimnis", b"MANDANT-A", hashlib.sha256).hexdigest()
     assert aufzeichnung.aufrufe[0]["headers"]["X-Saganta-Sub-Sig"] == erwartet
 
 
-@pytest.mark.anyio
-async def test_koerperdaten_vollstaendig(aufzeichnung):
-    await mealprep_adapter.sync_body_metric(
-        80.5, body_fat_pct=18.0, waist_cm=88.0, metric_date="2026-09-12", owner_sub="A",
-    )
-    gesendet = aufzeichnung.aufrufe[0]["json"]
-    assert gesendet == {
-        "weight_kg": 80.5, "body_fat_pct": 18.0,
-        "waist_cm": 88.0, "metric_date": "2026-09-12",
-    }
-
-
 # --- Der Aufrufer, der vorher fehlte ---
 
-def test_gespeicherte_messung_geht_an_mealprep(client, monkeypatch):
-    """Bis 2026-09 hatte der Adapter keinen einzigen Aufrufer."""
-    weitergegeben: list[dict] = []
+def test_juengste_messung_geht_an_den_zentralen_ort(client, monkeypatch):
+    """Seit 2026-11-21 geht das Gewicht nach shell-api, nicht mehr nach MealPrep."""
+    geschrieben: list[dict] = []
+    monkeypatch.setattr(koerper_zentral, "schreiben", lambda sub, felder: geschrieben.append(felder) or True)
 
-    async def merke(**kwargs):
-        weitergegeben.append(kwargs)
-        return True
-
-    monkeypatch.setattr(mealprep_adapter, "sync_body_metric", merke)
-
-    r = client.post("/api/body/metrics", json={"date": "2026-09-12", "weight_kg": 80.5})
+    r = client.post("/api/body/metrics", json={"date": "2026-09-12", "weight_kg": 80.5, "body_fat_pct": 18.0})
     assert r.status_code == 201
-    assert len(weitergegeben) == 1, "die Messung muss weitergegeben werden"
-    assert weitergegeben[0]["weight_kg"] == 80.5
-    assert weitergegeben[0]["metric_date"] == "2026-09-12"
+    assert geschrieben == [{"gewicht_kg": 80.5, "koerperfett_pct": 18.0}]
+
+    # ein nachgetragener alter Tag ist nicht der aktuelle Wert
+    client.post("/api/body/metrics", json={"date": "2026-09-01", "weight_kg": 82.0})
+    assert len(geschrieben) == 1
 
 
-def test_ausfall_von_mealprep_blockiert_die_eingabe_nicht(client, monkeypatch):
-    async def stirbt(**_):
-        raise RuntimeError("MealPrep schlaeft")
+def test_ausfall_von_shell_api_blockiert_die_eingabe_nicht(client, monkeypatch):
+    def stirbt(*_):
+        raise RuntimeError("shell-api schlaeft")
 
-    monkeypatch.setattr(mealprep_adapter, "sync_body_metric", stirbt)
+    monkeypatch.setattr(koerper_zentral, "schreiben", stirbt)
 
     r = client.post("/api/body/metrics", json={"date": "2026-09-12", "weight_kg": 81.0})
     assert r.status_code == 201, "die eigene Erfassung haengt nicht am Nachbardienst"
@@ -202,85 +184,36 @@ def test_zustand_zaehlt_fehlschlaege(client, monkeypatch):
     assert mealprep_adapter.zustand() == client.get("/health").json()["mealprep"]
 
 
-# --- Der zweite Weg zum selben Feld (2026-09-18) ---
-#
-# Der Abgleich hing allein an der Messung. Ein Gewicht laesst sich aber auch
-# im Profil aendern, und dieser Weg sagte MealPrep nichts. Gemessen am
-# 2026-09-18: Fitness-Profil 82,0 kg (13.09.), MealPrep 80,0 kg (02.03.).
+# --- Profil schreibt an den zentralen Ort (seit 2026-11-21) ---
 
 
-@pytest.mark.anyio
-async def test_profil_koerperdaten_gehen_an_das_profil_nicht_an_die_messungen(aufzeichnung):
-    """Ein Profilwert hat kein Messdatum und darf keine Messung erfinden."""
-    await mealprep_adapter.sync_profil_koerperdaten(weight_kg=82.0, owner_sub="A")
+def test_profil_update_schreibt_zentral(client, monkeypatch):
+    geschrieben: list[dict] = []
+    monkeypatch.setattr(koerper_zentral, "schreiben", lambda sub, felder: geschrieben.append(felder) or True)
 
-    assert len(aufzeichnung.aufrufe) == 1
-    aufruf = aufzeichnung.aufrufe[0]
-    assert aufruf["methode"] == "PUT"
-    assert aufruf["url"] == f"http://mealprep:8000{ADRESSEN['profil']}"
-    assert aufruf["url"] != f"http://mealprep:8000{ADRESSEN['messungen']}"
-    assert "metric_date" not in (aufruf["json"] or {})
-
-
-@pytest.mark.anyio
-async def test_nur_gesetzte_felder_reisen_mit(aufzeichnung):
-    await mealprep_adapter.sync_profil_koerperdaten(height_cm=180.0, owner_sub="A")
-    assert aufzeichnung.aufrufe[0]["json"] == {"height_cm": 180.0}
-
-    await mealprep_adapter.sync_profil_koerperdaten(weight_kg=82.0, height_cm=180.0, owner_sub="A")
-    assert aufzeichnung.aufrufe[1]["json"] == {"weight_kg": 82.0, "height_cm": 180.0}
-
-
-@pytest.mark.anyio
-async def test_ohne_werte_kein_aufruf(aufzeichnung):
-    """Sonst setzt ein Profil-Update ohne Koerperfelder dort etwas zurueck."""
-    assert await mealprep_adapter.sync_profil_koerperdaten(owner_sub="A") is False
-    assert aufzeichnung.aufrufe == []
-
-
-@pytest.mark.anyio
-async def test_mandant_reist_auch_hier_mit(aufzeichnung):
-    await mealprep_adapter.sync_profil_koerperdaten(weight_kg=82.0, owner_sub="MANDANT-B")
-    assert aufzeichnung.aufrufe[0]["headers"]["X-Saganta-Sub"] == "MANDANT-B"
-
-
-def test_profil_update_stoesst_den_abgleich_an(client, monkeypatch):
-    weitergegeben: list[dict] = []
-
-    async def merke(**kwargs):
-        weitergegeben.append(kwargs)
-        return True
-
-    monkeypatch.setattr(mealprep_adapter, "sync_profil_koerperdaten", merke)
-
-    r = client.put("/api/profil", json={"koerpergewicht_kg": 82.0, "koerpergroesse_cm": 180.0})
+    r = client.put("/api/profil", json={"koerpergewicht_kg": 82.0, "koerpergroesse_cm": 180.0, "geschlecht": "divers"})
     assert r.status_code == 200, r.text
-    assert len(weitergegeben) == 1, "die Profil-Aenderung muss weitergegeben werden"
-    assert weitergegeben[0]["weight_kg"] == 82.0
-    assert weitergegeben[0]["height_cm"] == 180.0
+    # "divers" kennt der zentrale Ort nicht (zwei Formelwerte), es bleibt lokal
+    assert geschrieben[-1] == {"gewicht_kg": 82.0, "groesse_cm": 180.0}
 
 
-def test_profil_update_ohne_koerperfelder_ruft_nicht(client, monkeypatch):
-    """Wer nur seine Geraeteliste aendert, fasst MealPreps Profil nicht an."""
-    weitergegeben: list[dict] = []
-
-    async def merke(**kwargs):
-        weitergegeben.append(kwargs)
-        return True
-
-    monkeypatch.setattr(mealprep_adapter, "sync_profil_koerperdaten", merke)
+def test_profil_update_ohne_koerperfelder_schreibt_nichts(client, monkeypatch):
+    geschrieben: list[dict] = []
+    monkeypatch.setattr(koerper_zentral, "schreiben", lambda sub, felder: geschrieben.append(felder) or True)
 
     r = client.put("/api/profil", json={"erfahrung": "fortgeschritten"})
     assert r.status_code == 200, r.text
-    assert weitergegeben == []
+    assert all(f == {} for f in geschrieben)
 
 
-def test_ausfall_blockiert_das_profil_speichern_nicht(client, monkeypatch):
-    async def stirbt(**_):
-        raise RuntimeError("MealPrep schlaeft")
+def test_zentraler_stand_gewinnt_beim_lesen(client, monkeypatch):
+    zentral = {"geburtsdatum": "1990-05-01", "groesse_cm": 181.0, "gewicht_kg": 79.0,
+               "koerperfett_pct": None, "geschlecht": "m"}
+    monkeypatch.setattr(koerper_zentral, "lesen", lambda sub: zentral)
+    monkeypatch.setattr(koerper_zentral, "schreiben", lambda sub, felder: True)
 
-    monkeypatch.setattr(mealprep_adapter, "sync_profil_koerperdaten", stirbt)
-
-    r = client.put("/api/profil", json={"koerpergewicht_kg": 83.5})
-    assert r.status_code == 200, "das eigene Profil haengt nicht am Nachbardienst"
-    assert client.get("/api/profil").json()["koerpergewicht_kg"] == 83.5
+    daten = client.get("/api/profil").json()
+    assert daten["koerpergroesse_cm"] == 181.0
+    assert daten["geburtsjahr"] == 1990
+    assert daten["geschlecht"] == "m"
+    assert daten["koerpergewicht_kg"] == 79.0

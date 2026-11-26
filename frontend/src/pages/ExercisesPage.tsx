@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import Uebungsbild from '../components/Uebungsbild';
 import { api } from '../api';
-import type { Exercise, RecommendationsResponse, ExerciseRecommendation } from '../types';
+import type { Exercise, Geraet, RecommendationsResponse, ExerciseRecommendation } from '../types';
 
 const CATEGORIES = ['Brust', 'Rücken', 'Schultern', 'Arme', 'Beine', 'Core', 'Cardio', 'Dehnung'];
 const EQUIPMENT = ['Langhantel', 'Kurzhantel', 'Kabelzug', 'Maschine', 'Körpergewicht', 'Band', 'Kettlebell'];
@@ -13,11 +14,20 @@ export default function ExercisesPage() {
   const [category, setCategory] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [recs, setRecs] = useState<ExerciseRecommendation[]>([]);
+  // Standard: nur, was mit der eingetragenen Ausrüstung geht. Der Rest ist
+  // einen Tipp entfernt und wird gezählt, damit nichts still fehlt.
+  const [nurMachbar, setNurMachbar] = useState(true);
+  const [geraete, setGeraete] = useState<Geraet[]>([]);
+  const [braucht, setBraucht] = useState<string[]>([]);
 
   useEffect(() => {
     api.get<RecommendationsResponse>('/progress/recommendations')
       .then(r => setRecs(r.recommendations))
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    api.get<Geraet[]>('/profil/geraete').then(setGeraete).catch(() => {});
   }, []);
 
   useEffect(() => { load(); }, [search, category]);
@@ -26,8 +36,13 @@ export default function ExercisesPage() {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (category) params.set('category', category);
+    params.set('limit', '500');
     const data = await api.get<Exercise[]>(`/exercises?${params}`);
     setExercises(data);
+  }
+
+  function brauchtUmschalten(id: string) {
+    setBraucht((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]));
   }
 
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
@@ -39,7 +54,9 @@ export default function ExercisesPage() {
       equipment: fd.get('equipment'),
       is_compound: fd.get('is_compound') === 'on',
       primary_muscles: (fd.get('muscles') as string).split(',').map(s => s.trim()).filter(Boolean),
+      benoetigt: braucht,
     });
+    setBraucht([]);
     setShowForm(false);
     load();
   }
@@ -49,13 +66,16 @@ export default function ExercisesPage() {
   const recMap = new Map(recs.map(r => [r.exercise_id, r]));
 
   // Sort: recommended first, then active (is_selected), then deactivated
-  const sortedExercises = [...exercises].sort((a, b) => {
+  const nichtMachbar = exercises.filter((e) => e.machbar === false).length;
+  const sichtbar = nurMachbar ? exercises.filter((e) => e.machbar !== false) : exercises;
+  const sortedExercises = [...sichtbar].sort((a, b) => {
     const aRec = recIds.has(a.id) ? 0 : 1;
     const bRec = recIds.has(b.id) ? 0 : 1;
     if (aRec !== bRec) return aRec - bRec;
     const aActive = a.is_selected !== false ? 0 : 1;
     const bActive = b.is_selected !== false ? 0 : 1;
-    return aActive - bActive;
+    if (aActive !== bActive) return aActive - bActive;
+    return (a.machbar === false ? 1 : 0) - (b.machbar === false ? 1 : 0);
   });
 
   return (
@@ -88,6 +108,19 @@ export default function ExercisesPage() {
             </div>
           </div>
           <div className="form-group">
+            <label>Braucht</label>
+            <div className="braucht-wahl">
+              {geraete.map((g) => (
+                <label key={g.id} className={`geraet ${braucht.includes(g.id) ? 'hat' : ''}`}>
+                  <input type="checkbox" checked={braucht.includes(g.id)} onChange={() => brauchtUmschalten(g.id)} />
+                  <span className="geraet-haken" aria-hidden="true" />
+                  <span className="geraet-name">{g.name}</span>
+                </label>
+              ))}
+            </div>
+            <div className="klein gedaempft">Nichts angehakt heißt: geht ohne Gerät.</div>
+          </div>
+          <div className="form-group">
             <label>Muskeln (kommagetrennt)</label>
             <input name="muscles" placeholder="z.B. Brust, Trizeps" />
           </div>
@@ -107,6 +140,24 @@ export default function ExercisesPage() {
         onChange={e => setSearch(e.target.value)}
         className="mb-8"
       />
+
+      <div className="geraete-schalter">
+        <button
+          className={nurMachbar ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'}
+          aria-pressed={nurMachbar}
+          onClick={() => setNurMachbar(true)}
+        >
+          Mit meinen Geräten
+        </button>
+        <button
+          className={!nurMachbar ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'}
+          aria-pressed={!nurMachbar}
+          onClick={() => setNurMachbar(false)}
+        >
+          Alle{nichtMachbar > 0 ? ` (+${nichtMachbar})` : ''}
+        </button>
+        <Link className="klein" to="/profil">Geräte ändern</Link>
+      </div>
 
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
         <button
@@ -134,38 +185,24 @@ export default function ExercisesPage() {
         return (
           <div
             key={ex.id}
-            className={isRecommended ? 'card-hero' : 'card'}
+            className={`uebung-zeile${isRecommended ? ' empfohlen' : ''}`}
             onClick={() => navigate(`/exercises/${ex.id}`)}
-            style={{
-              cursor: 'pointer',
-              opacity: isDeactivated ? 0.5 : 1,
-              transition: 'transform var(--transition-fast)',
-            }}
+            style={{ opacity: isDeactivated ? 0.5 : 1 }}
           >
-            <div className="flex-between">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <strong>{ex.name}</strong>
-                {isRecommended && rec && (
-                  <div style={{ fontSize: '0.75rem', color: 'var(--primary)', marginTop: 2 }}>
-                    {rec.reason}
-                  </div>
-                )}
-                {/* Muscle tags */}
-                {ex.primary_muscles.length > 0 && (
-                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
-                    {ex.primary_muscles.map(m => (
-                      <span key={m} className="chip" style={{ fontSize: '0.75rem' }}>{m}</span>
-                    ))}
-                  </div>
-                )}
+            <Uebungsbild bild={ex.animation} groesse={72} />
+            <div className="uebung-zeile-text">
+              <strong>{ex.name}</strong>
+              {isRecommended && rec && (
+                <div className="uebung-zeile-grund">{rec.reason}</div>
+              )}
+              <div className="uebung-zeile-meta">
+                <span>{ex.category}</span>
+                <span>{ex.equipment}</span>
+                {ex.is_compound && <span className="grund">Grundübung</span>}
               </div>
-              <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexShrink: 0 }}>
-                <span className="chip">{ex.category}</span>
-                {ex.is_compound && <span className="chip-compound">Compound</span>}
-              </div>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-              {ex.equipment}
+              {ex.machbar === false && ex.fehlt_namen.length > 0 && (
+                <div className="fehlt-hinweis">fehlt: {ex.fehlt_namen.join(', ')}</div>
+              )}
             </div>
           </div>
         );

@@ -12,10 +12,10 @@ const SET_TYPE_LABELS: Record<string, string> = {
 };
 
 const SET_TYPE_COLORS: Record<string, string> = {
-  warmup: '#facc15',
-  dropset: '#f97316',
-  failure: '#ef4444',
-  rest_pause: '#a855f7',
+  warmup: '#ffe066',
+  dropset: '#ff7a00',
+  failure: '#e0523a',
+  rest_pause: '#c58cf0',
 };
 
 interface Props {

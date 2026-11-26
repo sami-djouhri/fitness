@@ -128,7 +128,3 @@ def satzvolumen(uebung: Exercise, zusatz_kg: float | None, wdh: int | None,
     if not wdh:
         return 0.0
     return round(effektive_last(uebung, zusatz_kg, koerpergewicht_kg) * int(wdh), 1)
-
-
-def ist_harter_satz(anteil: float) -> bool:
-    return anteil >= SCHWELLE_HARTER_SATZ

@@ -37,7 +37,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from app.models import Exercise, ExerciseSelection, Workout, WorkoutSet

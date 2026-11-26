@@ -147,12 +147,6 @@ def rir_aus_rpe(rpe: float | None) -> float | None:
     return round(10.0 - float(rpe), 1)
 
 
-def rpe_aus_rir(rir: float | None) -> float | None:
-    if rir is None:
-        return None
-    return round(10.0 - float(rir), 1)
-
-
 def runden_auf_schritt(gewicht: float, schritt: float) -> float:
     """Auf das runden, was die vorhandene Ausruestung ueberhaupt hergibt.
 

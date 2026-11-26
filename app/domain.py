@@ -33,15 +33,3 @@ class Equipment(str, enum.Enum):
     KOERPERGEWICHT = "Körpergewicht"
     BAND = "Band"
     KETTLEBELL = "Kettlebell"
-
-
-def derive_activity_level(workouts_last_7_days: int) -> str:
-    if workouts_last_7_days == 0:
-        return "sedentary"
-    if workouts_last_7_days <= 2:
-        return "light"
-    if workouts_last_7_days <= 4:
-        return "moderate"
-    if workouts_last_7_days <= 6:
-        return "active"
-    return "very_active"

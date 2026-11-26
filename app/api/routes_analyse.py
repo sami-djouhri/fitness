@@ -6,7 +6,7 @@ und dort je Ansicht anders gerechnet wurden. Alles hier kommt aus
 Quelle.
 """
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -17,6 +17,7 @@ from app.schemas import (
 )
 from app.services.empfehlung import EmpfehlungsService
 from app.services.muskulatur import GRUPPEN, MUSKELN, REGIONEN
+from app.services import uebungsbilder
 from app.services.profil import ProfilService
 from app.services.volumen import VolumenService
 
@@ -54,6 +55,17 @@ def registry():
             for m in MUSKELN.values()
         ],
     )
+
+
+@router.get("/karte")
+def karte():
+    """Körperkarte für die App: Umrisse je Muskel von vorne und hinten samt
+    Lichtbild, aus derselben 3D-Figur wie im Web. 404, solange keine gerendert
+    ist; die App zeichnet dann ihre alte Karte."""
+    daten = uebungsbilder.karte()
+    if daten is None:
+        raise HTTPException(status_code=404, detail="Keine Körperkarte gerendert")
+    return daten
 
 
 @router.get("/volumen", response_model=list[GruppenwocheOut])

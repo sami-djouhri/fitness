@@ -1,6 +1,5 @@
 """Update secondary_muscles_json for all existing exercises in the database."""
 
-import json
 import sys
 from pathlib import Path
 

@@ -25,6 +25,8 @@ services:
       # bleibt der Adapter still und die App verhaelt sich wie bisher.
       - KALENDER_BASE_URL=${KALENDER_BASE_URL:-http://kalender:8085}
       - KALENDER_FEED_TOKEN=${KALENDER_FEED_TOKEN:-}
+      # Trainingszeit an den Kalender (app/services/kalender_melder.py). Leer = aus.
+      - KALENDER_ZEIT_TOKEN=${KALENDER_ZEIT_TOKEN:-}
       - ADMIN_TOKEN=${ADMIN_TOKEN:-}   # aus .env (git-ignored), F1 Admin-Gate
       # Native Apps: HS256-Backend-JWT verifizieren (aud=fitness-api). Wert aus
       # .env (git-ignored), muss == SAGANTA_BACKEND_SECRET des auth-service sein.

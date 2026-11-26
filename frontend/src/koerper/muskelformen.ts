@@ -180,49 +180,13 @@ export function dargestellteMuskeln(): Set<string> {
 }
 
 /**
- * Koerperteile ohne Muskelzuordnung: Kopf, Haende, Fuesse, Rumpfkern.
- * Sie machen die Figur erkennbar und sind nicht anklickbar.
- */
-export interface Fuellform {
-  knochen: KnochenId;
-  pos: [number, number, number];
-  groesse: [number, number, number];
-  form: Form;
-}
-
-/**
- * Nach der ersten visuellen Prüfung vergrößert. Im ersten Wurf waren die
- * Füllkörper schmaler als die Muskeln, die darauf sitzen: die Figur las sich
- * als Traube grüner Blasen ohne erkennbare Silhouette. Ein Körper wird von
- * seinem Umriss getragen, die Muskeln liegen darauf.
- */
-export const FUELLFORMEN: Fuellform[] = [
-  { knochen: 'kopf', pos: [0, 0.66, 0.04], groesse: [0.72, 0.88, 0.76], form: 'rund' },
-  { knochen: 'hals', pos: [0, 0.24, -0.02], groesse: [0.38, 0.52, 0.38], form: 'spindel' },
-  { knochen: 'brustkorb', pos: [0, 0.52, 0], groesse: [1.14, 1.40, 0.70], form: 'rund' },
-  { knochen: 'lende', pos: [0, 0.46, 0], groesse: [0.86, 1.10, 0.58], form: 'spindel' },
-  { knochen: 'becken', pos: [0, -0.22, 0], groesse: [1.02, 0.82, 0.66], form: 'rund' },
-  { knochen: 'oberarm_l', pos: [0, -1.35, 0], groesse: [0.32, 1.48, 0.32], form: 'spindel' },
-  { knochen: 'oberarm_r', pos: [0, -1.35, 0], groesse: [0.32, 1.48, 0.32], form: 'spindel' },
-  { knochen: 'unterarm_l', pos: [0, -1.22, 0], groesse: [0.27, 1.32, 0.27], form: 'spindel' },
-  { knochen: 'unterarm_r', pos: [0, -1.22, 0], groesse: [0.27, 1.32, 0.27], form: 'spindel' },
-  { knochen: 'hand_l', pos: [0, -0.36, 0], groesse: [0.24, 0.46, 0.14], form: 'platte' },
-  { knochen: 'hand_r', pos: [0, -0.36, 0], groesse: [0.24, 0.46, 0.14], form: 'platte' },
-  { knochen: 'oberschenkel_l', pos: [0, -2.05, 0], groesse: [0.46, 2.15, 0.46], form: 'spindel' },
-  { knochen: 'oberschenkel_r', pos: [0, -2.05, 0], groesse: [0.46, 2.15, 0.46], form: 'spindel' },
-  { knochen: 'unterschenkel_l', pos: [0, -1.90, 0], groesse: [0.35, 2.00, 0.35], form: 'spindel' },
-  { knochen: 'unterschenkel_r', pos: [0, -1.90, 0], groesse: [0.35, 2.00, 0.35], form: 'spindel' },
-  { knochen: 'fuss_l', pos: [0, -0.32, 0.28], groesse: [0.28, 0.22, 0.66], form: 'platte' },
-  { knochen: 'fuss_r', pos: [0, -0.32, 0.28], groesse: [0.28, 0.22, 0.66], form: 'platte' },
-];
-
-/**
  * Ruhestellung: Arme leicht vom Körper weg, sonst stecken die Oberarm-Muskeln
  * im Rumpf und man sieht weder Latissimus noch Trizeps.
  */
 export const RUHESTELLUNG: Record<string, [number, number, number]> = {
-  oberarm_l: [0, 0, -9],
-  oberarm_r: [0, 0, 9],
-  oberschenkel_l: [0, 0, -2],
-  oberschenkel_r: [0, 0, 2],
+  // Positiv heißt beim linken Arm nach außen (siehe bewegungen.ts, Achsen).
+  oberarm_l: [0, 0, 9],
+  oberarm_r: [0, 0, -9],
+  oberschenkel_l: [0, 0, 2],
+  oberschenkel_r: [0, 0, -2],
 };

@@ -380,6 +380,11 @@ class Nutzerprofil(Base):
     # dafuer gibt es ``eingerichtet``.
     geraete_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     eingerichtet: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    # Geraete, ueber die der Nutzer schon entschieden hat (seit 2026-11-22).
+    # Ein Katalog-Geraet ausserhalb davon ist "neu im Katalog": es gilt als
+    # nicht vorhanden, die App fragt aber einmal nach, statt es still
+    # wegzulassen. Waechst nur.
+    geraete_gesehen_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # einsteiger | fortgeschritten | erfahren. Verschiebt die Volumen-Landmarks
     # und die Erwartung an den Fortschritt je Woche.
@@ -423,6 +428,14 @@ class Nutzerprofil(Base):
     @geraete.setter
     def geraete(self, val: list[str]) -> None:
         self.geraete_json = _json_default(val)
+
+    @property
+    def geraete_gesehen(self) -> list[str]:
+        return _json_load(self.geraete_gesehen_json) or []
+
+    @geraete_gesehen.setter
+    def geraete_gesehen(self, val: list[str]) -> None:
+        self.geraete_gesehen_json = _json_default(sorted(set(val)))
 
     @property
     def einschraenkungen(self) -> list[str]:

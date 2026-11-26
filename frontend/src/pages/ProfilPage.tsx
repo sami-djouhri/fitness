@@ -60,7 +60,7 @@ export default function ProfilPage() {
     return zaehler;
   }, [luecken]);
 
-  async function speichern(aenderung: Partial<Profil>) {
+  async function speichern(aenderung: Partial<Profil> & { geraete_gesehen?: string[] }) {
     const neu = await api.put<Profil>('/profil', aenderung);
     setProfil(neu);
     setGespeichert(true);
@@ -78,8 +78,26 @@ export default function ProfilPage() {
     const neu = vorhanden
       ? profil.geraete.filter((g) => g !== id)
       : [...profil.geraete, id];
-    speichern({ geraete: neu });
+    // Nur dieses Gerät gilt danach als entschieden; andere neue bleiben neu.
+    speichern({ geraete: neu, geraete_gesehen: [id] });
   }
+
+  /** Antwort auf „neu im Katalog“: hab ich oder hab ich nicht. */
+  function neuBeantworten(id: string, hat: boolean) {
+    if (!profil) return;
+    if (hat) speichern({ geraete: [...profil.geraete, id], geraete_gesehen: [id] });
+    else speichern({ geraete_gesehen: [id] });
+  }
+
+  const gruppen = useMemo(() => {
+    const neu = new Set(profil?.neue_geraete ?? []);
+    const aus: [string, Geraet[]][] = [];
+    for (const name of ['Zu Hause', 'Studio', 'Ausdauer']) {
+      const liste = geraete.filter((g) => (g.gruppe || 'Zu Hause') === name && !neu.has(g.id));
+      if (liste.length) aus.push([name, liste]);
+    }
+    return aus;
+  }, [geraete, profil?.neue_geraete?.join(',')]);
 
   if (!profil) return <div className="page"><div className="skeleton" style={{ height: 200 }} /></div>;
 
@@ -100,7 +118,40 @@ export default function ProfilPage() {
         </div>
       )}
 
-      <h2>Ausrüstung</h2>
+      <div className="ausruestung-kopf">
+        <h2>Ausrüstung</h2>
+        {profil.uebungen_gesamt > 0 && (
+          <div className="ausruestung-stand" aria-label={`${profil.uebungen_machbar} von ${profil.uebungen_gesamt} Übungen machbar`}>
+            <span><b>{profil.uebungen_machbar}</b> von {profil.uebungen_gesamt} Übungen machbar</span>
+            <span className="stand-balken">
+              <span style={{ width: `${Math.round((100 * profil.uebungen_machbar) / profil.uebungen_gesamt)}%` }} />
+            </span>
+          </div>
+        )}
+      </div>
+
+      {(profil.neue_geraete ?? []).length > 0 && (
+        <div className="neu-im-katalog">
+          <strong>Neu im Katalog</strong>
+          <p className="klein gedaempft">Gilt als nicht vorhanden, bis du antwortest.</p>
+          {profil.neue_geraete.map((id) => {
+            const g = geraete.find((x) => x.id === id);
+            const gewinn = gewinnJeGeraet[id] ?? 0;
+            return (
+              <div key={id} className="neu-zeile">
+                <span className="geraet-text">
+                  <span className="geraet-name">{g?.name ?? id}</span>
+                  {gewinn > 0 && <span className="geraet-gewinn">+{gewinn} Übung{gewinn === 1 ? '' : 'en'}</span>}
+                </span>
+                <button className="btn-primary btn-sm" onClick={() => neuBeantworten(id, true)}>Hab ich</button>
+                <button className="btn-secondary btn-sm" onClick={() => neuBeantworten(id, false)}>Nicht</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <h3 className="gruppen-titel">Vorlage übernehmen <span>ersetzt die Auswahl unten</span></h3>
       <div className="vorlagen">
         {vorlagen.map((v) => (
           <button key={v.id} className="vorlage" onClick={() => vorlageWaehlen(v.id)}>
@@ -110,24 +161,34 @@ export default function ProfilPage() {
         ))}
       </div>
 
-      <div className="geraeteliste">
-        {geraete.map((g) => {
-          const hat = profil.geraete.includes(g.id);
-          const gewinn = gewinnJeGeraet[g.id] ?? 0;
-          return (
-            <label key={g.id} className={`geraet ${hat ? 'hat' : ''}`}>
-              <input type="checkbox" checked={hat} onChange={() => geraetUmschalten(g.id)} />
-              <span className="geraet-name">{g.name}</span>
-              {!hat && gewinn > 0 && (
-                <span className="geraet-gewinn">+{gewinn} Übungen</span>
-              )}
-              {!hat && gewinn === 0 && g.ersatz_namen.length > 0 && (
-                <span className="klein gedaempft">Ersatz: {g.ersatz_namen[0]}</span>
-              )}
-            </label>
-          );
-        })}
-      </div>
+      {gruppen.map(([name, liste]) => (
+        <section key={name} className="geraete-gruppe">
+          <h3 className="gruppen-titel">
+            {name}
+            <span>{liste.filter((g) => profil.geraete.includes(g.id)).length} von {liste.length}</span>
+          </h3>
+          <div className="geraeteliste">
+            {liste.map((g) => {
+              const hat = profil.geraete.includes(g.id);
+              const gewinn = gewinnJeGeraet[g.id] ?? 0;
+              return (
+                <label key={g.id} className={`geraet ${hat ? 'hat' : ''}`} title={g.hinweis || undefined}>
+                  <input type="checkbox" checked={hat} onChange={() => geraetUmschalten(g.id)} />
+                  <span className="geraet-haken" aria-hidden="true" />
+                  <span className="geraet-text">
+                    <span className="geraet-name">{g.name}</span>
+                    {!hat && gewinn > 0 && <span className="geraet-gewinn">+{gewinn} Übung{gewinn === 1 ? '' : 'en'}</span>}
+                    {!hat && gewinn === 0 && g.ersatz_namen.length > 0 && (
+                      <span className="geraet-zusatz">Ersatz: {g.ersatz_namen[0]}</span>
+                    )}
+                    {hat && <span className="geraet-zusatz">vorhanden</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <p className="klein gedaempft">
         Boden, Wand, Stuhl und Türrahmen sind immer gesetzt und stehen deshalb
         nicht in der Liste.

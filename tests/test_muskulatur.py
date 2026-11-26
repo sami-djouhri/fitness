@@ -64,6 +64,27 @@ def test_katalognamen_sind_eindeutig():
     assert not doppelt, f"Doppelte Namen: {sorted(doppelt)}"
 
 
+def test_katalogwerte_liegen_im_gueltigen_bereich():
+    # Ein Anteil ueber 1 zaehlt einen Muskel in der Wochenrechnung mehrfach,
+    # einer von 0 laesst ihn nur scheinbar mitarbeiten.
+    for e in KATALOG:
+        assert e.muskeln, f"{e.name}: keine Muskeln"
+        for mid, anteil in e.muskeln.items():
+            assert 0 < anteil <= 1, f"{e.name}: Anteil {mid}={anteil}"
+        assert 0 <= e.kg_anteil <= 1, f"{e.name}: kg_anteil {e.kg_anteil}"
+        assert 0 < e.wdh_min <= e.wdh_max, f"{e.name}: wdh {e.wdh_min}-{e.wdh_max}"
+        assert e.pause_s >= 0, f"{e.name}: pause_s {e.pause_s}"
+
+
+def test_katalognamen_ohne_doppel_in_anderer_schreibweise():
+    # Gross/klein und Bindestriche duerfen keine zweite Uebung erzeugen.
+    def form(n: str) -> str:
+        return "".join(c for c in n.lower() if c.isalnum())
+    formen = [form(e.name) for e in KATALOG]
+    doppelt = {f for f in formen if formen.count(f) > 1}
+    assert not doppelt, f"Doppelte Namen in anderer Schreibweise: {sorted(doppelt)}"
+
+
 def test_jeder_muskel_kommt_in_mindestens_einer_uebung_vor():
     """Ein Muskel, den keine Uebung trifft, ist im Körpermodell nicht
     auswählbar und waere damit nur Dekoration."""

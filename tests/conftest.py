@@ -54,3 +54,18 @@ def db_session():
 def client(db_session):
     from fastapi.testclient import TestClient
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _koerper_zentral_aus(monkeypatch):
+    """Kein Test spricht shell-api an, ausser er stellt den Baustein selbst ein.
+
+    Ohne das liefe jeder Profilzugriff im Test in einen Netzaufruf (das
+    Geheimnis steht in der Testumgebung fuer die Backend-Pruefung).
+    """
+    from app.services import koerper_zentral
+
+    koerper_zentral._vergessen()
+    monkeypatch.setattr(koerper_zentral, "_geheimnis", lambda: "")
+    yield
+    koerper_zentral._vergessen()

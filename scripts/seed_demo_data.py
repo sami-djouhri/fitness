@@ -1,13 +1,12 @@
 """Seed standard exercises and an example Push/Pull/Legs plan."""
 
-import json
 import sys
 from pathlib import Path
 
 # Allow running from project root
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.db import SessionLocal, engine, Base
+from app.db import SessionLocal
 from app.models import Exercise, Plan, PlanDay, PlanExercise
 
 EXERCISES = [

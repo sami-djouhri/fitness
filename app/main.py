@@ -155,10 +155,11 @@ def health():
         # Zaehlstand macht den Zustand ablesbar, ohne den Healthcheck rot zu
         # faerben: der Dienst ist auch ohne MealPrep voll benutzbar.
         from app.mqtt import publisher
-        from app.services import mealprep_adapter
+        from app.services import koerper_zentral, mealprep_adapter
         return {
             "status": "ok",
             "mealprep": mealprep_adapter.zustand(),
+            "koerper_zentral": koerper_zentral.zustand(),
             "benachrichtigung": publisher.zustand(),
         }
     except Exception as e:
@@ -219,6 +220,10 @@ def ist_api_pfad(path: str) -> bool:
 _static_dir = Path(__file__).parent / "static"
 if _static_dir.is_dir():
     app.mount("/assets", StaticFiles(directory=_static_dir / "assets"), name="assets")
+    # Übungsbilder: eine fehlende Datei ist ein 404 und nicht die Startseite,
+    # sonst legt die App eine HTML-Seite als Bild ab.
+    if (_static_dir / "uebungen").is_dir():
+        app.mount("/uebungen", StaticFiles(directory=_static_dir / "uebungen"), name="uebungen")
 
     _static_root = _static_dir.resolve()
 

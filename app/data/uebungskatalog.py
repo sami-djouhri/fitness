@@ -46,7 +46,7 @@ Was an einer Uebung dranhaengt
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -306,6 +306,49 @@ _BRUST = [
        kg_anteil=1.0, reihe="dip", stufe=4, wdh_min=4, wdh_max=10, pause_s=150,
        ausfuehrung="Sobald fünfzehn saubere Dips gehen, ist Zusatzgewicht der "
                    "nächste Schritt und nicht mehr Wiederholungen."),
+
+    # --- Ergaenzung 2026-11-22: Schlingentrainer, Kabel, Langhantel eng ---
+    _u("Liegestütze im Schlingentrainer", "Brust", "Körpergewicht",
+       {"brust_mitte": 1.0, "brust_unten": 0.5, "trizeps_lateral": 0.5,
+        "trizeps_medial": 0.5, "delta_vorne": 0.5, "serratus": 0.5,
+        "transversus": 0.6, "bauch_oben": 0.4},
+       "druecken_horizontal", benoetigt=("schlingentrainer",),
+       kg_anteil=0.55, wdh_min=8, wdh_max=15, pause_s=75,
+       ausfuehrung="Griffe auf Kniehöhe, Körper schräg in einer Linie. Je flacher "
+                   "der Winkel, desto schwerer. Die Schlaufen wollen auseinander, "
+                   "das trainiert die Stabilität mit.",
+       fehler="Griffe driften nach außen. Hände bleiben unter den Schultern."),
+    _u("Hindu-Liegestütze", "Brust", "Körpergewicht",
+       {"brust_mitte": 0.8, "delta_vorne": 1.0, "trizeps_lateral": 0.6,
+        "trizeps_medial": 0.6, "serratus": 0.5, "erector_spinae": 0.3},
+       "druecken_schraeg", kg_anteil=0.60, wdh_min=6, wdh_max=15, pause_s=75,
+       ausfuehrung="Aus dem herabschauenden Hund mit der Brust knapp über dem Boden "
+                   "nach vorne tauchen und in die Kobra hochdrücken, dann zurück.",
+       fehler="Arme knicken nur, statt die Brust nach vorn zu schieben."),
+    _u("Enges Bankdrücken", "Brust", "Langhantel",
+       {"trizeps_lateral": 1.0, "trizeps_medial": 1.0, "trizeps_lang": 0.7,
+        "brust_mitte": 0.7, "delta_vorne": 0.5},
+       "druecken_horizontal", benoetigt=("langhantel", "bank", "rack"),
+       grunduebung=True, wdh_min=6, wdh_max=10, pause_s=120,
+       ausfuehrung="Hände schulterbreit, Ellenbogen nah am Körper, Stange zur "
+                   "unteren Brust.",
+       fehler="Hände zu eng. Unter Schulterbreite leiden die Handgelenke."),
+    _u("Kabel-Fliegende von unten", "Brust", "Kabelzug",
+       {"brust_oben": 1.0, "brust_mitte": 0.6, "delta_vorne": 0.5,
+        "bizeps_kurz": 0.2},
+       "fliegende", benoetigt=("kabelzug",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Rollen unten, Arme leicht gebeugt in einem Bogen nach oben "
+                   "vor die Brust führen. Zielt auf die obere Brust.",
+       fehler="Aus dem Fliegen wird ein Frontheben. Der Ellenbogenwinkel bleibt fest."),
+    _u("Kettlebell-Bodendrücken", "Brust", "Kettlebell",
+       {"brust_mitte": 1.0, "trizeps_lateral": 0.7, "trizeps_medial": 0.7,
+        "delta_vorne": 0.5},
+       "druecken_horizontal", benoetigt=("kettlebell",), einseitig=True,
+       wdh_min=8, wdh_max=12, pause_s=75,
+       ausfuehrung="Auf dem Rücken liegen, Kettlebell am Griff, Kugel liegt auf dem "
+                   "Unterarm. Drücken, bis der Arm gestreckt ist, Oberarm tippt "
+                   "unten auf den Boden.",
+       fehler="Handgelenk knickt nach hinten. Gerade halten, Kugel ruht auf dem Unterarm."),
 ]
 
 
@@ -503,6 +546,69 @@ _RUECKEN = [
        "seitheben", benoetigt=("kurzhantel",), wdh_min=10, wdh_max=20, pause_s=75,
        ausfuehrung="Schultern gerade nach oben, kurz halten. Nicht kreisen.",
        fehler="Kreisende Schultern. Das bringt nichts und reizt das Gelenk."),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Rudern im Schlingentrainer", "Rücken", "Körpergewicht",
+       {"latissimus": 0.8, "rhomboiden": 1.0, "trapez_mitte": 0.8,
+        "delta_hinten": 0.6, "bizeps_lang": 0.5, "transversus": 0.4},
+       "ziehen_horizontal", benoetigt=("schlingentrainer",), kg_anteil=0.55,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Griffe fassen, schräg nach hinten lehnen, Körper gestreckt. "
+                   "Brust zu den Händen ziehen. Je weiter die Füße vorn, desto schwerer.",
+       fehler="Hüfte sackt durch. Gesäß fest, der Körper bleibt ein Brett."),
+    _u("Latzug enger Griff", "Rücken", "Kabelzug",
+       {"latissimus": 1.0, "teres_major": 0.7, "bizeps_lang": 0.6,
+        "brachialis": 0.5, "rhomboiden": 0.4},
+       "ziehen_vertikal", benoetigt=("latzug",), griff="neutral",
+       wdh_min=8, wdh_max=12, pause_s=90,
+       ausfuehrung="V-Griff, Oberkörper leicht zurück, Griff zur oberen Brust ziehen.",
+       fehler="Mit Schwung aus dem Rücken ziehen. Oberkörper bleibt ruhig."),
+    _u("Überzüge am Kabel stehend", "Rücken", "Kabelzug",
+       {"latissimus": 1.0, "teres_major": 0.7, "trizeps_lang": 0.3,
+        "brust_unten": 0.3},
+       "ziehen_vertikal", benoetigt=("kabelzug",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Rolle oben, Arme fast gestreckt, Stange in einem Bogen bis zu "
+                   "den Oberschenkeln drücken. Der Latissimus arbeitet ohne Bizeps.",
+       fehler="Ellenbogen beugen sich, dann wird es ein Trizepsdrücken."),
+    _u("Kabelrudern einarmig", "Rücken", "Kabelzug",
+       {"latissimus": 1.0, "rhomboiden": 0.7, "trapez_mitte": 0.6,
+        "bizeps_lang": 0.4, "obliquus_intern": 0.3},
+       "ziehen_horizontal", benoetigt=("kabelzug",), einseitig=True,
+       wdh_min=10, wdh_max=12, pause_s=60,
+       ausfuehrung="Griff auf Brusthöhe, Ellenbogen am Körper vorbei nach hinten "
+                   "ziehen, Schulterblatt zur Wirbelsäule.",
+       fehler="Oberkörper dreht mit. Die Hüfte zeigt nach vorn."),
+    _u("Langhantel-Shrugs", "Rücken", "Langhantel",
+       {"trapez_oben": 1.0, "trapez_mitte": 0.5, "unterarm_beuger": 0.4},
+       "seitheben", benoetigt=("langhantel",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Stange vor den Oberschenkeln, Schultern gerade nach oben ziehen, "
+                   "kurz halten, langsam senken.",
+       fehler="Schultern kreisen. Hoch und runter, sonst nichts."),
+    _u("Sumo-Kreuzheben", "Rücken", "Langhantel",
+       {"gluteus_maximus": 1.0, "adduktoren": 0.8, "vastus_lateralis": 0.6,
+        "erector_spinae": 0.7, "biceps_femoris": 0.5, "trapez_mitte": 0.4,
+        "unterarm_beuger": 0.4},
+       "hueftstreckung", benoetigt=("langhantel",), grunduebung=True,
+       wdh_min=3, wdh_max=8, pause_s=180,
+       ausfuehrung="Breiter Stand, Fußspitzen nach außen, Hände innen an der Stange. "
+                   "Knie nach außen drücken und die Hüfte nach vorn bringen.",
+       fehler="Knie fallen nach innen. Sie folgen den Fußspitzen."),
+    _u("Good Mornings", "Rücken", "Langhantel",
+       {"biceps_femoris": 1.0, "semitendinosus": 0.9, "erector_spinae": 0.9,
+        "gluteus_maximus": 0.6},
+       "hueftstreckung", benoetigt=("langhantel", "rack"), wdh_min=8, wdh_max=12,
+       pause_s=90,
+       ausfuehrung="Stange auf dem oberen Rücken, Knie weich, Hüfte nach hinten "
+                   "schieben, bis der Oberkörper fast waagerecht ist. Leichtes Gewicht.",
+       fehler="Rücken rundet sich. Lieber weniger tief und gerade bleiben."),
+    _u("Kettlebell-Rudern im Stütz", "Rücken", "Kettlebell",
+       {"latissimus": 1.0, "rhomboiden": 0.7, "transversus": 0.6,
+        "obliquus_extern": 0.5, "bizeps_lang": 0.4, "trizeps_lateral": 0.3},
+       "ziehen_horizontal", benoetigt=("kettlebell",), einseitig=True,
+       kg_anteil=0.30, wdh_min=6, wdh_max=10, pause_s=75,
+       ausfuehrung="Liegestützposition mit Händen an zwei Kettlebells, breiter Stand. "
+                   "Abwechselnd eine Kugel zur Hüfte ziehen, ohne dass das Becken kippt.",
+       fehler="Becken dreht sich auf. Füße breiter stellen."),
 ]
 
 
@@ -587,6 +693,57 @@ _SCHULTERN = [
        {"rotatorenmanschette": 1.0, "delta_hinten": 0.6, "trapez_mitte": 0.4},
        "rotation", benoetigt=("kurzhantel",), wdh_min=12, wdh_max=20, pause_s=45,
        ausfuehrung="Sehr leicht. Vorbeugend für alle, die viel über Kopf drücken."),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Kabel-Seitheben", "Schultern", "Kabelzug",
+       {"delta_seite": 1.0, "trapez_oben": 0.3, "delta_vorne": 0.2},
+       "seitheben", benoetigt=("kabelzug",), einseitig=True,
+       wdh_min=12, wdh_max=15, pause_s=45,
+       ausfuehrung="Rolle unten, Griff mit der fernen Hand vor dem Körper. Arm seitlich "
+                   "bis Schulterhöhe heben. Der Kabelzug hält die Spannung auch unten.",
+       fehler="Schulter zieht zum Ohr. Gewicht senken."),
+    _u("Kettlebell-Schulterdrücken einarmig", "Schultern", "Kettlebell",
+       {"delta_vorne": 1.0, "delta_seite": 0.5, "trizeps_lateral": 0.6,
+        "trizeps_medial": 0.5, "obliquus_intern": 0.4, "serratus": 0.4},
+       "druecken_vertikal", benoetigt=("kettlebell",), einseitig=True,
+       wdh_min=6, wdh_max=10, pause_s=90,
+       ausfuehrung="Kettlebell in der Racked-Position an der Schulter, Unterarm "
+                   "senkrecht. Nach oben drücken, Bizeps landet neben dem Ohr.",
+       fehler="Oberkörper weicht zur Seite aus. Gesäß und Bauch fest."),
+    _u("Kettlebell-Halo", "Schultern", "Kettlebell",
+       {"delta_vorne": 1.0, "delta_seite": 0.6, "trizeps_lang": 0.5,
+        "rotatorenmanschette": 0.7, "transversus": 0.4},
+       "rotation", benoetigt=("kettlebell",), wdh_min=6, wdh_max=10, pause_s=45,
+       ausfuehrung="Kettlebell kopfüber am Griff halten und eng um den Kopf kreisen, "
+                   "je Satz beide Richtungen. Gute Aufwärmübung für die Schulter.",
+       fehler="Kreis wird weit und der Rücken weicht ins Hohlkreuz aus."),
+    _u("Band-Face-Pulls", "Schultern", "Band",
+       {"delta_hinten": 1.0, "rotatorenmanschette": 0.8, "trapez_mitte": 0.6,
+        "rhomboiden": 0.5},
+       "reverse_fly", benoetigt=("band",), wdh_min=12, wdh_max=20, pause_s=45,
+       ausfuehrung="Band auf Augenhöhe befestigen, zum Gesicht ziehen und die Hände "
+                   "dabei nach außen drehen, bis sie neben den Ohren stehen.",
+       fehler="Ellenbogen sinken unter Schulterhöhe. Dann fehlt die Außenrotation."),
+    _u("Band-Schulterdrücken", "Schultern", "Band",
+       {"delta_vorne": 1.0, "delta_seite": 0.5, "trizeps_lateral": 0.5,
+        "trizeps_medial": 0.4},
+       "druecken_vertikal", benoetigt=("band",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Auf dem Band stehen, Griffe an den Schultern, nach oben drücken.",
+       fehler="Hohlkreuz am Ende. Rippen nach unten ziehen."),
+    _u("Y-Heben im Schlingentrainer", "Schultern", "Körpergewicht",
+       {"trapez_unten": 1.0, "delta_hinten": 0.7, "delta_seite": 0.5,
+        "rotatorenmanschette": 0.6},
+       "reverse_fly", benoetigt=("schlingentrainer",), kg_anteil=0.35,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Schräg nach hinten lehnen, Arme gestreckt nach oben-außen zu "
+                   "einem Y ziehen, bis der Körper aufrecht steht.",
+       fehler="Arme beugen sich. Steiler stehen, dann reicht die Kraft."),
+    _u("Liegestütz-Schulterblattschieben", "Schultern", "Körpergewicht",
+       {"serratus": 1.0, "rhomboiden": 0.4, "trapez_unten": 0.3},
+       "druecken_horizontal", kg_anteil=0.60, wdh_min=10, wdh_max=15, pause_s=45,
+       ausfuehrung="In der Liegestützposition mit gestreckten Armen nur die "
+                   "Schulterblätter zusammen sinken lassen und auseinanderschieben.",
+       fehler="Ellenbogen beugen sich. Die Bewegung kommt nur aus den Schulterblättern."),
 ]
 
 
@@ -671,6 +828,55 @@ _ARME = [
        wdh_min=30, wdh_max=90, pause_s=90,
        ausfuehrung="Schwer tragen, aufrecht gehen. Griffkraft, Rumpf und Trapez "
                    "in einer Übung."),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Kabel-Curls", "Arme", "Kabelzug",
+       {"bizeps_kurz": 1.0, "bizeps_lang": 0.9, "brachialis": 0.6},
+       "armbeugen", benoetigt=("kabelzug",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Stange an der unteren Rolle, Ellenbogen am Körper, hochbeugen.",
+       fehler="Ellenbogen wandern nach vorn. Oberarme bleiben senkrecht."),
+    _u("Trizepsdrücken über Kopf am Kabel", "Arme", "Kabelzug",
+       {"trizeps_lang": 1.0, "trizeps_lateral": 0.6, "trizeps_medial": 0.6},
+       "armstrecken", benoetigt=("kabelzug",), wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Mit dem Rücken zur Rolle, Seil hinter dem Kopf, Arme nach vorn "
+                   "oben strecken. Dehnt den langen Kopf unter Last.",
+       fehler="Ellenbogen gehen weit auseinander. Schulterbreit halten."),
+    _u("Spider-Curls", "Arme", "Kurzhantel",
+       {"bizeps_kurz": 1.0, "bizeps_lang": 0.7, "brachialis": 0.5},
+       "armbeugen", benoetigt=("kurzhantel", "schraegbank"), wdh_min=10, wdh_max=12,
+       pause_s=60,
+       ausfuehrung="Bäuchlings auf der Schrägbank, Arme hängen senkrecht. Hanteln "
+                   "hochbeugen, oben fest anspannen.",
+       fehler="Schultern rollen nach vorn und helfen mit."),
+    _u("Reverse Curls", "Arme", "Kurzhantel",
+       {"brachioradialis": 1.0, "brachialis": 0.8, "unterarm_strecker": 0.6,
+        "bizeps_lang": 0.4},
+       "armbeugen", benoetigt=("kurzhantel",), griff="obergriff",
+       wdh_min=10, wdh_max=15, pause_s=60,
+       ausfuehrung="Hanteln im Obergriff, Handrücken nach oben, hochbeugen.",
+       fehler="Handgelenke knicken ab. Sie bleiben in Verlängerung des Unterarms."),
+    _u("Curls im Schlingentrainer", "Arme", "Körpergewicht",
+       {"bizeps_kurz": 1.0, "bizeps_lang": 0.8, "brachialis": 0.6},
+       "armbeugen", benoetigt=("schlingentrainer",), kg_anteil=0.40,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Griffe im Untergriff, schräg nach hinten lehnen, Ellenbogen auf "
+                   "Schulterhöhe. Nur die Arme beugen und die Hände zur Stirn ziehen.",
+       fehler="Ellenbogen fallen ab, dann wird es ein Rudern."),
+    _u("Trizepsstrecken im Schlingentrainer", "Arme", "Körpergewicht",
+       {"trizeps_lang": 1.0, "trizeps_lateral": 0.8, "trizeps_medial": 0.8,
+        "transversus": 0.4},
+       "armstrecken", benoetigt=("schlingentrainer",), kg_anteil=0.45,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Mit dem Gesicht weg vom Anker nach vorn lehnen, Hände über dem "
+                   "Kopf beugen und den Körper durch Strecken der Arme zurückdrücken.",
+       fehler="Hüfte knickt ein. Körper bleibt gerade."),
+    _u("Kettlebell-Bottoms-Up-Halten", "Arme", "Kettlebell",
+       {"unterarm_beuger": 1.0, "rotatorenmanschette": 0.8, "delta_vorne": 0.4},
+       "halten", benoetigt=("kettlebell",), einseitig=True, ist_zeit=True,
+       wdh_min=15, wdh_max=40, pause_s=45,
+       ausfuehrung="Kettlebell kopfüber vor der Schulter balancieren, Griff fest. "
+                   "Stärkt Griff und Schulterstabilität.",
+       fehler="Leichte Kugel nehmen. Kippt sie, ist sie zu schwer."),
 ]
 
 
@@ -868,6 +1074,106 @@ _BEINE = [
     _u("Wadenheben stehend", "Beine", "Maschine",
        {"gastrocnemius": 1.0, "soleus": 0.6},
        "wade", benoetigt=("wadenmaschine",), wdh_min=10, wdh_max=20, pause_s=60),
+
+    # --- Ergaenzung 2026-11-22: Kettlebell, Sprünge, Seitwärtsbewegung ---
+    _u("Kettlebell-Swing", "Beine", "Kettlebell",
+       {"gluteus_maximus": 1.0, "biceps_femoris": 0.8, "semitendinosus": 0.7,
+        "erector_spinae": 0.6, "unterarm_beuger": 0.4, "herz_kreislauf": 0.5},
+       "hueftstreckung", benoetigt=("kettlebell",), grunduebung=True,
+       wdh_min=12, wdh_max=25, pause_s=60,
+       ausfuehrung="Kugel zwischen die Beine schwingen, Hüfte nach hinten, dann die "
+                   "Hüfte explosiv strecken. Die Arme führen nur, die Kraft kommt "
+                   "aus dem Gesäß.",
+       fehler="Aus dem Swing wird eine Kniebeuge. Knie nur wenig beugen, die Hüfte "
+              "geht nach hinten."),
+    _u("Kettlebell-Sumo-Kreuzheben", "Beine", "Kettlebell",
+       {"gluteus_maximus": 1.0, "adduktoren": 0.8, "vastus_lateralis": 0.5,
+        "erector_spinae": 0.5, "biceps_femoris": 0.4},
+       "hueftstreckung", benoetigt=("kettlebell",), wdh_min=8, wdh_max=15, pause_s=75,
+       ausfuehrung="Breiter Stand, Kugel zwischen den Füßen, mit geradem Rücken "
+                   "greifen und aufrichten.",
+       fehler="Rücken rundet sich beim Greifen. Tiefer in die Hüfte setzen."),
+    _u("Kettlebell-Frontkniebeugen", "Beine", "Kettlebell",
+       {"rectus_femoris": 1.0, "vastus_lateralis": 0.9, "vastus_medialis": 0.9,
+        "gluteus_maximus": 0.7, "erector_spinae": 0.4, "transversus": 0.4},
+       "beugen_knie", benoetigt=("kettlebell",), wdh_min=8, wdh_max=12, pause_s=90,
+       ausfuehrung="Zwei Kettlebells in der Racked-Position an den Schultern, "
+                   "aufrecht tief beugen.",
+       fehler="Oberkörper kippt nach vorn. Ellenbogen nach vorne-unten halten."),
+    _u("Kniebeugen-Sprünge", "Beine", "Körpergewicht",
+       {"rectus_femoris": 1.0, "vastus_lateralis": 0.9, "gluteus_maximus": 0.8,
+        "gastrocnemius": 0.6, "herz_kreislauf": 0.5},
+       "beugen_knie", kg_anteil=1.0, wdh_min=8, wdh_max=15, pause_s=75,
+       ausfuehrung="Halb tief beugen und explosiv nach oben springen. Weich über den "
+                   "Vorfuß landen und direkt in die nächste Wiederholung.",
+       fehler="Harte Landung auf den Fersen. Leise landen."),
+    _u("Ausfallschritt-Sprünge", "Beine", "Körpergewicht",
+       {"rectus_femoris": 1.0, "gluteus_maximus": 0.8, "vastus_medialis": 0.7,
+        "gastrocnemius": 0.5, "herz_kreislauf": 0.5},
+       "ausfallschritt", kg_anteil=1.0, wdh_min=8, wdh_max=16, pause_s=75,
+       ausfuehrung="Aus dem Ausfallschritt hochspringen und in der Luft die Beine "
+                   "wechseln.",
+       fehler="Hinteres Knie knallt auf den Boden. Kleiner springen."),
+    _u("Kosaken-Kniebeugen", "Beine", "Körpergewicht",
+       {"adduktoren": 1.0, "rectus_femoris": 0.7, "gluteus_maximus": 0.7,
+        "vastus_medialis": 0.6},
+       "ausfallschritt", einseitig=True, kg_anteil=0.80,
+       wdh_min=6, wdh_max=12, pause_s=60,
+       ausfuehrung="Sehr breiter Stand, Gewicht auf ein Bein verlagern und tief "
+                   "darauf sitzen, das andere Bein bleibt gestreckt, Fußspitze hoch.",
+       fehler="Ferse des Standbeins hebt ab. Nur so tief, wie sie unten bleibt."),
+    _u("Wadenheben beidbeinig", "Beine", "Körpergewicht",
+       {"gastrocnemius": 1.0, "soleus": 0.6},
+       "wade", kg_anteil=1.0, wdh_min=15, wdh_max=30, pause_s=45,
+       ausfuehrung="Auf einer Stufe stehen, Fersen tief absenken und ganz nach oben "
+                   "drücken. Oben eine Sekunde halten.",
+       fehler="Wippen statt heben. Langsam und volle Strecke."),
+    _u("Umgekehrte Nordic Curls", "Beine", "Körpergewicht",
+       {"rectus_femoris": 1.0, "vastus_intermedius": 0.8, "vastus_lateralis": 0.6,
+        "hueftbeuger": 0.4},
+       "beugen_knie", kg_anteil=0.60, wdh_min=5, wdh_max=12, pause_s=75,
+       ausfuehrung="Kniend, Körper von Knie bis Kopf gerade, langsam nach hinten "
+                   "lehnen und mit den Oberschenkeln zurückziehen.",
+       fehler="Hüfte knickt ab. Nur so weit lehnen, wie die Linie hält."),
+    _u("Beinbeuger im Schlingentrainer", "Beine", "Körpergewicht",
+       {"biceps_femoris": 1.0, "semitendinosus": 0.9, "gluteus_maximus": 0.6,
+        "gastrocnemius": 0.3},
+       "hueftstreckung", benoetigt=("schlingentrainer",), kg_anteil=0.40,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Rückenlage, Fersen in den Schlaufen, Hüfte hoch. Fersen zum Gesäß "
+                   "ziehen und wieder strecken, die Hüfte bleibt oben.",
+       fehler="Hüfte sinkt beim Strecken ab."),
+    _u("Ausfallschritte mit Langhantel", "Beine", "Langhantel",
+       {"rectus_femoris": 1.0, "gluteus_maximus": 0.9, "vastus_medialis": 0.7,
+        "adduktoren": 0.4, "transversus": 0.3},
+       "ausfallschritt", benoetigt=("langhantel", "rack"), einseitig=True,
+       wdh_min=6, wdh_max=10, pause_s=90,
+       ausfuehrung="Stange auf dem oberen Rücken, großer Schritt nach vorn, hinteres "
+                   "Knie knapp über den Boden, zurück in den Stand.",
+       fehler="Vorderes Knie fällt nach innen."),
+    _u("Kabel-Pull-Through", "Beine", "Kabelzug",
+       {"gluteus_maximus": 1.0, "biceps_femoris": 0.7, "semitendinosus": 0.6,
+        "erector_spinae": 0.4},
+       "hueftstreckung", benoetigt=("kabelzug",), wdh_min=12, wdh_max=15, pause_s=60,
+       ausfuehrung="Mit dem Rücken zur unteren Rolle, Seil zwischen den Beinen. Hüfte "
+                   "nach hinten schieben und durch Strecken der Hüfte aufrichten.",
+       fehler="Mit den Armen ziehen. Die Arme sind nur Seile."),
+    _u("Kabel-Kickbacks", "Beine", "Kabelzug",
+       {"gluteus_maximus": 1.0, "biceps_femoris": 0.4, "gluteus_medius": 0.4},
+       "hueftstreckung", benoetigt=("kabelzug",), einseitig=True,
+       wdh_min=12, wdh_max=15, pause_s=45,
+       ausfuehrung="Manschette am Fuß, leicht vorgebeugt am Gerät halten, das Bein "
+                   "gestreckt nach hinten führen.",
+       fehler="Hohlkreuz statt Hüftstreckung. Bauch fest, Bewegung kleiner."),
+    _u("Copenhagen Plank", "Beine", "Körpergewicht",
+       {"adduktoren": 1.0, "obliquus_extern": 0.6, "obliquus_intern": 0.5,
+        "gluteus_medius": 0.4},
+       "halten", benoetigt=("stuhl",), einseitig=True, ist_zeit=True,
+       wdh_min=10, wdh_max=40, pause_s=45,
+       ausfuehrung="Seitstütz auf dem Unterarm, oberes Bein auf Stuhl oder Bank, "
+                   "unteres Bein hängt frei. Hüfte anheben und halten. Leichter mit "
+                   "dem Knie statt dem Fuß auf der Bank.",
+       fehler="Hüfte sinkt ab. Lieber kürzer und gerade."),
 ]
 
 
@@ -960,6 +1266,103 @@ _RUMPF = [
        {"quadratus_lumborum": 1.0, "obliquus_extern": 0.9, "obliquus_intern": 0.7},
        "rotation", benoetigt=("kurzhantel",), einseitig=True,
        wdh_min=12, wdh_max=20, pause_s=45),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Sit-ups", "Rumpf", "Körpergewicht",
+       {"bauch_oben": 1.0, "bauch_unten": 0.6, "hueftbeuger": 0.6,
+        "obliquus_extern": 0.3},
+       "rumpfbeugen", kg_anteil=0.35, wdh_min=10, wdh_max=25, pause_s=45,
+       ausfuehrung="Rückenlage, Knie gebeugt, Oberkörper ganz bis zu den Knien "
+                   "aufrollen und langsam abrollen.",
+       fehler="Am Nacken ziehen. Hände an die Schläfen oder vor die Brust."),
+    _u("Fahrrad-Crunches", "Rumpf", "Körpergewicht",
+       {"obliquus_extern": 1.0, "obliquus_intern": 0.8, "bauch_oben": 0.7,
+        "hueftbeuger": 0.4},
+       "rotation", wdh_min=10, wdh_max=20, pause_s=45,
+       ausfuehrung="Rückenlage, Schultern abheben, Ellenbogen abwechselnd zum "
+                   "gegenüberliegenden Knie, das andere Bein streckt sich.",
+       fehler="Hektisch strampeln. Langsam, die Drehung kommt aus dem Rumpf."),
+    _u("Umgekehrte Crunches", "Rumpf", "Körpergewicht",
+       {"bauch_unten": 1.0, "bauch_oben": 0.4, "hueftbeuger": 0.3},
+       "beinheben", wdh_min=10, wdh_max=20, pause_s=45,
+       ausfuehrung="Rückenlage, Knie angewinkelt über der Hüfte. Becken einrollen und "
+                   "die Knie Richtung Brust bringen, langsam zurück.",
+       fehler="Mit Schwung arbeiten. Die Bewegung ist klein."),
+    _u("V-Ups", "Rumpf", "Körpergewicht",
+       {"bauch_oben": 1.0, "bauch_unten": 0.9, "hueftbeuger": 0.7,
+        "transversus": 0.4},
+       "beinheben", wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Gestreckt auf dem Rücken, Arme über dem Kopf. Gleichzeitig Beine "
+                   "und Oberkörper heben und mit den Händen die Füße berühren.",
+       fehler="Rücken plumpst ab. Kontrolliert zurück."),
+    _u("Flutter Kicks", "Rumpf", "Körpergewicht",
+       {"bauch_unten": 1.0, "hueftbeuger": 0.8, "transversus": 0.5},
+       "beinheben", ist_zeit=True, wdh_min=20, wdh_max=60, pause_s=45,
+       ausfuehrung="Rückenlage, Beine knapp über dem Boden gestreckt, im kleinen "
+                   "Wechsel auf und ab schlagen. Lendenwirbel bleiben am Boden.",
+       fehler="Hohlkreuz. Beine höher nehmen."),
+    _u("L-Sitz", "Rumpf", "Körpergewicht",
+       {"hueftbeuger": 1.0, "bauch_unten": 0.9, "trizeps_medial": 0.5,
+        "trapez_unten": 0.4, "rectus_femoris": 0.5},
+       "halten", benoetigt=("dip_barren",), ist_zeit=True,
+       wdh_min=10, wdh_max=30, pause_s=60,
+       ausfuehrung="Im Stütz am Barren die gestreckten Beine waagerecht halten. "
+                   "Leichter mit angewinkelten Knien.",
+       fehler="Schultern sinken zu den Ohren. Aktiv nach unten drücken."),
+    _u("Plank mit Schulterberührung", "Rumpf", "Körpergewicht",
+       {"transversus": 1.0, "obliquus_extern": 0.7, "obliquus_intern": 0.6,
+        "delta_vorne": 0.4, "serratus": 0.4},
+       "halten", kg_anteil=0.60, wdh_min=10, wdh_max=24, pause_s=45,
+       ausfuehrung="Hoher Stütz, Füße breit. Abwechselnd eine Hand zur anderen "
+                   "Schulter führen, ohne dass das Becken schaukelt.",
+       fehler="Hüfte wackelt mit. Füße breiter stellen."),
+    _u("Bärenstand", "Rumpf", "Körpergewicht",
+       {"transversus": 1.0, "rectus_femoris": 0.5, "delta_vorne": 0.5,
+        "serratus": 0.5, "bauch_oben": 0.5},
+       "halten", ist_zeit=True, wdh_min=20, wdh_max=60, pause_s=45,
+       ausfuehrung="Vierfüßlerstand, Knie zwei Fingerbreit über dem Boden schweben "
+                   "lassen, Rücken flach.",
+       fehler="Gesäß schiebt nach oben. Rücken bleibt ein Tisch."),
+    _u("Knieheben an der Station", "Rumpf", "Körpergewicht",
+       {"bauch_unten": 1.0, "hueftbeuger": 0.8, "bauch_oben": 0.5},
+       "beinheben", benoetigt=("beinheben_station",), wdh_min=10, wdh_max=15,
+       pause_s=60,
+       ausfuehrung="Unterarme auf den Polstern, Rücken an der Lehne. Knie zur Brust "
+                   "ziehen und das Becken dabei leicht einrollen.",
+       fehler="Beine nur schwingen. Langsam senken."),
+    _u("Knie anziehen im Schlingentrainer", "Rumpf", "Körpergewicht",
+       {"bauch_unten": 1.0, "transversus": 0.8, "hueftbeuger": 0.6,
+        "serratus": 0.4, "delta_vorne": 0.3},
+       "beinheben", benoetigt=("schlingentrainer",), kg_anteil=0.50,
+       wdh_min=8, wdh_max=15, pause_s=60,
+       ausfuehrung="Liegestützposition, Füße in den Schlaufen. Knie zur Brust ziehen "
+                   "und wieder strecken.",
+       fehler="Hüfte hängt durch, bevor die Knie kommen."),
+    _u("Kettlebell-Koffertragen", "Rumpf", "Kettlebell",
+       {"quadratus_lumborum": 1.0, "obliquus_extern": 0.8, "obliquus_intern": 0.7,
+        "unterarm_beuger": 0.7, "trapez_oben": 0.4},
+       "halten", benoetigt=("kettlebell",), einseitig=True, ist_zeit=True,
+       wdh_min=20, wdh_max=60, pause_s=60,
+       ausfuehrung="Eine schwere Kettlebell in einer Hand, aufrecht gehen, ohne sich "
+                   "zur Seite zu neigen. Seite wechseln.",
+       fehler="Oberkörper kippt zur Last. Lieber leichter."),
+    _u("Kettlebell-Windmühle", "Rumpf", "Kettlebell",
+       {"obliquus_extern": 1.0, "obliquus_intern": 0.8, "rotatorenmanschette": 0.6,
+        "biceps_femoris": 0.4, "quadratus_lumborum": 0.5},
+       "rotation", benoetigt=("kettlebell",), einseitig=True,
+       wdh_min=5, wdh_max=8, pause_s=60,
+       ausfuehrung="Kettlebell über Kopf, Blick zur Kugel. Hüfte zur Seite schieben "
+                   "und mit der freien Hand am Bein entlang zum Boden gleiten.",
+       fehler="Arm mit der Kugel wandert aus der Senkrechten. Leicht anfangen."),
+    _u("Türkisches Aufstehen", "Rumpf", "Kettlebell",
+       {"transversus": 1.0, "delta_vorne": 0.7, "rotatorenmanschette": 0.7,
+        "gluteus_maximus": 0.6, "obliquus_extern": 0.6, "trizeps_lateral": 0.4},
+       "halten", benoetigt=("kettlebell",), einseitig=True,
+       wdh_min=2, wdh_max=5, pause_s=90,
+       ausfuehrung="Aus der Rückenlage mit der Kettlebell über Kopf schrittweise bis "
+                   "in den Stand und zurück, der Arm bleibt senkrecht. Erst ohne "
+                   "Gewicht oder mit einem Schuh auf der Faust üben.",
+       fehler="Hetzen. Jede Station ist ein kurzer Halt."),
 ]
 
 
@@ -1001,6 +1404,42 @@ _CARDIO = [
        {"herz_kreislauf": 1.0, "rectus_femoris": 0.6, "gastrocnemius": 0.4},
        "cardio", benoetigt=("ergometer",), ist_zeit=True,
        wdh_min=600, wdh_max=3600, pause_s=0),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Joggen", "Cardio", "Körpergewicht",
+       {"herz_kreislauf": 1.0, "rectus_femoris": 0.5, "gastrocnemius": 0.6,
+        "soleus": 0.5, "gluteus_maximus": 0.4},
+       "cardio", ist_zeit=True, wdh_min=900, wdh_max=3600, pause_s=0,
+       ausfuehrung="Locker laufen, so dass Reden noch geht."),
+    _u("Zügiges Gehen", "Cardio", "Körpergewicht",
+       {"herz_kreislauf": 1.0, "gastrocnemius": 0.4, "gluteus_maximus": 0.3},
+       "cardio", ist_zeit=True, wdh_min=1200, wdh_max=5400, pause_s=0,
+       ausfuehrung="Schneller Schritt, bei dem man etwas außer Atem kommt. "
+                   "Zählt als lockere Ausdauer an Ruhetagen."),
+    _u("Crosstrainer", "Cardio", "Maschine",
+       {"herz_kreislauf": 1.0, "rectus_femoris": 0.4, "gluteus_maximus": 0.4,
+        "latissimus": 0.2, "delta_vorne": 0.2},
+       "cardio", benoetigt=("crosstrainer",), ist_zeit=True,
+       wdh_min=600, wdh_max=3600, pause_s=0),
+    _u("Schattenboxen", "Cardio", "Körpergewicht",
+       {"herz_kreislauf": 1.0, "delta_vorne": 0.5, "obliquus_extern": 0.4,
+        "gastrocnemius": 0.3},
+       "cardio", ist_zeit=True, wdh_min=60, wdh_max=180, pause_s=45,
+       ausfuehrung="Locker auf den Fußballen, Schläge in die Luft, Deckung oben. "
+                   "Runden von ein bis drei Minuten."),
+    _u("Skater-Sprünge", "Cardio", "Körpergewicht",
+       {"herz_kreislauf": 1.0, "gluteus_medius": 0.7, "gluteus_maximus": 0.5,
+        "rectus_femoris": 0.4, "adduktoren": 0.3},
+       "cardio", ist_zeit=True, wdh_min=30, wdh_max=90, pause_s=45,
+       ausfuehrung="Seitlich von einem Bein aufs andere springen und kurz einbeinig "
+                   "abfangen, wie ein Eisschnellläufer."),
+    _u("Kettlebell-Swing Intervalle", "Cardio", "Kettlebell",
+       {"herz_kreislauf": 1.0, "gluteus_maximus": 0.7, "biceps_femoris": 0.5,
+        "erector_spinae": 0.4},
+       "cardio", benoetigt=("kettlebell",), ist_zeit=True,
+       wdh_min=20, wdh_max=60, pause_s=40,
+       ausfuehrung="Swings im Wechsel aus Arbeit und Pause, etwa 30 Sekunden Swing, "
+                   "30 Sekunden Pause. Leichter als beim Krafttraining."),
 ]
 
 
@@ -1116,6 +1555,68 @@ _DEHNUNG = [
        ausfuehrung="An der Stange hängen und nur die Schulterblätter nach unten "
                    "ziehen, Arme bleiben gestreckt. Bringt bei, womit jeder "
                    "Klimmzug beginnt."),
+
+    # --- Ergaenzung 2026-11-22 ---
+    _u("Herabschauender Hund", "Dehnung", "Körpergewicht",
+       {"gastrocnemius": 1.0, "biceps_femoris": 0.8, "semitendinosus": 0.8,
+        "latissimus": 0.6, "delta_vorne": 0.3},
+       "dehnen", ist_zeit=True, wdh_min=30, wdh_max=60, pause_s=15,
+       ausfuehrung="Hände und Füße am Boden, Gesäß nach oben, Rücken lang. Fersen "
+                   "Richtung Boden, die Knie dürfen gebeugt sein."),
+    _u("Froschdehnung", "Dehnung", "Körpergewicht",
+       {"adduktoren": 1.0, "hueftbeuger": 0.3}, "dehnen",
+       ist_zeit=True, wdh_min=30, wdh_max=90, pause_s=15,
+       ausfuehrung="Vierfüßlerstand, Knie weit auseinander, Unterschenkel parallel. "
+                   "Hüfte langsam nach hinten schieben."),
+    _u("Liegende Drehdehnung", "Dehnung", "Körpergewicht",
+       {"obliquus_extern": 1.0, "erector_spinae": 0.6, "gluteus_medius": 0.5,
+        "brust_mitte": 0.3},
+       "dehnen", einseitig=True, ist_zeit=True, wdh_min=30, wdh_max=60, pause_s=15,
+       ausfuehrung="Rückenlage, ein Knie über den Körper zur anderen Seite sinken "
+                   "lassen, Schultern bleiben am Boden."),
+    _u("Faszienrolle Oberschenkel vorne", "Dehnung", "Körpergewicht",
+       {"rectus_femoris": 1.0, "vastus_lateralis": 0.8, "vastus_medialis": 0.6},
+       "dehnen", benoetigt=("faszienrolle",), ist_zeit=True,
+       wdh_min=45, wdh_max=120, pause_s=15,
+       ausfuehrung="Bäuchlings, Rolle unter den Oberschenkeln, langsam von der Hüfte "
+                   "bis über dem Knie rollen. Druckpunkte kurz halten."),
+    _u("Faszienrolle Oberschenkel hinten", "Dehnung", "Körpergewicht",
+       {"biceps_femoris": 1.0, "semitendinosus": 0.9, "gastrocnemius": 0.4},
+       "dehnen", benoetigt=("faszienrolle",), ist_zeit=True,
+       wdh_min=45, wdh_max=120, pause_s=15,
+       ausfuehrung="Im Sitz, Rolle unter den Beinrückseiten, mit den Händen abstützen "
+                   "und vom Gesäß bis zur Kniekehle rollen."),
+    _u("Faszienrolle oberer Rücken", "Dehnung", "Körpergewicht",
+       {"erector_spinae": 1.0, "rhomboiden": 0.7, "trapez_mitte": 0.6},
+       "dehnen", benoetigt=("faszienrolle",), ist_zeit=True,
+       wdh_min=45, wdh_max=90, pause_s=15,
+       ausfuehrung="Rolle quer unter der Brustwirbelsäule, Hände hinter dem Kopf, "
+                   "Gesäß am Boden. Über der Rolle nach hinten strecken. Nicht auf "
+                   "der Lendenwirbelsäule rollen."),
+    _u("Faszienrolle Waden", "Dehnung", "Körpergewicht",
+       {"gastrocnemius": 1.0, "soleus": 0.8}, "dehnen",
+       benoetigt=("faszienrolle",), ist_zeit=True, wdh_min=45, wdh_max=90, pause_s=15,
+       ausfuehrung="Rolle unter den Waden, Gesäß anheben, ein Bein über das andere "
+                   "legen für mehr Druck."),
+    _u("Faden durch die Nadel", "Mobilität", "Körpergewicht",
+       {"rhomboiden": 1.0, "delta_hinten": 0.7, "erector_spinae": 0.5,
+        "obliquus_extern": 0.4},
+       "rotation", einseitig=True, wdh_min=6, wdh_max=10, pause_s=15,
+       ausfuehrung="Vierfüßlerstand, einen Arm unter dem Körper durch zur anderen "
+                   "Seite schieben, Schulter ablegen, dann zur Decke aufdrehen."),
+    _u("Hüfte 90/90", "Mobilität", "Körpergewicht",
+       {"gluteus_medius": 1.0, "gluteus_maximus": 0.7, "hueftbeuger": 0.6,
+        "adduktoren": 0.5},
+       "rotation", wdh_min=6, wdh_max=10, pause_s=20,
+       ausfuehrung="Sitzen, beide Knie im rechten Winkel, eins vorn, eins seitlich. "
+                   "Die Knie gemeinsam auf die andere Seite drehen, Oberkörper aufrecht."),
+    _u("Schulter-Dislokationen mit Band", "Mobilität", "Band",
+       {"rotatorenmanschette": 1.0, "delta_vorne": 0.6, "brust_oben": 0.5,
+        "delta_hinten": 0.4},
+       "rotation", benoetigt=("band",), wdh_min=8, wdh_max=15, pause_s=20,
+       ausfuehrung="Band weit greifen und mit gestreckten Armen über den Kopf bis "
+                   "hinter den Rücken führen und zurück. Je enger der Griff, desto "
+                   "schwerer."),
 ]
 
 

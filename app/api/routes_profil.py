@@ -1,9 +1,8 @@
 """Nutzerprofil und Ausruestung."""
 
-import asyncio
 import logging
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -11,8 +10,8 @@ from app.domain import DomainError
 from app.schemas import (
     GeraetOut, ProfilOut, ProfilUpdate, VorlageOut, AusruestungslueckeOut,
 )
-from app.services import mealprep_adapter
-from app.services.ausruestung import GERAETE, IMMER_VORHANDEN, VORLAGEN
+from app.models import Exercise
+from app.services.ausruestung import GERAETE, GRUPPE, IMMER_VORHANDEN, VORLAGEN, machbar
 from app.services.empfehlung import EmpfehlungsService
 from app.services.profil import ProfilService
 
@@ -23,9 +22,14 @@ router = APIRouter(prefix="/api/profil", tags=["profil"])
 
 def _out(svc: ProfilService) -> ProfilOut:
     profil = svc.holen()
+    bestand = svc.geraete()
+    uebungen = svc.db.query(Exercise).all()
     return ProfilOut(
+        uebungen_machbar=sum(1 for e in uebungen if machbar(e.benoetigt, bestand)),
+        uebungen_gesamt=len(uebungen),
         geraete=profil.geraete,
         eingerichtet=profil.eingerichtet,
+        neue_geraete=svc.neue_geraete(),
         erfahrung=profil.erfahrung,
         ziel=profil.ziel,
         trainingstage_pro_woche=profil.trainingstage_pro_woche,
@@ -48,53 +52,19 @@ def profil_lesen(db: Session = Depends(get_db)):
     return antwort
 
 
-def _an_mealprep(
-    weight_kg: float | None,
-    height_cm: float | None,
-    owner_sub: str,
-) -> None:
-    """Laeuft im Hintergrund-Thread, deshalb eine eigene Ereignisschleife.
-
-    Gleiches Muster und gleiche Begruendung wie in ``routes_body._an_mealprep``:
-    das Speichern des Profils darf nicht daran haengen, dass der Nachbardienst
-    antwortet, und eine Ausnahme in einer Hintergrundaufgabe reisst in
-    Starlette sonst die Antwort mit, die der Nutzer schon bekommen hat.
-    """
-    try:
-        asyncio.run(mealprep_adapter.sync_profil_koerperdaten(
-            weight_kg=weight_kg,
-            height_cm=height_cm,
-            owner_sub=owner_sub,
-        ))
-    except Exception:
-        logger.warning("MealPrep: Abgleich der Profil-Koerperdaten fehlgeschlagen", exc_info=True)
-
-
 @router.put("", response_model=ProfilOut)
 def profil_schreiben(
     body: ProfilUpdate,
-    hintergrund: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
+    # Groesse, Gewicht und Geschlecht schreibt `aktualisieren` sofort an den
+    # zentralen Ort (shell-api), MealPrep liest sie dort.
     svc = ProfilService(db)
     daten = body.model_dump(exclude_unset=True)
     svc.aktualisieren(daten)
     antwort = _out(svc)
     db.commit()
 
-    # Gewicht und Groesse teilt MealPrep sich mit uns: es rechnet daraus
-    # Grundumsatz und Kalorienziel. Nur die ausdruecklich mitgeschickten Felder
-    # werden weitergegeben, damit ein Aufruf, der nur die Geraeteliste aendert,
-    # dort nichts anfasst.
-    gewicht = daten.get("koerpergewicht_kg")
-    groesse = daten.get("koerpergroesse_cm")
-    if gewicht is not None or groesse is not None:
-        hintergrund.add_task(
-            _an_mealprep,
-            gewicht,
-            groesse,
-            db.info.get("owner_sub") or "",
-        )
     return antwort
 
 
@@ -108,7 +78,7 @@ def geraeteliste():
     """
     return [
         GeraetOut(
-            id=g.id, name=g.name,
+            id=g.id, name=g.name, gruppe=GRUPPE.get(g.id, ""),
             ersatz=list(g.ersatz),
             ersatz_namen=[GERAETE[e].name for e in g.ersatz if e in GERAETE],
             hinweis=g.hinweis,

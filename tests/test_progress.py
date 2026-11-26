@@ -1,6 +1,6 @@
 """Tests for progress & statistics service."""
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.models import Exercise, Workout, WorkoutSet
 from app.services.progress import ProgressService, _estimate_1rm
