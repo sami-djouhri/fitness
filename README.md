@@ -7,7 +7,7 @@
 
 Training log and progress: exercises, sessions, weights, repetitions, and what
 has changed over the weeks. Part of the
-[Saganta Suite](https://github.com/sami-djouhri/saganta-suite), usable on its
+[Saganta Suite](https://github.com/sami-djouhri/saganta), usable on its
 own. All user-facing text is German.
 
 ## The point of it inside the suite
