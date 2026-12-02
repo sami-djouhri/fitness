@@ -86,6 +86,7 @@ class ExerciseOut(BaseModel):
     muskel_anteile: dict[str, float] = {}
     benoetigt: list[str] = []
     muster: str | None = None
+    bewegung: str | None = None
     kg_anteil: float = 0.0
     griff: str | None = None
     reihe: str | None = None
@@ -237,7 +238,6 @@ class AktivitaetsniveauOut(BaseModel):
     an_mealprep_uebertragen: bool = False
     #: Schritte je Tag im Schnitt (Health Connect), None ohne genug Tage.
     schritte_schnitt: int | None = None
-    #: Ob die Schritte die Stufe angehoben haben (seit 2026-11-07).
     durch_schritte: bool = False
     # Genug erfasst, um daraus einen Kalorienbedarf abzuleiten. False heisst:
     # die Stufe unten ist eine Rechnung, aber keine Aussage.
@@ -331,10 +331,6 @@ class WorkoutCreate(BaseModel):
     sleep_quality: int | None = Field(None, ge=1, le=5)
     motivation: int | None = Field(None, ge=1, le=5)
     pre_notes: str | None = Field(None, max_length=500)
-    # Uebungen, mit denen die Session vorbefuellt wird. Bei ``plan_day_id``
-    # kommen sie aus dem Trainingstag, hier kann der Aufrufer sie direkt
-    # nennen: das Dashboard empfiehlt drei Uebungen und startete bisher ein
-    # leeres Training, in dem keine davon stand.
     exercise_ids: list[int] | None = None
     # Wie ``exercise_ids``, aber mit dem Zuschnitt. Fuer Aufrufer, die eine
     # fertige Einheit anzeigen und genau diese starten wollen.
@@ -349,8 +345,6 @@ class WorkoutUpdate(BaseModel):
     finished_at: datetime | None = None
     notes: str | None = Field(None, max_length=500)
     rating: int | None = Field(None, ge=1, le=5)
-    # Bereitschaft auch nach dem Start (seit 2026-11-21): der Start ist ein
-    # Tipp, die drei Skalen stehen als freiwillige Zeile im Training.
     fatigue_level: int | None = Field(None, ge=1, le=5)
     sleep_quality: int | None = Field(None, ge=1, le=5)
     motivation: int | None = Field(None, ge=1, le=5)
@@ -463,10 +457,6 @@ class DashboardSummary(BaseModel):
     # Dashboard den Tag direkt starten.
     next_plan_day: str | None = None
     next_plan_day_id: int | None = None
-    # Tagestyp aus dem Kalender (feiertag / urlaub / schule / arbeit / frei).
-    # None heisst "nicht gemessen" und ist NICHT dasselbe wie "frei": ohne
-    # Kalender-Konfiguration oder bei dessen Ausfall sagt die App zum Tag
-    # nichts, statt einen freien Tag zu behaupten.
     tagestyp: str | None = None
     tagestyp_hinweis: str | None = None
     # An einem Feiertag oder im Urlaub bleibt derselbe Trainingstag stehen,
@@ -809,13 +799,6 @@ class JetztUebungOut(BaseModel):
     pause_s: int
     wdh: int | None = None
     gewicht_kg: float | None = None
-    # ``gemessen`` aus erfassten Saetzen, ``geschaetzt`` aus Kraftstandards,
-    # ``ohne`` bei einer Uebung, die keines braucht (Koerpergewicht, Zeit),
-    # ``fehlt`` wenn eines gebraucht wird und keines zu benennen ist.
-    # Gehoert in die Antwort und nicht in ein Protokoll, genau wie
-    # ``minuten_quelle`` unten: ohne die Angabe kann die Oberflaeche eine
-    # Schaetzung nicht als solche kennzeichnen, und dann sieht sie wie ein
-    # gemessener Wert aus.
     gewicht_quelle: str = "gemessen"
     begruendung: str = ""
     gekuerzt_von: int | None = None
@@ -901,10 +884,6 @@ class SchritteUebersichtOut(BaseModel):
     aktive_tage: int = 0
     erfasste_tage: int = 0
 
-
-# ---------------------------------------------------------------------------
-# Koerpermasse (seit 2026-11-07)
-# ---------------------------------------------------------------------------
 
 class MassdefinitionOut(BaseModel):
     id: str

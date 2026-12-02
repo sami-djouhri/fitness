@@ -284,7 +284,6 @@ class ExerciseService:
             .first()
         )
         if zeile is None:
-            # ``owner_sub`` stempelt app/tenant.py beim Schreiben.
             zeile = ExerciseSelection(exercise_id=exercise_id, is_selected=is_selected)
             self.db.add(zeile)
         else:

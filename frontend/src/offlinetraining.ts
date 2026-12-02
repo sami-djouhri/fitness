@@ -1,25 +1,3 @@
-/**
- * Ein Training ohne Netz beginnen.
- *
- * Bis 2026-11-21 ließ sich im Web offline nur ein Satz erfassen, nicht ein
- * Training starten: `POST /workouts` lief über `api.post`, und ohne Netz blieb
- * die Seite mit einer Fehlermeldung stehen. Im Gym ist das genau der Moment,
- * in dem man anfängt.
- *
- * Ablauf, ganz über die vorhandene Warteschlange (`warteschlange.ts`):
- * 1. `POST /workouts` mit `prefill: false` und Ersatznummer W. Ohne
- *    `prefill: false` legte der Dienst beim Nachtragen seine eigenen offenen
- *    Sätze neben die offline erfassten (dieselbe Falle wie in der App 0.1.9).
- * 2. Je geplantem Satz ein `POST /workouts/W/sets` mit `is_completed: false`
- *    und eigener Ersatznummer. Beim Nachtragen wird W im Pfad durch die echte
- *    Kennung ersetzt, Abhaken (`PUT /workouts/sets/<ersatz>`) ebenso.
- * 3. Die Seite zeigt das Training aus einer lokalen Kopie, bis der Dienst die
- *    echte Kennung liefert.
- *
- * Damit die Startseite offline überhaupt etwas zum Starten hat, wird die
- * letzte Antwort von `/training/jetzt` gemerkt. Angezeigt wird sie mit ihrem
- * Stand: ein Vorschlag von gestern ist kein Vorschlag von heute.
- */
 
 import { aufIdAufloesung, einreihen, naechsteErsatznummer } from './warteschlange';
 import type { PlanTarget, StartUebung, TrainingJetzt, Workout, WorkoutSet } from './types';

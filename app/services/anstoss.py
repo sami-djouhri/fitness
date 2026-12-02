@@ -195,8 +195,6 @@ def alle_pruefen(trockenlauf: bool = False) -> dict:
     ergebnis = {"mandanten": len(mandanten), "meldungen": [], "kanal": publisher.zustand()}
 
     for sub in mandanten:
-        # Eigene Session je Mandant: das Scoping in app/tenant.py liest den
-        # Mandanten aus session.info, nicht aus dem Aufruf.
         db = SessionLocal()
         db.info["owner_sub"] = sub
         try:

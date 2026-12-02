@@ -83,3 +83,19 @@ def test_karte_trägt_den_stand_der_lichtbilder(tmp_path):
     (tmp_path / "karte-vorne.webp").write_bytes(b"x")
     k = uebungsbilder.karte(tmp_path)
     assert k["ansichten"]["vorne"]["bild"].startswith("/uebungen/karte-vorne.webp?v=")
+
+
+def test_jede_eigene_bewegung_gehört_zu_einer_katalogübung():
+    # Ein Tippfehler im Namen fiele sonst nie auf: die Übung zeigte still
+    # wieder das Muster, die Liegestütze also wieder das Bankdrücken.
+    from app.data.uebungskatalog import BEWEGUNG_JE_UEBUNG, nach_name
+    namen = nach_name()
+    assert not [n for n in BEWEGUNG_JE_UEBUNG if n not in namen]
+
+
+def test_liegestütze_liegt_nicht_auf_dem_rücken():
+    from app.data.uebungskatalog import bewegung, nach_name
+    n = nach_name()
+    assert n["Liegestütze"].muster == "druecken_horizontal"
+    assert bewegung(n["Liegestütze"]) == "liegestuetz"
+    assert bewegung(n["Bankdrücken"]) == "druecken_horizontal"

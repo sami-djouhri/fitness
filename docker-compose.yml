@@ -37,13 +37,6 @@ services:
       # das Ausrollskript meldet einen Fingerabdruck, der Dienst bliebe still im
       # ungeprueften Zustand.
       - FITNESS_TENANT_SECRET=${FITNESS_TENANT_SECRET:-}
-      # Das Geheimnis des NACHBARN, fuer Aufrufe an mealprep im Namen des
-      # Nutzers (app/services/mealprep_adapter.py). Es fehlte hier bis zum
-      # 2026-09-27, obwohl `fitness/.env` es trug und das Ausrollskript einen
-      # Fingerabdruck meldete: genau der Fall, vor dem der Kommentar drei Zeilen
-      # hoeher warnt, nur fuer das andere Geheimnis. Ohne diese Zeile haette ein
-      # Scharfschalten von mealprep den Weg fitness->mealprep mit 401 gekappt,
-      # und die Ursache haette in einer Datei gestanden, die richtig aussah.
       - MEALPREP_TENANT_SECRET=${MEALPREP_TENANT_SECRET:-}
       - TENANT_HEADER_ENFORCE=${TENANT_HEADER_ENFORCE:-0}
       # Benachrichtigungskanal (optional, siehe app/mqtt.py). Leer = aus, und
@@ -69,12 +62,6 @@ services:
         limits:
           memory: 256m
           cpus: "0.5"
-    # `mealprep_net` ist am 2026-09-06 entfallen. Es war ein Alias auf das
-    # Default-Netz des mealprep-Projekts und existierte nur fuer die
-    # Namensaufloesung. Gemessen: `mealprep` loest ueber cc-apps auf (10.210.3.x),
-    # in dem beide Apps ohnehin haengen. Der Alias kostete ein `external`-Netz,
-    # das ein Fremder nicht anlegen kann, weil es aus einem fremden
-    # Compose-Projekt stammt.
     networks:
       - default
       - eingang-net
@@ -83,33 +70,6 @@ services:
 volumes:
   fitness-data:
 
-# Lokal definiert statt `external: true`, damit dieses Compose ueberall laeuft
-# und nicht nur auf dem einen Wirt, der die Bruecken vorher angelegt hat. Die
-# Homelab-Sicht steht in `docker-compose.homelab.yml` und wird dort ueber
-# COMPOSE_FILE in der .env mitgeladen.
-#
-# Die Namen heissen bewusst NICHT wie die Zonen (2026-10-06). Vorher stand
-# hier `cc-proxy:` und `cc-apps:`, und ohne das Homelab-Override legte Compose
-# daraus `fitness_cc-proxy` und `fitness_cc-apps` an: private Bruecken, die wie
-# die Zone heissen und keine sind. Beide lagen auf host real herum
-# (10.99.3.0/24 und 10.99.4.0/24, je 0 Container), waehrend der Dienst selbst in
-# den echten Zonen hing. Gefaehrlich daran ist nicht die Waise, sondern der
-# umgekehrte Fall: `docker-network-watcher` beobachtet genau die vier Namen
-# `cc-proxy cc-core cc-apps cc-mgmt`, ein Container im Doppelgaenger ist fuer ihn
-# unsichtbar. Mit einem eigenen Namen ist auf den ersten Blick zu sehen, dass es
-# die Zone nicht ist. Das Override bildet sie weiterhin auf die echten Zonen ab.
-#
-# Subnetze sind Pflicht (Hausregel seit dem Vorfall 2026-06-16, geprueft von
-# `docker/scripts/compose-subnetz-pflicht.py`). Beim Umbenennen fiel genau das
-# zuerst durch: ohne `ipam` waren aus zwei Zonen-Doppelgaengern zwei echte
-# Regelverstoesse geworden.
-#
-# Die Subnetze sind in ALLEN sechs Teilen und im Dach `saganta-suite`
-# DIESELBEN, und das ist kein Fluechtigkeitsfehler. Das Dach bindet diese Datei
-# per `include:` ein, gleichnamige Netze verschmelzen dabei zu einem, und bei
-# abweichenden Subnetzen gewinnt stillschweigend das zuerst eingebundene
-# (gemessen am 2026-10-06, ohne Warnung). Ein Satz je Netz ist damit die einzige
-# widerspruchsfreie Vergabe. Belege in `docker/docs/SUBNETZE_BASIS_COMPOSE.md`.
 networks:
   eingang-net:
     ipam:

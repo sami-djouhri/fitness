@@ -23,7 +23,6 @@ import pytest
 
 from app.services import koerper_zentral, mealprep_adapter
 
-# Gemessen am laufenden Dienst (openapi.json von mealprep, 2026-09-12).
 ADRESSEN = {
     "profil": "/profile",
     "ziele": "/profile/targets",
@@ -183,8 +182,6 @@ def test_zustand_zaehlt_fehlschlaege(client, monkeypatch):
     assert "nicht erreichbar" in zustand["letzter_fehler"]
     assert mealprep_adapter.zustand() == client.get("/health").json()["mealprep"]
 
-
-# --- Profil schreibt an den zentralen Ort (seit 2026-11-21) ---
 
 
 def test_profil_update_schreibt_zentral(client, monkeypatch):

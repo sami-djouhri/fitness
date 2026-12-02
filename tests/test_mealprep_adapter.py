@@ -75,11 +75,6 @@ def test_trailing_slash_stripped(monkeypatch):
     with patch.object(mealprep_adapter.httpx, "AsyncClient", return_value=cm):
         asyncio.run(mealprep_adapter.update_activity_level("moderate"))
     args, kwargs = client.put.call_args
-    # Bis 2026-09 stand hier "/api/profile". Diese Adresse hat es nie
-    # gegeben: MealPrep montiert den Profil-Router ohne /api-Vorsatz
-    # (am laufenden Dienst gemessen). Der Test hat den Fehler nicht gefunden,
-    # sondern festgeschrieben, weil er die Adresse selbst vorgibt und das
-    # Modul damals keinen Aufrufer hatte.
     assert args[0] == "http://mealprep.test/profile"
 
 

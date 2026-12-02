@@ -11,15 +11,6 @@ import type {
 } from '../types';
 import { dez, zahl } from '../zahlformat';
 
-/**
- * Zahlen statt Abzeichen.
- *
- * Diese Seite ersetzt den Erfolge-Tab. Der zeigte 18 Auszeichnungen, von
- * denen zwei freigeschaltet waren, und sagte über das Training nichts aus.
- * Was hier steht, ist messbar und handlungsleitend: wie viel Volumen jede
- * Muskelgruppe abbekommt, gemessen am Bereich, in dem sie wächst.
- */
-
 type Abschnitt = 'woche' | 'verlauf' | 'kraft' | 'alltag' | 'einheiten';
 
 // Warmes Schwarz: dieselben Töne wie die Frische im Körpermodell, die beiden
@@ -465,11 +456,6 @@ function Heatmap({ tage }: { tage: CalendarDay[] }) {
   );
 }
 
-/**
- * Vergangene Einheiten: ansehen und loeschen, wie in der App (Gleichstand
- * 2026-11-07). Geladen wird erst, wenn der Reiter offen ist; die Liste
- * braucht sonst niemand.
- */
 function Einheiten() {
   const [liste, setListe] = useState<WorkoutListItem[] | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);

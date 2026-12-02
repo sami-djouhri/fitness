@@ -16,6 +16,7 @@ export interface Exercise {
   /** Gerätekennungen, ohne die die Übung nicht geht. */
   benoetigt?: string[];
   muster?: string | null;
+  bewegung?: string | null;
   /** Anteil des Körpergewichts, den die Übung bewegt. 0 = Hantelübung. */
   kg_anteil?: number;
   griff?: string | null;
@@ -193,12 +194,6 @@ export interface Einheitsvorschlag {
 
 /* --- Was trainiere ich jetzt ----------------------------------------- */
 
-/**
- * Eine Uebung, wie sie in die Sitzung soll: mit Zuschnitt, nicht nur Kennung.
- *
- * Ohne Saetze/Wiederholungen/Gewicht legt das Backend drei Standardsaetze
- * mit den letzten Werten an, und die Sitzung weicht von der Anzeige ab.
- */
 export interface StartUebung {
   exercise_id: number;
   saetze: number;
@@ -206,13 +201,6 @@ export interface StartUebung {
   gewicht_kg: number | null;
 }
 
-/**
- * Woher ein vorgeschlagenes Gewicht kommt.
- *
- * Eine geschaetzte Zahl darf nicht wie eine gemessene aussehen. Vor dem
- * 2026-10-24 gab es die Unterscheidung nicht, weil es auch keine Schaetzung
- * gab: ohne erfassten Satz war das Feld leer, und die Zeile hiess "3 x 8".
- */
 export type GewichtQuelle = 'gemessen' | 'geschaetzt' | 'ohne' | 'fehlt';
 
 export interface JetztUebung {
@@ -225,12 +213,6 @@ export interface JetztUebung {
   pause_s: number;
   wdh: number | null;
   gewicht_kg: number | null;
-  /**
-   * Worauf ``gewicht_kg`` beruht. Dieselbe Trennung wie ``minuten_quelle``:
-   * ``gemessen`` aus erfassten Saetzen, ``geschaetzt`` aus Kraftstandards,
-   * ``ohne`` bei einer Uebung, die kein Gewicht braucht (Koerpergewicht,
-   * Zeit), ``fehlt`` wenn eines gebraucht wird und keines zu benennen ist.
-   */
   gewicht_quelle: GewichtQuelle;
   begruendung: string;
   /** Aus Zeitgruenden gekuerzt, von so vielen Saetzen. */
@@ -239,16 +221,8 @@ export interface JetztUebung {
   ergaenzt: boolean;
 }
 
-/**
- * Die Antwort auf die Frage, mit der man die App oeffnet.
- *
- * Fuehrt Plan, verfuegbare Zeit und Erholung zusammen. Die Startseite hat das
- * bis 2026-10-24 aus fuenf Einzelabfragen selbst nachgebaut und kam dabei zu
- * einem anderen Ergebnis als der Dienst.
- */
 export interface TrainingJetzt {
   minuten: number;
-  /** ``kalender`` und ``angefragt`` heissen gemessen, ``vorgabe`` heisst geraten. */
   minuten_quelle: 'kalender' | 'angefragt' | 'vorgabe';
   quelle: 'plan' | 'bedarf';
   titel: string;
@@ -470,7 +444,6 @@ export interface DashboardSummary {
   /** Trainingstag, der ansteht: fester Wochentag, sonst Rotation. */
   next_plan_day: string | null;
   next_plan_day_id: number | null;
-  /** Tagestyp aus dem Kalender. null heisst "nicht gemessen", nicht "frei". */
   tagestyp: string | null;
   tagestyp_hinweis: string | null;
   /** Feiertag oder Urlaub: der Plan bleibt stehen, gilt aber nicht als Muss. */

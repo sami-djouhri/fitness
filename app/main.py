@@ -27,9 +27,6 @@ from app.db import SessionLocal
 from app.domain import DomainError
 import app.tenant  # noqa: F401  (registriert das Multi-Tenant-Scoping fuer Session-Events)
 
-# ---------------------------------------------------------------------------
-# In-memory rate limiter: 60 requests per minute per IP
-# ---------------------------------------------------------------------------
 RATE_LIMIT = 60
 RATE_WINDOW = 60  # seconds
 _rate_store: dict[str, tuple[int, float]] = {}  # ip -> (count, window_start)

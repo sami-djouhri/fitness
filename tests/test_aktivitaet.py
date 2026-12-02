@@ -246,8 +246,6 @@ def test_endpunkt_zeigt_die_kette(client, db_session):
     assert daten["an_mealprep_uebertragen"] is False
 
 
-# --- Schritte (seit 2026-11-07) ---
-
 def _schritte(client, je_tag: int, tage: int = 20):
     from datetime import date
     heute = date.today()

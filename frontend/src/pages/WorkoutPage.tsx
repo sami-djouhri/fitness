@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { api, NetzFehler } from '../api';
-import type { Workout, WorkoutSet, Exercise, PlanListItem, Plan, OverloadSuggestion, LastWeightEntry, TrainingJetzt, PlanTarget, StartUebung } from '../types';
+import type { Workout, WorkoutSet, Exercise, Uebungsbild as Bild, PlanListItem, Plan, OverloadSuggestion, LastWeightEntry, TrainingJetzt, PlanTarget, StartUebung } from '../types';
 import { startzustand, ziel } from '../trainingjetzt';
 import { aufIdAufloesung } from '../warteschlange';
 import { jetztAusVorrat, jetztMerken, lokalEntfernen, lokalLaden, lokalSpeichern, namenAus, offlineStarten } from '../offlinetraining';
@@ -9,6 +9,7 @@ import ExercisePicker from '../components/ExercisePicker';
 import SetRow from '../components/SetRow';
 import RestTimer from '../components/RestTimer';
 import BereitschaftZeile from '../components/BereitschaftZeile';
+import Uebungsbild from '../components/Uebungsbild';
 
 const SET_TYPES = [
   { value: 'normal', label: 'Normal' },
@@ -48,7 +49,6 @@ export default function WorkoutPage() {
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const isNew = !id;
 
-  // Vorgemerkte Session aus der Navigation uebernehmen (Startseite, Planseite).
   useEffect(() => {
     const state = location.state as {
       pendingName?: string;
@@ -83,13 +83,6 @@ export default function WorkoutPage() {
       loadWorkout(parseInt(id)).catch((e) => setLadeFehler(String(e instanceof Error ? e.message : e)));
     } else {
       api.get<PlanListItem[]>('/plans').then(setPlans).catch(() => {});
-      // Dieselbe Auskunft wie auf der Startseite, seit dem 2026-10-24.
-      // Vorher suchte sich diese Seite die am laengsten unberuehrte Region aus
-      // ``/progress/muscle-freshness`` und bot "Rücken Training" an. Das war
-      // die vierte Logik fuer dieselbe Frage und zugleich die duennste: sie
-      // kannte nur eine Region, keine Uebungen, keine Zeit und keine
-      // Ausruestung, und der Startknopf legte eine Sitzung mit Namen und
-      // **ohne eine einzige Uebung** an.
       api.get<TrainingJetzt>('/training/jetzt')
         .then((j) => { setJetzt(j); setVorratAm(null); jetztMerken(j); })
         .catch((e) => {
@@ -111,12 +104,6 @@ export default function WorkoutPage() {
     }
   }, [workout?.id, workout?.finished_at]);
 
-  /**
-   * Bildschirm wach halten, solange die Session laeuft. Sonst sperrt das
-   * Handy zwischen zwei Saetzen, und man entsperrt es mit nassen Haenden.
-   * Wake Lock gibt es nur im sicheren Kontext und nicht in jedem Browser,
-   * deshalb durchgehend fehlertolerant.
-   */
   useEffect(() => {
     if (!workout || workout.finished_at) return;
     let sperre: WakeLockSentinel | null = null;
@@ -128,7 +115,6 @@ export default function WorkoutPage() {
         if (!nav.wakeLock || aufgeraeumt) return;
         sperre = await nav.wakeLock.request('screen');
       } catch {
-        // Kein Wake Lock verfuegbar. Die Session laeuft normal weiter.
       }
     };
 
@@ -192,6 +178,25 @@ export default function WorkoutPage() {
     }
   }
 
+  // Die Sätze tragen nur Kennung und Namen der Übung, das Bild steht am
+  // Übungsobjekt. Nachgeladen wird je Übung einmal; offline bleibt der Platz
+  // leer statt einen Fehler zu zeigen.
+  const [bilder, setBilder] = useState<Record<number, Bild | null>>({});
+  const bildIds = workout ? [...new Set(workout.sets.map(s => s.exercise_id))].filter(id => id > 0) : [];
+  const bildSchluessel = bildIds.join(',');
+  useEffect(() => {
+    const fehlend = bildIds.filter(id => !(id in bilder));
+    if (fehlend.length === 0) return;
+    let aus = false;
+    void Promise.all(fehlend.map(id =>
+      api.get<Exercise>(`/exercises/${id}`).then(e => [id, e.animation ?? null] as const).catch(() => [id, null] as const),
+    )).then(paare => {
+      if (!aus) setBilder(prev => ({ ...prev, ...Object.fromEntries(paare) }));
+    });
+    return () => { aus = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bildSchluessel]);
+
   async function loadSuggestion(exerciseId: number) {
     if (suggestions[exerciseId]) return;
     const s = await api.get<OverloadSuggestion>(`/workouts/suggestions?exercise_id=${exerciseId}`);
@@ -208,12 +213,6 @@ export default function WorkoutPage() {
     setNamensAbfrage('Freies Training');
   }
 
-  /**
-   * Startet genau das, was darüber steht, samt Sätzen und Gewichten.
-   *
-   * Der Vorgänger übergab nur einen Namen. Die Sitzung war danach leer, und
-   * jede Übung musste von Hand aus dem Katalog gesucht werden.
-   */
   function startRecWorkout() {
     if (!jetzt || jetzt.uebungen.length === 0) return;
     const zustand = startzustand(jetzt);
@@ -237,11 +236,6 @@ export default function WorkoutPage() {
     }
   }
 
-  /**
-   * Legt die Einheit an. Ohne Netz geht der Start in die Warteschlange
-   * (``offlinetraining.ts``) und die Seite zeigt die lokale Kopie; bis
-   * 2026-11-21 blieb sie hier mit einem Fehler stehen.
-   */
   async function anlegen(bereitschaft: Record<string, unknown>) {
     if (!pendingWorkout) return;
     setStartingWorkout(true);
@@ -279,11 +273,6 @@ export default function WorkoutPage() {
     }
   }
 
-  /**
-   * Ein Tipp auf „Starten“ legt die Einheit an (seit 2026-11-21). Vorher
-   * stand der Bereitschafts-Check als eigener Bildschirm dazwischen; er ist
-   * jetzt eine freiwillige Zeile im Training (``BereitschaftZeile``).
-   */
   useEffect(() => {
     if (!isNew || !pendingWorkout || startAngestossen.current) return;
     startAngestossen.current = true;
@@ -322,9 +311,6 @@ export default function WorkoutPage() {
       group_id: groupId ?? null,
     };
 
-    // Kein Neuaufbau der ganzen Session nach jedem Satz mehr: der Satz steht
-    // sofort da, die Uebertragung laeuft daneben. Bei Netzausfall vergibt die
-    // Warteschlange eine Ersatznummer und traegt spaeter nach.
     const neuerSatz = await api.postRobust<WorkoutSet>(
       `/workouts/${workout.id}/sets`,
       rumpf,
@@ -425,17 +411,6 @@ export default function WorkoutPage() {
     }
   }
 
-  /**
-   * Loeschen mit Rueckgaengig (Entscheid 2026-11-08): der Satz
-   * verschwindet sofort, an den Dienst geht das Loeschen erst nach 5 s, beim
-   * naechsten Loeschen, beim Beenden oder beim Verlassen der Seite.
-   *
-   * Bewusst aufgeschoben statt geloescht und wieder angelegt: ein neu
-   * angelegter Satz bekaeme eine neue Kennung und ein neues `completed_at`,
-   * und `_check_prs` liefe ein zweites Mal, ein Rekord truege dann die Zeit
-   * des Rueckgaengig. Aufgeschoben erfaehrt der Dienst von einem
-   * zurueckgenommenen Loeschen nie etwas.
-   */
   function loeschenAbschicken() {
     clearTimeout(loeschWecker.current);
     const offen = geloeschtRef.current;
@@ -795,6 +770,8 @@ export default function WorkoutPage() {
             style={isInSuperset ? { borderLeft: '3px solid var(--warning)', marginBottom: 4 } : undefined}
           >
             <div className="flex-between mb-8">
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
+              {bilder[g.exerciseId] && <Uebungsbild bild={bilder[g.exerciseId]} groesse={56} />}
               <div>
                 <strong>{g.name}</strong>
                 {vorgabeFuer(g.exerciseId) && (
@@ -809,6 +786,7 @@ export default function WorkoutPage() {
                     Supersatz mit {ssPartnerName}
                   </div>
                 )}
+              </div>
               </div>
               {isActive && (
                 <div style={{ display: 'flex', gap: 4 }}>

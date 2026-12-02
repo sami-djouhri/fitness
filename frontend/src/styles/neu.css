@@ -711,10 +711,6 @@
 /*  Saganta-Kopf                                                       */
 /* ------------------------------------------------------------------ */
 
-/* Saganta-Kopf: Element und Aussehen kommen aus `saganta-kopf.js` (erzeugt von
-   saganta/scripts/kopf-erzeugen.py, nie von Hand aendern). Hier steht nur,
-   wo es sitzt. Bis 2026-11-02 stand an dieser Stelle ein eigener Nachbau der
-   TopBar, je Dienst einer, und keiner hatte den App-Wechsler. */
 saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
 
 /* ------------------------------------------------------------------ */
@@ -783,9 +779,6 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
 
 .dauerwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
 
-/* Warnt, wenn der aktive Plan Geräte verlangt, die nicht eingetragen sind.
-   Ohne diesen Hinweis führt der Startknopf in eine Sitzung, in der die
-   Hälfte der Übungen nicht ausführbar ist. */
 .planwarnung {
   background: var(--warning-soft);
   border: 1px solid var(--warning);
@@ -861,10 +854,6 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
 }
 
 .wochentagwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
-
-/* ------------------------------------------------------------------ */
-/*  Handy und Zugänglichkeit (2026-11-08)                              */
-/* ------------------------------------------------------------------ */
 
 /* Fokus sichtbar in der Hausfarbe, nur bei Tastatur, nicht beim Tippen. */
 :focus-visible {

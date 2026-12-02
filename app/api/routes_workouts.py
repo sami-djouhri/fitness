@@ -160,9 +160,6 @@ def finish_workout(
             aktivitaet.an_mealprep, niveau, db.info.get("owner_sub") or "",
         )
 
-    # Die Trainingszeit zaehlt auf das Wochenziel im Kalender. Der Stand der
-    # letzten Tage wird hier gerechnet (die Sitzung lebt nur bis zur Antwort),
-    # geschickt wird im Hintergrund.
     if kalender_melder.aktiv() and workout.owner_sub == settings.DEFAULT_OWNER_SUB:
         hintergrund.add_task(kalender_melder.senden, kalender_melder.stand(db))
 

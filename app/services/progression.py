@@ -81,13 +81,6 @@ class Vorschlag:
     e1rm: float | None = None
     e1rm_unsicher: bool = False
     plateau_seit: int = 0
-    #: Worauf ``gewicht_kg`` beruht. ``gemessen`` aus erfassten Saetzen,
-    #: ``geschaetzt`` aus Kraftstandards, ``ohne`` bei einer Uebung, die keines
-    #: braucht (Koerpergewicht, Zeit), ``fehlt`` wenn eines gebraucht wird und
-    #: keines zu benennen ist.
-    #: Dieselbe Trennung wie ``minuten_quelle`` in ``jetzt.py`` und aus
-    #: demselben Grund: eine geschaetzte Zahl, die wie eine gemessene aussieht,
-    #: ist schlimmer als keine. Die Oberflaeche kennzeichnet sie daran.
     gewicht_quelle: str = "gemessen"
 
 
@@ -338,9 +331,6 @@ class ProgressionsService:
         gedeckelt = False
         if (startgewicht.geraetefamilie(uebung) == "kurzhantel"
                 and self.kurzhantel_max_kg and gewicht > self.kurzhantel_max_kg):
-            # Haelt die Zusage, die im Profil neben dem Feld steht ("Ab hier
-            # schlaegt die App eine schwerere Variante statt mehr Gewicht
-            # vor"). Gelesen wurde das Feld bis zum 2026-10-24 nirgends.
             gewicht = abrunden_auf_schritt(self.kurzhantel_max_kg, self.schritt)
             gedeckelt = True
 
@@ -379,12 +369,6 @@ class ProgressionsService:
         letztes_gewicht = bezug.weight_kg
         letzte_wdh = bezug.reps
 
-        # Verlauf ohne Gewicht ist kein Verlauf, aus dem ein Gewicht folgt.
-        # Gemessen am 2026-10-24: "Wadenheben stehend" an der Maschine hatte
-        # einen abgehakten Arbeitssatz ueber 12 Wiederholungen ohne Gewicht,
-        # und der Dienst antwortete mit "Gleiches Gewicht, Ziel 13 statt 12"
-        # bei ``gewicht_kg=None``. Also "dasselbe Gewicht" wie was. Die Zeile
-        # sah aus wie eine fortgesetzte Progression und trug keine Zahl.
         if startgewicht.braucht_aeusseres_gewicht(uebung) and not letztes_gewicht:
             return self._einstieg(uebung, unten, oben, ohne_gewicht_erfasst=True)
 
@@ -436,11 +420,6 @@ class ProgressionsService:
         if unter_dem_unteren_ende:
             neu = runden_auf_schritt(max(0.0, (letztes_gewicht or 0) - self.schritt),
                                      self.schritt)
-            # Weniger als nichts geht nicht. Wer mit 2 kg arbeitet und
-            # 2,5-kg-Spruenge hat, bekam hier ``None`` und damit eine Zeile ohne
-            # Zahl, also denselben leeren Vorschlag, den der Einstieg bis zum
-            # 2026-10-24 lieferte. Der leichteste Wert, den es gibt, ist das,
-            # was schon drauf liegt.
             if not neu and letztes_gewicht:
                 return Vorschlag(
                     exercise_id, uebung.name, letztes_gewicht, unten,
@@ -482,8 +461,6 @@ class ProgressionsService:
                     f"{oben} Wiederholungen in allen Sätzen. Jetzt Zusatzgewicht: "
                     f"schon {self.schritt:g} kg im Rucksack bringen dich zurück in "
                     f"den Bereich, in dem gewachsen wird.",
-                    # Vorgeschlagen, nicht gemessen: es ist der kleinste Sprung,
-                    # den die Ausruestung hergibt, und nicht ein erfasster Wert.
                     (unten, oben), e1rm, unsicher, plateau, "geschaetzt",
                 )
             return Vorschlag(

@@ -126,7 +126,6 @@ def test_geplante_saetze_zaehlen_nicht_ins_volumen(client):
     volumen_vorher = client.get("/api/progress/summary").json()["total_volume_7d"]
     assert volumen_vorher == 500
 
-    # Die vorbefuellte Session tragt dasselbe Gewicht, aber nur als Vorgabe.
     w = client.post("/api/workouts", json={"plan_day_id": tag}).json()
     assert all(s["weight_kg"] == 100 for s in w["sets"]), "letztes Gewicht vorgeschlagen"
 
@@ -198,16 +197,6 @@ def test_heatmap_zeigt_session_ohne_abgehakten_satz(client):
     assert tage[0]["workouts"] == 1
     assert tage[0]["sets"] == 0, "aber ohne gezaehlte Saetze"
 
-
-# ---------------------------------------------------------------------------
-# Der Startknopf startet das, was darueber steht
-#
-# Bis 2026-10-24 gewann ``plan_day_id`` immer: lagen zusaetzlich ``uebungen``
-# oder ``exercise_ids`` bei, wurden sie stillschweigend verworfen. Fuer die
-# Startseite ist das der Unterschied zwischen Anzeige und Sitzung. Sie zeigt
-# den Zuschnitt aus ``/api/training/jetzt`` (ohne Uebungen, deren Geraet
-# fehlt, Saetze auf die Zeit gekuerzt) und startete danach den vollen Tag.
-# ---------------------------------------------------------------------------
 
 
 def test_uebungsliste_schlaegt_den_plantag(client):

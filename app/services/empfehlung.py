@@ -89,9 +89,6 @@ class Uebungsvorschlag:
     wdh: int | None = None
     saetze: int = 3
     pause_s: int = 90
-    #: Siehe ``progression.Vorschlag.gewicht_quelle``. Muss mitgefuehrt werden,
-    #: sonst sieht eine geschaetzte Zahl auf der Ergaenzungs-Strecke wie eine
-    #: gemessene aus, waehrend sie auf der Plan-Strecke gekennzeichnet ist.
     gewicht_quelle: str = "gemessen"
 
 

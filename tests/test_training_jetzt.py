@@ -160,10 +160,6 @@ def test_keine_zeitangabe_im_ergebnis(client):
     die ganze Antwort und besteht darauf, dass keine Terminzusage darin steht.
     """
     daten = client.get("/api/training/jetzt").json()
-    # ``warnungen`` gehoert seit dem 2026-10-24 dazu. Als die fehlende
-    # Ausruestung aus ``hinweise`` dorthin wanderte, haette dieser Waechter
-    # sonst still einen Teil der Antwort aufgehoert zu lesen und waere weiter
-    # gruen geblieben.
     text = " ".join(
         [daten["titel"], daten["begruendung"],
          *daten["hinweise"], *daten["warnungen"]]
@@ -253,15 +249,6 @@ def test_geplante_minuten_passen_in_die_zeit(client):
         )
 
 
-# ---------------------------------------------------------------------------
-# Fehlende Ausruestung
-#
-# Ein Plan aus der Zeit vor dem Ausruestungsprofil trifft das regelmaessig
-# mehrfach. Bis 2026-10-24 stand je betroffener Uebung eine eigene, fast
-# gleichlautende Zeile in den Hinweisen; die Startseite zeigte sie nicht an,
-# weil sie die Auskunft gar nicht abrief.
-# ---------------------------------------------------------------------------
-
 
 def _uebung_mit_geraet(client, db_session, name, kategorie, benoetigt):
     """Uebung anlegen und ihren Geraetebedarf setzen.
@@ -296,7 +283,6 @@ def test_fehlende_geraete_stehen_in_einer_zeile(client, db_session):
 
     daten = client.get("/api/training/jetzt?minuten=45").json()
 
-    # Seit dem 2026-10-24 in ``warnungen``, weil dazu ein Weg gehoert.
     geraete_zeilen = [w for w in daten["warnungen"] if "Geräte" in w]
     assert len(geraete_zeilen) == 1, f"eine Zeile erwartet, nicht {geraete_zeilen}"
     for i in range(3):

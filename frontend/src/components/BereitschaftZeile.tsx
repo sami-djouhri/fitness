@@ -1,15 +1,5 @@
 import { useState } from 'react';
 
-/**
- * Der Bereitschafts-Check als freiwillige Zeile im laufenden Training.
- *
- * Bis 2026-11-21 stand er als eigener Bildschirm zwischen „Starten“ und dem
- * ersten Satz. Gemessen hatten drei von fünf Trainings einen Check, und jeder
- * Start kostete einen Bildschirm mehr. Jetzt startet ein Tipp das Training,
- * und wer mag, tippt hier drei Werte an. Jeder Tipp wird sofort gespeichert,
- * es gibt keinen Absenden-Knopf, den man vergessen kann.
- */
-
 interface Werte {
   fatigue_level: number | null;
   sleep_quality: number | null;

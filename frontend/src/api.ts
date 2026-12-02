@@ -68,11 +68,6 @@ async function mutation<T>(
   body: unknown | undefined,
   ersatz?: (ersatzId: number) => T,
 ): Promise<T> {
-  // Eine Ersatznummer im Pfad heisst: das Ziel existiert beim Dienst noch
-  // nicht, sein Anlegen wartet selbst in der Schlange. Bis 2026-11-21 ging ein
-  // solcher Aufruf trotzdem direkt los, sobald das Netz zurueck war, bekam 404
-  // und die Aenderung war weg (Satz offline angelegt, online abgehakt). Jetzt
-  // reiht er sich hinter das Anlegen ein und wird dort umgeschrieben.
   if (ERSATZ_IM_PFAD.test(path)) {
     const ersatzId = ersatz ? naechsteErsatznummer() : undefined;
     einreihen({ method, path, body, ersatzId });

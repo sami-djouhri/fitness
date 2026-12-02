@@ -5,29 +5,7 @@ import {
   muskelformenAlle, RUHESTELLUNG, type Form, type Muskelform,
 } from '../koerper/muskelformen';
 import { hautRechnen, type HautPaket } from '../koerper/haut';
-import { bewegungFuer, LAGEN, type Pose } from '../koerper/bewegungen';
-
-/**
- * Der Körper in 3D: drehbar, zoombar, jeder Muskel einzeln anwählbar.
- *
- * Löst die SVG-Karte ab, die zwei feste Ansichten kannte und in der jeder
- * angetippte Oberschenkelmuskel auf die Region `quads` fiel. Hier trägt jedes
- * Mesh seine eigene Muskelkennung, und die ist dieselbe wie im Backend.
- *
- * Seit 2026-11-22 ist die Figur eine durchgehende Haut (koerper/geometrie.ts),
- * in die die Muskeln als Relief geformt sind (koerper/relief.ts); vorher saß
- * jeder Muskel als eigene Kugel auf Füllkugeln. Gerechnet wird die Haut in
- * einem Worker (koerper/haut.worker.ts), weil sie auf dem Pi kalt rund zwei
- * Sekunden kostet.
- *
- * Zwei Einfärbungen:
- *   `frische`    wie lange der Muskel Ruhe hatte (Zustandsansicht)
- *   `abdeckung`  was die gerade gewählten Übungen treffen würden
- *
- * Die zweite ist der eigentliche Grund für das Modell: beim Ab- und
- * Anwählen von Übungen sieht man sofort, ob mehr oder weniger Partien
- * drankommen. Vorher war das eine Liste, aus der man es sich denken musste.
- */
+import { bewegungFuer, LAGEN, neigungBei, type Pose } from '../koerper/bewegungen';
 
 export type Faerbung = 'frische' | 'abdeckung';
 
@@ -55,6 +33,8 @@ interface Props {
   phase?: number | null;
   /** Ohne Bedienleiste, nur die Bühne (Übungsbilder). */
   nurBuehne?: boolean;
+  /** Ohne Leiste, aber bedienbar wie sonst (die 3D-Figur in der App). */
+  ohneLeiste?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -64,8 +44,8 @@ interface Props {
 // Warmes Schwarz wie die übrigen Saganta-Apps: die Haut ein warmer Stein,
 // Muskeln ohne Wert eine Spur heller, damit die Gliederung auch ungefärbt
 // lesbar bleibt.
-const HAUT = new THREE.Color('#574c3f');
-const MUSKEL_GRUND = new THREE.Color('#6d5f4e');
+const HAUT = new THREE.Color('#9a7358');
+const MUSKEL_GRUND = new THREE.Color('#a47b5f');
 /** Helligkeit der Fuge zwischen zwei Muskeln. */
 const FUGE = 0.55;
 
@@ -165,20 +145,6 @@ const GRAD = Math.PI / 180;
 /*  Kameraabstand                                                      */
 /* ------------------------------------------------------------------ */
 
-/**
- * Ausgerechnet statt geraten. Beim ersten Versuch stand hier 26, dann 20,
- * und beide waren falsch: bei 26 wirkte die Figur verloren, bei 20 waren Kopf
- * und Füße abgeschnitten. Beides sieht man erst im gerenderten Bild, und
- * beides lässt sich rechnen.
- *
- * Die Figur reicht von etwa y = -9.06 (Fußsohle) bis y = +7.9 (Scheitel),
- * gemessen an der Knochenkette in skelett.ts plus den Körperteilen aus
- * geometrie.ts. Das sind rund 17 Einheiten um eine Mitte bei -0.55. Bei senkrechtem Öffnungswinkel
- * FOV gilt: sichtbare Höhe = 2 * Abstand * tan(FOV / 2).
- *
- * Nach 18.6 sichtbaren Einheiten aufgelöst bleibt die Figur mit etwas Luft
- * im Bild, ohne im Rahmen zu schwimmen.
- */
 const FOV = 32;
 const FIGUR_MITTE_Y = -0.55;
 const FIGUR_HOEHE = 17.0;
@@ -278,7 +244,7 @@ function winkelZiel(von: number, nach: number): number {
 export default function Koerpermodell({
   werte, faerbung, ausgewaehlt, hervorgehoben, onMuskelKlick,
   muster, hoehe = 420, fusszeile, startDrehung = 0, startNeigung = 3, phase = null,
-  nurBuehne = false,
+  nurBuehne = false, ohneLeiste = false,
 }: Props) {
   const behaelterRef = useRef<HTMLDivElement>(null);
   const [ueberfahren, setUeberfahren] = useState<string | null>(null);
@@ -493,7 +459,11 @@ export default function Koerpermodell({
 
       // Bewegung, falls ein Muster gesetzt ist.
       const bew = bewegungFuer(musterRef.current);
-      const liegt = !!bew && LIEGEND.has(bew.lage ?? 'stehend');
+      // Mit eigener Kippung entscheidet der Winkel: Handstand und Wand-Liegestütz
+      // stehen fast senkrecht und brauchen den Rahmen einer stehenden Figur.
+      const liegt = !!bew && (bew.neigung
+        ? Math.abs(Math.sin(((bew.neigung[0] + bew.neigung[1]) / 2) * GRAD)) > 0.6
+        : LIEGEND.has(bew.lage ?? 'stehend'));
       // Quer im Bild braucht die Figur die Breite statt der Höhe: im
       // Hochformat also mehr Abstand, um 1 / Seitenverhältnis.
       const zielFaktor = liegt ? Math.max(1, 1 / kamera.aspect) * 0.92 : 1;
@@ -520,9 +490,8 @@ export default function Koerpermodell({
         const weich = fortschritt * fortschritt * (3 - 2 * fortschritt);
         neutral(skelett);
         poseAnwenden(skelett, bew.start, bew.ende, weich);
-        const lage = LAGEN[bew.lage ?? 'stehend'];
-        traeger.rotation.x = lage.drehung[0] * GRAD;
-        wurzel.position.y = -9.2 + lage.hoehe;
+        traeger.rotation.x = neigungBei(bew, weich) * GRAD;
+        wurzel.position.y = -9.2 + LAGEN[bew.lage ?? 'stehend'].hoehe;
         ausrichten(bew.lage ?? 'stehend');
       } else {
         neutral(skelett);
@@ -759,7 +728,7 @@ export default function Koerpermodell({
         onTouchMove={beiBeruehrung}
         onTouchEnd={() => { zeiger.current.startAbstand = 0; }}
       />
-      {!nurBuehne && <div className="koerpermodell-hilfe">
+      {!nurBuehne && !ohneLeiste && <div className="koerpermodell-hilfe">
         <span>Ziehen dreht, zwei Finger zoomen</span>
         <div className="modell-ansichten" role="group" aria-label="Ansicht">
           {ANSICHTEN.map((a) => (

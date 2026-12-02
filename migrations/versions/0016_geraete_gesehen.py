@@ -20,8 +20,6 @@ down_revision: Union[str, None] = "0015"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-# Stand des Katalogs am 2026-11-22 (services/ausruestung.py ohne IMMER_VORHANDEN),
-# hier eingefroren: eine Migration darf nicht vom Code von morgen abhaengen.
 HEUTE = [
     "kurzhantel", "klimmzugstange", "band", "kettlebell", "bank", "schraegbank",
     "dip_barren", "schlingentrainer", "rucksack", "gewichtsweste", "dipguertel",

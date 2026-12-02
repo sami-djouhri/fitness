@@ -38,6 +38,12 @@ Was an einer Uebung dranhaengt
     zweihundert Uebungen eine eigene Keyframe-Spur, und die letzten fuenfzig
     bekaemen nie eine.
 
+``BEWEGUNG_JE_UEBUNG`` (seit 2026-11-29)
+    Wo das Muster die Uebung falsch vorfuehrt, eine eigene Bewegung aus
+    ``frontend/src/koerper/bewegungen.ts``: die Liegestuetze teilt sich das
+    Muster mit dem Bankdruecken, lag damit aber auf dem Ruecken. Nur das Bild
+    folgt der Bewegung; Volumen und Vorschlaege rechnen weiter mit ``muster``.
+
 ``reihe`` / ``stufe``
     Progressionsreihe fuer Koerpergewichtstraining. Wer keine Klimmzuege
     schafft, bekommt Stufe 2 derselben Reihe vorgeschlagen statt der
@@ -46,7 +52,9 @@ Was an einer Uebung dranhaengt
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from app.data.uebungstexte import NACHTRAG
 
 
 @dataclass(frozen=True)
@@ -307,7 +315,6 @@ _BRUST = [
        ausfuehrung="Sobald fünfzehn saubere Dips gehen, ist Zusatzgewicht der "
                    "nächste Schritt und nicht mehr Wiederholungen."),
 
-    # --- Ergaenzung 2026-11-22: Schlingentrainer, Kabel, Langhantel eng ---
     _u("Liegestütze im Schlingentrainer", "Brust", "Körpergewicht",
        {"brust_mitte": 1.0, "brust_unten": 0.5, "trizeps_lateral": 0.5,
         "trizeps_medial": 0.5, "delta_vorne": 0.5, "serratus": 0.5,
@@ -547,7 +554,6 @@ _RUECKEN = [
        ausfuehrung="Schultern gerade nach oben, kurz halten. Nicht kreisen.",
        fehler="Kreisende Schultern. Das bringt nichts und reizt das Gelenk."),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Rudern im Schlingentrainer", "Rücken", "Körpergewicht",
        {"latissimus": 0.8, "rhomboiden": 1.0, "trapez_mitte": 0.8,
         "delta_hinten": 0.6, "bizeps_lang": 0.5, "transversus": 0.4},
@@ -694,7 +700,6 @@ _SCHULTERN = [
        "rotation", benoetigt=("kurzhantel",), wdh_min=12, wdh_max=20, pause_s=45,
        ausfuehrung="Sehr leicht. Vorbeugend für alle, die viel über Kopf drücken."),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Kabel-Seitheben", "Schultern", "Kabelzug",
        {"delta_seite": 1.0, "trapez_oben": 0.3, "delta_vorne": 0.2},
        "seitheben", benoetigt=("kabelzug",), einseitig=True,
@@ -829,7 +834,6 @@ _ARME = [
        ausfuehrung="Schwer tragen, aufrecht gehen. Griffkraft, Rumpf und Trapez "
                    "in einer Übung."),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Kabel-Curls", "Arme", "Kabelzug",
        {"bizeps_kurz": 1.0, "bizeps_lang": 0.9, "brachialis": 0.6},
        "armbeugen", benoetigt=("kabelzug",), wdh_min=10, wdh_max=15, pause_s=60,
@@ -1075,7 +1079,6 @@ _BEINE = [
        {"gastrocnemius": 1.0, "soleus": 0.6},
        "wade", benoetigt=("wadenmaschine",), wdh_min=10, wdh_max=20, pause_s=60),
 
-    # --- Ergaenzung 2026-11-22: Kettlebell, Sprünge, Seitwärtsbewegung ---
     _u("Kettlebell-Swing", "Beine", "Kettlebell",
        {"gluteus_maximus": 1.0, "biceps_femoris": 0.8, "semitendinosus": 0.7,
         "erector_spinae": 0.6, "unterarm_beuger": 0.4, "herz_kreislauf": 0.5},
@@ -1267,7 +1270,6 @@ _RUMPF = [
        "rotation", benoetigt=("kurzhantel",), einseitig=True,
        wdh_min=12, wdh_max=20, pause_s=45),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Sit-ups", "Rumpf", "Körpergewicht",
        {"bauch_oben": 1.0, "bauch_unten": 0.6, "hueftbeuger": 0.6,
         "obliquus_extern": 0.3},
@@ -1405,7 +1407,6 @@ _CARDIO = [
        "cardio", benoetigt=("ergometer",), ist_zeit=True,
        wdh_min=600, wdh_max=3600, pause_s=0),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Joggen", "Cardio", "Körpergewicht",
        {"herz_kreislauf": 1.0, "rectus_femoris": 0.5, "gastrocnemius": 0.6,
         "soleus": 0.5, "gluteus_maximus": 0.4},
@@ -1556,7 +1557,6 @@ _DEHNUNG = [
                    "ziehen, Arme bleiben gestreckt. Bringt bei, womit jeder "
                    "Klimmzug beginnt."),
 
-    # --- Ergaenzung 2026-11-22 ---
     _u("Herabschauender Hund", "Dehnung", "Körpergewicht",
        {"gastrocnemius": 1.0, "biceps_femoris": 0.8, "semitendinosus": 0.8,
         "latissimus": 0.6, "delta_vorne": 0.3},
@@ -1620,9 +1620,26 @@ _DEHNUNG = [
 ]
 
 
-KATALOG: list[Katalogeintrag] = (
+_ROH: list[Katalogeintrag] = (
     _BRUST + _RUECKEN + _SCHULTERN + _ARME + _BEINE + _RUMPF + _CARDIO + _DEHNUNG
 )
+
+
+def _texte_nachtragen(roh: list[Katalogeintrag]) -> list[Katalogeintrag]:
+    """Leere ``ausfuehrung``/``fehler`` aus ``uebungstexte.NACHTRAG`` fuellen.
+
+    Ein Text im Katalog selbst gewinnt immer; der Test haelt fest, dass der
+    Nachtrag keinen solchen ueberhaupt erst anbietet.
+    """
+    aus = []
+    for e in roh:
+        texte = NACHTRAG.get(e.name, {})
+        aus.append(replace(e, ausfuehrung=e.ausfuehrung or texte.get("ausfuehrung", ""),
+                           fehler=e.fehler or texte.get("fehler", "")))
+    return aus
+
+
+KATALOG: list[Katalogeintrag] = _texte_nachtragen(_ROH)
 
 
 # Alte Namen, die es im Bestand gibt und die jetzt anders heissen. Der
@@ -1635,6 +1652,61 @@ UMBENENNUNGEN: dict[str, str] = {
     "Kurzhantel-Fliegende": "Kurzhantel-Fliegende",
     "Beinheben hängend": "Beinheben hängend",
 }
+
+
+_LIEGESTUETZ = ("Liegestütze", "Diamant-Liegestütze", "Breite Liegestütze", "Archer-Liegestütze",
+                "Einarmige Liegestütze", "Plyometrische Liegestütze", "Liegestütze auf Griffen",
+                "Pseudo-Planche-Liegestütze", "Liegestütze im Schlingentrainer",
+                "Liegestütz-Schulterblattschieben", "Hindu-Liegestütze")
+
+BEWEGUNG_JE_UEBUNG: dict[str, str] = {
+    **{n: "liegestuetz" for n in _LIEGESTUETZ},
+    "Liegestütze erhöht": "liegestuetz_erhoeht",
+    "Liegestütze an der Wand": "liegestuetz_wand",
+    "Liegestütze Füße erhöht": "liegestuetz_fuesse_hoch",
+    "Handstand-Liegestütze an der Wand": "handstand_druecken",
+    # Ziehen
+    "Australian Rows": "rudern_liegend", "Tisch-Rudern": "rudern_liegend",
+    "Rudern im Schlingentrainer": "rudern_liegend",
+    "Kabelrudern sitzend": "rudern_sitzend", "Rudergerät": "rudern_sitzend",
+    "Latzug": "latzug", "Latzug Untergriff": "latzug", "Latzug enger Griff": "latzug",
+    "Band-Latzug": "latzug",
+    # Beine und Hüfte
+    "Kreuzheben": "kreuzheben", "Sumo-Kreuzheben": "kreuzheben",
+    "Kettlebell-Sumo-Kreuzheben": "kreuzheben",
+    "Glute Bridge": "bruecke", "Einbeinige Glute Bridge": "bruecke",
+    "Hip Thrusts": "bruecke", "Hip Thrusts einbeinig": "bruecke", "Kurzhantel-Hip-Thrusts": "bruecke",
+    "Hyperextensions": "superman", "Superman": "superman",
+    "Beinbeuger": "beinbeuger", "Beinbeuger im Schlingentrainer": "beinbeuger",
+    "Beinpresse": "beinpresse", "Beinstrecker": "beinstrecker",
+    "Wadenheben sitzend": "wade_sitzend",
+    # Rumpf
+    "Beinheben hängend": "beinheben_haengend", "Toes to Bar": "beinheben_haengend",
+    "Knieheben an der Station": "knieheben_haengend",
+    "Mountain Climbers": "bergsteiger", "Dead Bug": "dead_bug",
+    "Hollow Hold": "hohlkoerper", "L-Sitz": "l_sitz",
+    "Bird Dog": "vierfuessler", "Bärenstand": "vierfuessler",
+    "Wandsitzen": "wandsitz", "Tiefe Hocke halten": "tiefe_hocke",
+    "Farmers Walk": "tragen", "Kettlebell-Koffertragen": "tragen",
+    "Handstand halten": "handstand",
+    "Kinnstange-Hang": "haengen", "Chin-Up-Halten": "haengen_oben",
+    # Cardio
+    "Ergometer": "radfahren", "Hampelmänner": "hampelmann", "Seilspringen": "hampelmann",
+    "Zügiges Gehen": "tragen",
+    # Dehnen
+    "Beinrückseiten-Dehnung stehend": "dehnen_vorbeuge",
+    "Beinrückseiten-Dehnung sitzend": "dehnen_sitzend",
+    "Quad-Dehnung stehend": "dehnen_quad",
+    "Hüftbeuger-Dehnung (Ausfallschritt)": "dehnen_ausfall", "Weltgrößte Dehnung": "dehnen_ausfall",
+    "Kindshaltung": "dehnen_kind", "Herabschauender Hund": "dehnen_hund",
+    "Kobra-Dehnung": "dehnen_kobra", "Katzenbuckel": "katzenbuckel",
+    "Wadendehnung an der Wand": "dehnen_ausfall",
+}
+
+
+def bewegung(e: Katalogeintrag) -> str:
+    """Welche Bewegung das Bild der Uebung zeigt."""
+    return BEWEGUNG_JE_UEBUNG.get(e.name, e.muster)
 
 
 def nach_name() -> dict[str, Katalogeintrag]:

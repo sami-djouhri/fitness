@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 
-/**
- * Koerpermasse (seit 2026-11-07): letzter Stand mit Veraenderung und ein
- * Messdurchgang Schritt fuer Schritt. Liste und Anleitung kommen vom Dienst
- * (`app/services/koerpermasse.py`), dieselben wie in der App.
- */
-
 interface Massdefinition { id: string; name: string; anleitung: string; seite: string; bereich: string }
 interface MassStand { wert_cm: number; datum: string; vorher_cm: number | null; vorher_datum: string | null }
 interface Koerpermasse { allgemein: string; definitionen: Massdefinition[]; aktuell: Record<string, MassStand> }

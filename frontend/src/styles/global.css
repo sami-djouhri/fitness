@@ -1,33 +1,3 @@
-/* fitness: die Nachtstudie, wie der Rest von Saganta.
- *
- * Bis 2026-11-01 trug diese Oberflaeche eine eigene Signatur ("Gusseisen und
- * Kreide": blaugraues Eisen, Anybody fuer Zahlen, Hanken Grotesk im Text).
- * Fuer sich genommen war sie stimmig. Neben der Fitness-APK sah sie aber wie
- * ein anderes Produkt aus, denn die APK traegt seit 2026-09-28 das
- * Saganta-Bild aus `saganta-apps/core`. Entscheid 2026-11-01: eine
- * Familie, die Nachtstudie, auf Web und Telefon gleich.
- *
- * Was gilt:
- *
- * 0. Seit 2026-11-22 liegt `warm.css` darüber (Warmes Schwarz, wie
- *    Notizen, Aufgaben, Tardis und die Fitness-APK). Geladen in main.tsx
- *    nach dieser Datei, damit seine Werte gewinnen.
- *
- * 1. FARBEN aus `nachtstudie.css`, seit 2026-11-02 ERZEUGT aus
- *    `saganta/packages/design-tokens/src/theme.css` per
- *    `saganta/scripts/nachtstudie-erzeugen.py`. Vorher standen sie hier Wert
- *    fuer Wert abgeschrieben. Einen Ton aendert man in der Quelle, nie hier.
- *    Messing ist die Bedienfarbe (Knopf, aktiver Punkt), nicht Zierde.
- *
- * 2. BEDEUTUNGSFARBEN bleiben: die genormten Scheibenfarben am Gewicht und
- *    die Frische-Skala der Muskelgruppen. Sie sagen etwas, die Hausfarbe
- *    sagt nur "hier kann man tippen".
- *
- * 3. EINE SCHRIFT. Inter fuer Text, Titel und Zahlen, Titel halbfett und
- *    enger gesetzt, Zahlen mit Tabellenziffern, damit Spalten bei jeder
- *    Aktualisierung stehen bleiben. Gleiche Wahl wie in der APK. Die Datei
- *    liegt unter `src/fonts/` (OFL), kein Fremdabruf zur Laufzeit.
- */
 
 @import './nachtstudie.css';
 @import './neu.css';
@@ -192,8 +162,6 @@ button {
   cursor: pointer;
   border: none;
   font: inherit;
-  /* Ohne eigene Klasse sonst hellgrau aus dem Browser, mit gedämpfter
-     Schrift darauf (gemessen 1,9:1 am Löschen-Knopf der Einheiten). */
   background: transparent;
   color: inherit;
   border-radius: var(--radius);

@@ -29,13 +29,6 @@ class Base(DeclarativeBase):
 
 
 def get_db(request: Request) -> Session:  # type: ignore[misc]
-    # Tenant an die Session binden. Drei Pfade (wie lager):
-    #  1. Nativer Client: `Authorization: Bearer <HS256-JWT>` (aud=fitness-api) →
-    #     fail-closed verifiziert (jeder Fehler = 401, KEIN Default-Fallback).
-    #  2. Web via app-proxy: `X-Saganta-Sub`-Header (better-auth-sub), seit
-    #     2026-09-05 mit HMAC-Signatur pruefbar (app/tenant_auth.py, FCS-01).
-    #  3. Interne/headerlose Aufrufe → DEFAULT_OWNER_SUB (bisheriges Verhalten).
-    # Scoping via app/tenant.py aus session.info.
     authorization = request.headers.get("authorization", "")
     if authorization.startswith("Bearer "):
         owner_sub = sub_from_bearer(authorization)

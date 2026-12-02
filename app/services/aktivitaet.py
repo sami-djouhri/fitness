@@ -34,17 +34,6 @@ from app.services.satzfilter import arbeitssatz
 # Wochen, ohne dass eine echte Aenderung ein Vierteljahr braucht.
 FENSTER_TAGE = 28
 
-# Ab wie vielen erfassten Trainings die Messung belastbar ist.
-#
-# Ohne diese Schwelle wuerde die App aus "nichts erfasst" auf "kaum aktiv"
-# schliessen und MealPreps Faktor auf 1.2 senken. Das ist falsch und schaedlich
-# zugleich: keine Daten heisst nicht kein Training, es heisst nur, dass nichts
-# eingetragen wurde. Gemessen am eigenen Bestand: bei null erfassten Saetzen
-# haette die Uebertragung den Tagesbedarf von 2259 auf rund 1750 kcal gesenkt,
-# bei einem Menschen, der weiter trainiert.
-#
-# Vier Trainings im Fenster sind eine Woche Erfassung. Darunter wird nichts
-# uebertragen, und die Anzeige sagt, warum.
 MINDEST_TRAININGS = 4
 
 # Stufen von MealPrep (dort ACTIVITY_MULTIPLIERS) mit dem Faktor, den sie
@@ -58,11 +47,6 @@ STUFEN = [
 ]
 
 
-# Schritte zaehlen mit (Entscheid 2026-11-06: „Schritte fliessen in
-# Energiebilanz und MealPrep"). Stufen nach Tudor-Locke (Schritte je Tag),
-# Obergrenze exklusiv, dieselben Stufennamen wie oben. Es gilt die HOEHERE
-# Stufe aus Training und Schritten: wer viel laeuft und wenig trainiert, ist
-# trotzdem aktiv, und zusammenzaehlen wuerde dieselbe Bewegung doppelt werten.
 SCHRITT_STUFEN = [
     ("sedentary", 5000),
     ("light", 7500),
@@ -146,11 +130,6 @@ def ableiten(db: Session) -> Niveau:
     werte = [s for (s,) in db.query(Tagesschritte.schritte).filter(Tagesschritte.datum >= ab).all()]
     schnitt = round(sum(werte) / len(werte)) if len(werte) >= MINDEST_SCHRITT_TAGE else None
     durch_schritte = False
-    # Schritte heben nur an, sie senken nie. Ohne belastbares Training
-    # zaehlen sie allein erst ab der MealPrep-Vorgabe (moderate): 5800 Schritte
-    # ohne erfasstes Training hiessen sonst „light" und senkten den Bedarf um
-    # rund 11 %, bei jemandem, der vielleicht trainiert, es aber nicht eintraegt
-    # (gemessen beim Ausrollen am 2026-11-07, vor der Uebertragung abgefangen).
     if schnitt is not None and not belastbar and _rang(_schritt_stufe(schnitt)) < _rang(VORGABE_OHNE_MESSUNG):
         begruendung += (f" Schritte {schnitt} am Tag im Schnitt; allein senken sie den Bedarf nicht, "
                         "erst ab 7500 am Tag zählen sie ohne Training.")

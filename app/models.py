@@ -12,7 +12,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.config import settings
 from app.db import Base
 
-# Multi-Tenant: Owner aller Alt-Daten + server_default fuer neue Tenant-Zeilen.
 _OWNER = settings.DEFAULT_OWNER_SUB
 
 
@@ -253,12 +252,6 @@ class WorkoutSet(Base):
     set_type: Mapped[str] = mapped_column(String(20), default="normal", server_default="normal")
     group_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # Abgehakt oder nur geplant. Seit die Session aus dem Trainingstag
-    # vorbefuellt wird, existiert ein Satz auch dann schon, wenn er noch nicht
-    # gemacht ist. Ohne diese Unterscheidung zaehlte die Statistik fuenf
-    # geplante Uebungen als absolviert, sobald man nach zwei aufhoert.
-    # Vorbelegung True: ein von Hand eingetragener Satz ist ein gemachter Satz,
-    # das war das Verhalten vor dem Vorbefuellen.
     is_completed: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default="1", nullable=False
     )
@@ -380,10 +373,6 @@ class Nutzerprofil(Base):
     # dafuer gibt es ``eingerichtet``.
     geraete_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     eingerichtet: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
-    # Geraete, ueber die der Nutzer schon entschieden hat (seit 2026-11-22).
-    # Ein Katalog-Geraet ausserhalb davon ist "neu im Katalog": es gilt als
-    # nicht vorhanden, die App fragt aber einmal nach, statt es still
-    # wegzulassen. Waechst nur.
     geraete_gesehen_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # einsteiger | fortgeschritten | erfahren. Verschiebt die Volumen-Landmarks

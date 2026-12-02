@@ -76,10 +76,6 @@ class JetztUebung:
     pause_s: int
     wdh: int | None = None
     gewicht_kg: float | None = None
-    #: ``gemessen`` | ``geschaetzt`` | ``ohne`` | ``fehlt``, siehe
-    #: ``progression.Vorschlag.gewicht_quelle``. Dieselbe Trennung wie
-    #: ``minuten_quelle`` unten, und aus demselben Grund: eine geschaetzte Zahl
-    #: darf nicht wie eine gemessene aussehen.
     gewicht_quelle: str = "gemessen"
     begruendung: str = ""
     #: Wurde sie aus Zeitgründen gekürzt? Dann steht hier, von wie vielen Sätzen.
@@ -106,15 +102,6 @@ class TrainingJetzt:
     #: Was erklärt, warum die Einheit so aussieht: belastete Gruppen,
     #: Ergänzungen, Tagestyp. Nichts davon verlangt eine Handlung.
     hinweise: list[str] = field(default_factory=list)
-    #: Was eine Handlung verlangt, derzeit allein die fehlende Ausrüstung.
-    #: Getrennt von ``hinweise`` seit dem 2026-10-24, nach einer
-    #: Owner-Beobachtung am Bild: der Warnkasten der Startseite zog mehr
-    #: Aufmerksamkeit als die Übungsliste darüber. Der Grund war nicht seine
-    #: Größe, sondern dass auch "Brust kam diese Woche zu kurz" darin stand und
-    #: damit die volle Warnbehandlung bekam. Eine Erklärung, die aussieht wie
-    #: ein Alarm, macht den echten Alarm daneben unsichtbar. Die Trennung
-    #: gehört hierher und nicht in die Oberfläche: nur hier ist bekannt, ob zu
-    #: einem Satz ein Weg gehört.
     warnungen: list[str] = field(default_factory=list)
     #: Übungen des Plantags, die mangels Ausrüstung gerade nicht gehen. Steht
     #: zusätzlich zum Hinweistext als Liste da, weil die Oberfläche daraus
@@ -275,13 +262,6 @@ class JetztService:
             return uebungen, []
 
         schon_da = {u.exercise_id for u in uebungen}
-        # Je Gruppe höchstens eine Ergänzung, und nie mehr Ergänzungen als
-        # der Plantag selbst Übungen hat. Beide Grenzen stammen aus dem, was
-        # die Klartext-Probe am 2026-09-16 zeigte: ohne sie standen in einem
-        # Fenster von 60 Minuten **eine** Planübung und **sieben** Zugaben, und
-        # das Ergebnis hieß weiterhin "Drücken". Die erste Grenze fing dabei
-        # zusätzlich drei Varianten derselben Übung ab (Liegestütze, an der
-        # Wand, plyometrisch), die alle als Brust geführt werden.
         gruppen_da = {u.gruppenname for u in uebungen if u.gruppenname}
         deckel = max(2, len(uebungen))
         zusatz: list[JetztUebung] = []

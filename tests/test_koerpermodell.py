@@ -71,8 +71,17 @@ def test_jedes_bewegungsmuster_des_katalogs_ist_animiert():
 def test_keine_animation_ohne_uebung():
     """Umgekehrt: eine Animation, die kein Katalogeintrag benutzt, ist toter
     Ballast und faellt beim Aufräumen niemandem auf."""
-    ungenutzt = _modell_muster() - bewegungsmuster()
+    from app.data.uebungskatalog import BEWEGUNG_JE_UEBUNG
+    ungenutzt = _modell_muster() - bewegungsmuster() - set(BEWEGUNG_JE_UEBUNG.values())
     assert not ungenutzt, f"Animation ohne Übung: {sorted(ungenutzt)}"
+
+
+def test_jede_eigene_bewegung_gibt_es_im_modell():
+    """Seit 2026-11-29 zeigen manche Übungen eine eigene Bewegung. Fehlt sie im
+    Modell, bricht erst auftrag.py ab, und das Web zeigte die Figur still ohne Bewegung."""
+    from app.data.uebungskatalog import BEWEGUNG_JE_UEBUNG
+    fehlt = set(BEWEGUNG_JE_UEBUNG.values()) - _modell_muster()
+    assert not fehlt, f"Bewegung ohne Animation: {sorted(fehlt)}"
 
 
 def test_jede_uebung_hat_ein_muster():

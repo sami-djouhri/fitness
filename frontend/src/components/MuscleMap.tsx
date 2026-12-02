@@ -1,22 +1,6 @@
 import { useState } from 'react';
 import type { Gruppenfrische } from '../types';
 
-/**
- * Muskelkarte für die Startseite: vorne und hinten, je Region ein Zustand.
- *
- * Liegt seit Juni im Repo und war nirgends eingebunden (Entscheid
- * 24.10.: einbinden, nicht löschen). Eingebunden am 2026-11-21, dabei
- * umgestellt auf `/analyse/frische`, dieselbe Auskunft, aus der die
- * Startseite "belastet" und die Körperseite ihre Färbung liest. Vorher hing
- * sie an `/progress/muscle-freshness` mit eigenen, fest eingebauten Farben,
- * also an einer zweiten Antwort auf dieselbe Frage. Die Regionen beider
- * Quellen sind dieselben (chest, back, quads ...), gemessen am Live-Dienst.
- *
- * Eine Region fasst mehrere Gruppen zusammen (Schultern = drei Deltas). Sie
- * zeigt die am stärksten belastete Gruppe: wer die Schulter heute schont,
- * schont alle drei Köpfe.
- */
-
 interface Props {
   frische: Gruppenfrische[];
 }

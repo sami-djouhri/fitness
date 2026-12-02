@@ -5,35 +5,11 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./app.db"
     MEALPREP_BASE_URL: str = ""
 
-    # --- Kalender (nur lesend) ---
-    #
-    # Der Tagestyp ist die eine Wahrheit darueber, was fuer ein Tag heute ist
-    # (Feiertag > Urlaub > Schule > Arbeit > Frei). fitness liest ihn, um an
-    # einem Feiertag nicht denselben Plan als selbstverstaendlich hinzustellen.
-    # Geschrieben wird dorthin nichts (Entscheid 2026-09-13).
-    #
-    # Leer heisst: die App verhaelt sich wie bisher und sagt nichts zum Tag.
-    # Das ist auch der Zustand bei einem Selbsthoster ohne Kalender-Dienst.
     KALENDER_BASE_URL: str = ""
     KALENDER_FEED_TOKEN: str = ""
     KALENDER_TIMEOUT_SEC: int = 5
-    # Der eine Schreibweg dorthin: gemessene Trainingszeit an /api/zeit/ingest
-    # (app/services/kalender_melder.py), Token nur fuer die Quelle `fitness`.
-    # Leer = Melder aus.
     KALENDER_ZEIT_TOKEN: str = ""
 
-    # Multi-Tenant: sub aller Bestandsdaten + Fallback fuer headerlose interne Aufrufe.
-    # Mandant fuer headerlose interne Aufrufer (life-ops, assets-api).
-    #
-    # Leer als Vorbelegung, seit 2026-09-05. Vorher stand hier die Kennung
-    # eines konkreten Menschen. Sie gehoert nicht in ein Repo, das
-    # veroeffentlicht werden soll, und ein Selbsthoster hat ohnehin eine andere.
-    # Wert kommt aus .env, eingetragen von
-    # saganta/scripts/owner-kennung-eintragen.sh.
-    #
-    # Leer heisst fail-closed: headerlose Aufrufe sehen dann nichts, statt
-    # stillschweigend die Daten irgendeines Kontos zu sehen. Beim Start wird
-    # einmal gewarnt (app/main.py), damit der Zustand nicht unbemerkt bleibt.
     DEFAULT_OWNER_SUB: str = ""
 
     # Native Apps: HS256-Backend-JWT (aud=fitness-api) vom saganta-auth-service.

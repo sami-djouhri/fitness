@@ -10,28 +10,6 @@ import { startzustand, ziel } from '../trainingjetzt';
 import { dez } from '../zahlformat';
 import MuscleMap from '../components/MuscleMap';
 
-/**
- * Heute: eine Frage, eine Antwort, ein Knopf.
- *
- * Die alte Startseite zeigte Begrüßung, Streak, Körperkarte, Empfehlungen und
- * Rekorde untereinander, und der Startknopf führte in ein leeres freies
- * Training. Was fehlte, war die Antwort auf die einzige Frage, die man beim
- * Öffnen hat: was mache ich jetzt, und womit fange ich an.
- *
- * Der Knopf startet genau das, was darüber steht. Vorher zeigte die Seite
- * drei empfohlene Übungen mit Zielgewicht und startete etwas anderes.
- *
- * Die Antwort kommt seit dem 2026-10-24 aus ``/api/training/jetzt`` und
- * wird nicht mehr hier zusammengesetzt. Vorher baute diese Seite sie aus fünf
- * Abfragen selbst nach (``/progress/summary`` für den Plantag, ``/plans`` und
- * je ein ``/plans/{id}``, bis der passende Plan gefunden war, dazu alle
- * Übungen für die Ausrüstungsprüfung) und kam zu einem anderen Ergebnis als
- * der Dienst, der für genau diese Frage gebaut wurde: sie zeigte den ganzen
- * Plantag, auch die Übungen, deren Gerät gerade fehlt, und bot die Dauerwahl
- * nur an, wenn kein Plan aktiv war. Wer einen Plan hatte, konnte seine Zeit
- * also nicht angeben, und die Einheit wurde nie darauf zugeschnitten.
- */
-
 const DAUERN = [20, 30, 45, 60];
 
 export default function DashboardPage() {

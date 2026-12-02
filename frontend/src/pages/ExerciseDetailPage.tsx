@@ -191,7 +191,7 @@ export default function ExerciseDetailPage() {
                   Object.entries(exercise.muskel_anteile ?? {}))}
                 faerbung="abdeckung"
                 hoehe={320}
-                muster={exercise.muster}
+                muster={exercise.bewegung ?? exercise.muster}
               />
             </Suspense>
           ) : (

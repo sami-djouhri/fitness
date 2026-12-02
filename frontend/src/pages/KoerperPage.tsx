@@ -7,12 +7,6 @@ import type {
   Exercise, Registry, Muskelgruppe, Muskel, Muskelstand, Gruppenfrische,
 } from '../types';
 
-/**
- * Nachgeladen statt mitgeliefert: three.js wiegt rund 470 kB und wird nur
- * auf dieser Seite gebraucht. Im Hauptbündel hätte jeder Start der App es
- * mitgezogen, auch wenn jemand nur einen Satz einträgt. Gemessen wuchs das
- * Bündel dadurch von 712 kB auf 1,19 MB.
- */
 const Koerpermodell = lazy(() => import('../components/Koerpermodell'));
 
 /**
@@ -248,7 +242,7 @@ export default function KoerperPage() {
           ausgewaehlt={gewaehlterMuskel}
           hervorgehoben={hervorgehoben}
           onMuskelKlick={beiMuskelKlick}
-          muster={vorschau?.muster ?? null}
+          muster={vorschau?.bewegung ?? vorschau?.muster ?? null}
           fusszeile={fusszeile}
         />
       </Suspense>

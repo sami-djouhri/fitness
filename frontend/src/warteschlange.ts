@@ -82,16 +82,6 @@ export function aufIdAufloesung(a: IdAufloesung): () => void {
   return () => aufloeser.delete(a);
 }
 
-/**
- * Die naechste freie Ersatznummer.
- *
- * Steht im Speicher und nicht nur im laufenden Programm. Bis 2026-11-03
- * begann der Zaehler nach jedem Neuladen wieder bei -1; mit Service Worker
- * laedt die Seite auch im Funkloch neu, und zwei Saetze teilten sich dann eine
- * Nummer. Beim Nachtragen landeten die Aenderungen des zweiten beim ersten.
- * Zusaetzlich unter jeder Nummer, die noch in der Schlange steht, damit auch
- * eine Schlange aus der Zeit davor nicht kollidiert.
- */
 export function naechsteErsatznummer(): number {
   let naechste = -1;
   try {
@@ -157,10 +147,6 @@ export function einreihen(auftrag: Omit<Auftrag, 'id'>): void {
 
 /** Ersetzt eine Ersatz-Nummer in allen noch wartenden Auftraegen. */
 function ersatzNummerErsetzen(auftraege: Auftrag[], ersatzId: number, echteId: number): Auftrag[] {
-  // Nur ein ganzes Pfadstueck. Bis 2026-11-03 stand hier ein Textersatz
-  // von `/-1`, und der traf auch `/-12`: aus `/workouts/sets/-12` wurde
-  // `/workouts/sets/1012`, ein fremder Satz oder ein 404, und die Aenderung
-  // war weg. Ab zehn offline angelegten Saetzen der Normalfall.
   const muster = new RegExp(`/${ersatzId}(?=/|\\?|$)`, 'g');
   return auftraege.map(a => ({
     ...a,
@@ -187,20 +173,6 @@ function voruebergehend(status: number): boolean {
   return status >= 500 || status === 408 || status === 425 || status === 429;
 }
 
-/**
- * Traegt die Warteschlange nach. Bricht beim ersten Netzfehler ab und laesst
- * den Rest stehen, damit die Reihenfolge erhalten bleibt.
- *
- * Ein fachlicher Fehler (4xx) ist etwas anderes als ein Netzfehler: der
- * Auftrag wird nie durchgehen und wird aus der Schlange genommen, sonst
- * blockiert er sie fuer immer. Er wird abgelegt ([abgelehnt]), nicht
- * weggeworfen: bis 2026-11-03 verschwand er ohne jede Spur.
- *
- * Ein 5xx ist KEIN fachlicher Fehler. Bis 2026-11-03 wurde auch er
- * verworfen; ein Neustart des Dienstes waehrend des Nachtragens (502 vom
- * Proxy) leerte damit den Rest eines Trainings. Ebenso eine umgeleitete
- * Antwort: das ist die Anmeldeseite, nicht der Dienst.
- */
 export async function abspielen(): Promise<{ erledigt: number; verworfen: number }> {
   if (laeuft) return { erledigt: 0, verworfen: 0 };
   laeuft = true;

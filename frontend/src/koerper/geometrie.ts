@@ -169,32 +169,44 @@ export function gitterBauen(teil: Koerperteil): Gitter {
  * das 1,4-fache, ein trainierter, aber nicht übertriebener Körper.
  */
 function arm(seite: 'l' | 'r'): Koerperteil[] {
+  // Innen ist zur Körpermitte: links (x > 0) also negativ.
+  const s = seite === 'l' ? 1 : -1;
   return [
     {
       id: `oberarm_${seite}`, knochen: `oberarm_${seite}`,
       ringe: [
-        { y: 0.30, rx: 0.43, rz: 0.45 },
-        { y: -0.20, rx: 0.44, rz: 0.46 },
-        { y: -1.10, rx: 0.39, rz: 0.41 },
-        { y: -2.10, rx: 0.30, rz: 0.31 },
-        { y: -2.75, rx: 0.27, rz: 0.27 },
+        { y: 0.30, rx: 0.47, rz: 0.49 },
+        { y: -0.20, rx: 0.48, rz: 0.50 },
+        { y: -1.10, rx: 0.43, rz: 0.45 },
+        { y: -2.10, rx: 0.33, rz: 0.34 },
+        { y: -2.75, rx: 0.29, rz: 0.29 },
       ],
     },
     {
       id: `unterarm_${seite}`, knochen: `unterarm_${seite}`,
       ringe: [
-        { y: 0.12, rx: 0.27, rz: 0.27 },
-        { y: -0.65, rx: 0.31, rz: 0.29 },
-        { y: -1.60, rx: 0.24, rz: 0.21 },
-        { y: -2.45, rx: 0.18, rz: 0.14 },
+        { y: 0.12, rx: 0.29, rz: 0.29 },
+        { y: -0.65, rx: 0.34, rz: 0.31 },
+        { y: -1.60, rx: 0.26, rz: 0.22 },
+        { y: -2.45, rx: 0.19, rz: 0.15 },
       ],
     },
     {
       id: `hand_${seite}`, knochen: `hand_${seite}`,
       ringe: [
         { y: 0.05, rx: 0.17, rz: 0.12 },
-        { y: -0.35, rx: 0.23, rz: 0.10 },
-        { y: -0.75, rx: 0.19, rz: 0.08 },
+        { y: -0.30, rx: 0.25, rz: 0.11 },
+        { y: -0.65, rx: 0.24, rz: 0.09 },
+        { y: -1.00, rx: 0.20, rz: 0.07 },
+        { y: -1.15, rx: 0.16, rz: 0.06 },
+      ],
+    },
+    {
+      id: `daumen_${seite}`, knochen: `hand_${seite}`,
+      ringe: [
+        { y: -0.08, rx: 0.08, rz: 0.08, x: -0.17 * s, z: 0.05 },
+        { y: -0.38, rx: 0.065, rz: 0.065, x: -0.25 * s, z: 0.10 },
+        { y: -0.62, rx: 0.05, rz: 0.05, x: -0.27 * s, z: 0.12 },
       ],
     },
   ];
@@ -215,19 +227,20 @@ function bein(seite: 'l' | 'r'): Koerperteil[] {
     {
       id: `unterschenkel_${seite}`, knochen: `unterschenkel_${seite}`,
       ringe: [
-        { y: 0.10, rx: 0.36, rz: 0.37 },
-        { y: -0.95, rx: 0.42, rz: 0.47, z: -0.08 },
-        { y: -2.40, rx: 0.29, rz: 0.30 },
-        { y: -3.85, rx: 0.21, rz: 0.22 },
+        { y: 0.10, rx: 0.37, rz: 0.38 },
+        { y: -0.95, rx: 0.46, rz: 0.52, z: -0.10 },
+        { y: -2.40, rx: 0.31, rz: 0.32 },
+        { y: -3.85, rx: 0.22, rz: 0.23 },
       ],
     },
     {
       id: `fuss_${seite}`, knochen: `fuss_${seite}`, achse: 'z',
       ringe: [
-        { y: -0.35, rx: 0.21, rz: 0.26, z: 0.26 },
-        { y: 0.15, rx: 0.26, rz: 0.24, z: 0.30 },
-        { y: 0.70, rx: 0.30, rz: 0.16, z: 0.40 },
-        { y: 1.10, rx: 0.26, rz: 0.11, z: 0.45 },
+        { y: -0.40, rx: 0.22, rz: 0.27, z: 0.27 },
+        { y: 0.20, rx: 0.28, rz: 0.25, z: 0.31 },
+        { y: 0.95, rx: 0.33, rz: 0.16, z: 0.42 },
+        { y: 1.40, rx: 0.31, rz: 0.11, z: 0.47 },
+        { y: 1.58, rx: 0.27, rz: 0.09, z: 0.48 },
       ],
     },
   ];
@@ -237,19 +250,40 @@ export const KOERPERTEILE: Koerperteil[] = [
   {
     id: 'kopf', knochen: 'kopf',
     ringe: [
-      { y: -0.15, rx: 0.36, rz: 0.42, z: 0.12 },
-      { y: 0.25, rx: 0.56, rz: 0.64, z: 0.08 },
-      { y: 0.85, rx: 0.68, rz: 0.78, z: 0.02 },
-      { y: 1.35, rx: 0.62, rz: 0.72, z: -0.03 },
-      { y: 1.68, rx: 0.40, rz: 0.48, z: -0.04 },
+      { y: -0.10, rx: 0.36, rz: 0.40, z: 0.12 },
+      { y: 0.15, rx: 0.48, rz: 0.58, z: 0.18 },
+      { y: 0.50, rx: 0.62, rz: 0.75, z: 0.10 },
+      { y: 0.95, rx: 0.70, rz: 0.85, z: 0.02 },
+      { y: 1.35, rx: 0.69, rz: 0.85, z: -0.05 },
+      { y: 1.62, rx: 0.58, rz: 0.72, z: -0.06 },
     ],
   },
   {
+    // Nach vorne gebaut: Ring.y ist die Lage nach vorne, Ring.z schiebt nach unten.
+    id: 'nase', knochen: 'kopf', achse: 'z',
+    ringe: [
+      { y: 0.66, rx: 0.11, rz: 0.19, z: -0.72 },
+      { y: 0.92, rx: 0.09, rz: 0.13, z: -0.64 },
+      { y: 1.02, rx: 0.05, rz: 0.06, z: -0.58 },
+    ],
+  },
+  ...(['l', 'r'] as const).map((seite): Koerperteil => {
+    const s = seite === 'l' ? 1 : -1;
+    return {
+      id: `ohr_${seite}`, knochen: 'kopf',
+      ringe: [
+        { y: 0.60, rx: 0.07, rz: 0.12, x: 0.67 * s, z: -0.08 },
+        { y: 0.88, rx: 0.09, rz: 0.18, x: 0.71 * s, z: -0.10 },
+        { y: 1.12, rx: 0.07, rz: 0.12, x: 0.69 * s, z: -0.10 },
+      ],
+    };
+  }),
+  {
     id: 'hals', knochen: 'hals',
     ringe: [
-      { y: -0.20, rx: 0.46, rz: 0.42 },
-      { y: 0.40, rx: 0.39, rz: 0.38 },
-      { y: 0.95, rx: 0.36, rz: 0.37, z: 0.04 },
+      { y: -0.20, rx: 0.60, rz: 0.50 },
+      { y: 0.40, rx: 0.49, rz: 0.46 },
+      { y: 0.95, rx: 0.44, rz: 0.44, z: 0.06 },
     ],
   },
   {

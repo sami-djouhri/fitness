@@ -84,8 +84,6 @@ def eintrag(workout: Workout) -> dict | None:
         "art": "training",
         "taetigkeit": "",
         "titel": "Training",
-        # Ein Eigenmelder liefert keine Zufallstreffer: der Kalender nimmt dann
-        # schon eine Minute statt zehn als Sitzung.
         "genau": True,
     }
 

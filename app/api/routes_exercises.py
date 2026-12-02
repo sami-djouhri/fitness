@@ -13,6 +13,7 @@ from app.services.ausruestung import fehlend, machbar as _machbar, name as gerae
 from app.services.exercises import ExerciseService
 from app.services.profil import ProfilService
 from app.services.progression import ProgressionsService
+from app.data.uebungskatalog import BEWEGUNG_JE_UEBUNG
 from app.services.uebungsbilder import animation
 
 router = APIRouter(prefix="/api/exercises", tags=["exercises"])
@@ -37,6 +38,7 @@ def _out(e: Exercise, auswahl: dict[int, bool] | None = None,
         muskel_anteile=e.muskel_anteile,
         benoetigt=e.benoetigt,
         muster=e.muster,
+        bewegung=BEWEGUNG_JE_UEBUNG.get(e.name, e.muster) if e.created_by_sub is None else e.muster,
         kg_anteil=e.kg_anteil or 0.0,
         griff=e.griff,
         reihe=e.reihe,

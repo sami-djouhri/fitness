@@ -1,21 +1,3 @@
-/**
- * Die Muskeln in die Haut formen und jedem Hautpunkt seinen Muskel geben.
- *
- * Vorher saß jeder Muskel als eigene Kugel auf dem Körper. Jetzt bleibt der
- * Körper eine durchgehende Fläche, und die Muskeln heben sie an: für jeden
- * Hautpunkt wird entlang seiner Normalen gemessen, wie weit die äußerste
- * Muskelform darüber hinausragt, und der Punkt so weit (gedämpft) nach außen
- * geschoben. Danach wird die Höhe über die Nachbarn geglättet, damit aus den
- * Formen weiche Muskelbäuche werden und keine Kanten.
- *
- * Derselbe Muskel, der am weitesten hinausragt, ist der Muskel dieses
- * Punktes: er färbt ihn ein und wird beim Antippen gewählt.
- *
- * Gerechnet wird in der Neutralstellung (alle Gelenke auf null). Das
- * Ergebnis bleibt im Gitter des Knochens liegen und bewegt sich mit ihm.
- * Ein Muskel, der über ein Gelenk reicht (Deltamuskel, Gesäß), wird dafür
- * auf beiden Seiten eingetragen, siehe ``erlaubt``.
- */
 
 import * as THREE from 'three';
 import { KNOCHEN, type KnochenId } from './skelett';

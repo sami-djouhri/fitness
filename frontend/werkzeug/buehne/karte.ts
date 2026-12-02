@@ -1,18 +1,3 @@
-/**
- * Körperkarte für die App: die 3D-Figur von vorne und hinten, flach.
- *
- * Die App hat kein WebGL-Modell, sondern eine Karte zum Antippen. Bis
- * 2026-11-22 waren das Ovale, eine Projektion der alten Kugelfigur. Jetzt
- * kommt die Karte aus derselben Figur wie im Web:
- *
- *   Kennungsbild  jeder Muskel in eigener Farbe, ungeglättet und unbeleuchtet.
- *                 Daraus werden Umrisse je Muskel (Polygone).
- *   Lichtbild     dieselbe Ansicht ganz in Weiß, beleuchtet, mit Fugen. Die
- *                 App färbt die Umrisse und legt das Lichtbild multiplizierend
- *                 darüber: so bekommt die flache Karte das Relief der Figur.
- *
- * Ergebnis in ``window.karte`` (gelesen von werkzeug/uebungsbilder/karte.mjs).
- */
 import * as THREE from 'three';
 import { skelettBauen, neutral, type KnochenId } from '../../src/koerper/skelett';
 import { RUHESTELLUNG } from '../../src/koerper/muskelformen';

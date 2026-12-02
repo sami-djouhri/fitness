@@ -1,7 +1,3 @@
-/**
- * Die Offline-Warteschlange gegen die drei Wege, auf denen sie ein Training
- * verlor (2026-11-03). Jeder Test faellt gegen den Stand davor.
- */
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -120,8 +116,6 @@ test('Ersatznummern im Rumpf werden ersetzt, andere Zahlen nicht', async () => {
   assert.deepEqual(aufrufe[1].body, { group_id: 300, reps: 12 });
 });
 
-// --- Training ohne Netz starten (2026-11-21) -------------------------------
-
 const START = {
   name: 'Legs B',
   plan_day_id: 4,
@@ -186,8 +180,6 @@ test('der gemerkte Vorschlag traegt seinen Stand', async () => {
   assert.equal(v?.jetzt.titel, 'Push A');
   assert.ok(v && !Number.isNaN(Date.parse(v.am)));
 });
-
-// --- Muskelkarte (2026-11-21) ----------------------------------------------
 
 test('eine Region zeigt ihre am staerksten belastete Gruppe', async () => {
   const { regionen } = await import('../src/components/MuscleMap');

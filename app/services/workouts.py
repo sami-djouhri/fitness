@@ -71,17 +71,6 @@ class WorkoutService:
 
         if data.prefill:
             self.db.flush()  # workout.id fuer die Saetze
-            # Eine ausdruecklich genannte Uebungsliste schlaegt den Plantag.
-            # Bis 2026-10-24 gewann immer der Plantag, sobald ``plan_day_id``
-            # dabei war, und ``uebungen``/``exercise_ids`` wurden stillschweigend
-            # verworfen. Die Startseite zeigt aber den Zuschnitt aus
-            # ``/api/training/jetzt``: ohne die Uebungen, deren Geraet gerade
-            # fehlt, und mit auf die Zeit gekuerzten Saetzen. Mit dem alten
-            # Vorrang startete sie danach doch den vollen Tag, also genau das
-            # "zeigt A, startet B", das diese Seite fuer ihre Empfehlungen schon
-            # einmal behoben hatte.
-            # Der Plan-Bezug bleibt trotzdem gesetzt: an ``plan_day_id`` haengt
-            # die Rotation zum naechsten Plantag.
             if data.uebungen:
                 self._prefill_from_uebungen(workout, data.uebungen)
             elif data.exercise_ids:
@@ -259,10 +248,6 @@ class WorkoutService:
             val = getattr(data, field)
             if val is not None:
                 setattr(ws, field, val)
-        # group_id unterscheidet "nicht gesagt" von "ausdruecklich null":
-        # ein mitgeschicktes null loest den Supersatz auf, ein fehlendes Feld
-        # laesst ihn stehen. Bis 2026-11-14 lief group_id durch die Schleife
-        # oben, und ein Supersatz liess sich nie wieder loesen (Web wie App).
         if "group_id" in data.model_fields_set:
             ws.group_id = data.group_id
 
