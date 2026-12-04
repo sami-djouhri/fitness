@@ -6,6 +6,7 @@ import {
 } from '../koerper/muskelformen';
 import { hautRechnen, type HautPaket } from '../koerper/haut';
 import { bewegungFuer, LAGEN, neigungBei, type Pose } from '../koerper/bewegungen';
+import { figurSchluessel, mitFaktoren, proportionieren, type Figurfaktoren } from '../koerper/proportionen';
 
 export type Faerbung = 'frische' | 'abdeckung';
 
@@ -35,6 +36,12 @@ interface Props {
   nurBuehne?: boolean;
   /** Ohne Leiste, aber bedienbar wie sonst (die 3D-Figur in der App). */
   ohneLeiste?: boolean;
+  /**
+   * Einmal, sobald die Figur mit Haut auf einer Fläche größer null steht.
+   * Die App wartet darauf, bevor sie die Figur als angezeigt zählt.
+   */
+  onGezeichnet?: () => void;
+  figur?: Figurfaktoren | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -62,11 +69,11 @@ const SKALA_FRISCHE = [
   { wert: 1.0, farbe: new THREE.Color('#8fe3a0') },
 ];
 
-/** Abdeckung: vom Grundton (kommt nicht dran) nach Gold (wird voll getroffen). */
 const SKALA_ABDECKUNG = [
-  { wert: 0.0, farbe: MUSKEL_GRUND.clone() },
-  { wert: 0.3, farbe: new THREE.Color('#9a6f2a') },
-  { wert: 0.6, farbe: new THREE.Color('#e09a12') },
+  { wert: 0.0, farbe: new THREE.Color('#5a6878') },
+  { wert: 0.12, farbe: new THREE.Color('#8a6a4c') },
+  { wert: 0.35, farbe: new THREE.Color('#c77a22') },
+  { wert: 0.65, farbe: new THREE.Color('#f2a011') },
   { wert: 1.0, farbe: new THREE.Color('#ffe066') },
 ];
 
@@ -241,10 +248,39 @@ function winkelZiel(von: number, nach: number): number {
   return von + d;
 }
 
-export default function Koerpermodell({
+let formenZwischenspeicher: Muskelform[] | null = null;
+
+function blickAuf(id: string, jetzt: number): number | null {
+  formenZwischenspeicher ??= muskelformenAlle() as Muskelform[];
+  let beste: number | null = null;
+  let abstand = Infinity;
+  for (const m of formenZwischenspeicher) {
+    if (m.id !== id) continue;
+    const [x, , z] = m.pos;
+    if (Math.hypot(x, z) < 0.05) continue;
+    const a = Math.atan2(x, z);
+    const d = Math.abs(winkelZiel(jetzt, a) - jetzt);
+    if (d < abstand) {
+      abstand = d;
+      beste = a;
+    }
+  }
+  return beste;
+}
+
+/**
+ * Die Haut wird einmal je Aufbau zusammengesetzt. Ändert sich die Form
+ * (neue Maße), baut der Schlüssel das Modell neu auf; bei gleichen Maßen
+ * bleibt alles stehen, auch wenn die App dieselben Werte erneut schickt.
+ */
+export default function Koerpermodell(props: Props) {
+  return <KoerpermodellBuehne key={figurSchluessel(props.figur)} {...props} />;
+}
+
+function KoerpermodellBuehne({
   werte, faerbung, ausgewaehlt, hervorgehoben, onMuskelKlick,
   muster, hoehe = 420, fusszeile, startDrehung = 0, startNeigung = 3, phase = null,
-  nurBuehne = false, ohneLeiste = false,
+  nurBuehne = false, ohneLeiste = false, onGezeichnet, figur,
 }: Props) {
   const behaelterRef = useRef<HTMLDivElement>(null);
   const [ueberfahren, setUeberfahren] = useState<string | null>(null);
@@ -266,6 +302,8 @@ export default function Koerpermodell({
     drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, abstand: STANDARDABSTAND,
   });
   const ist = useRef<Kamera>({ ...ziel.current });
+  const gezeichnetRef = useRef(onGezeichnet);
+  useEffect(() => { gezeichnetRef.current = onGezeichnet; }, [onGezeichnet]);
   // Ein neuer Startblick (anderes Übungsbild auf derselben Bühne) gilt sofort.
   const ersterBlick = useRef(true);
   useEffect(() => {
@@ -295,14 +333,18 @@ export default function Koerpermodell({
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(behaelter.clientWidth, hoehe);
+    // Größe aus dem Behälter, nicht aus der Prop beim Aufbau: im WebView
+    // der App ist die Seite beim Laden oft noch 0 hoch, und eine hier
+    // festgehaltene 0 ließ die Fläche für immer leer (Fitness 0.11.0).
+    const flaeche = () => ({ b: behaelter.clientWidth, h: behaelter.clientHeight || hoehe });
+    renderer.setSize(flaeche().b, flaeche().h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     behaelter.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const kamera = new THREE.PerspectiveCamera(
-      FOV, behaelter.clientWidth / hoehe, 0.5, 200);
+      FOV, (flaeche().b || 1) / (flaeche().h || 1), 0.5, 200);
 
     // Licht wie in einem Studio: warmes Hauptlicht schräg von vorn, ein
     // bernsteinfarbenes Kantenlicht von hinten links, das die Silhouette
@@ -343,7 +385,9 @@ export default function Koerpermodell({
       for (const t of paket.teile) {
         const geometrie = new THREE.BufferGeometry();
         // Kopien, weil das Paket für ein zweites Modell auf der Seite bleibt.
-        geometrie.setAttribute('position', new THREE.BufferAttribute(t.position.slice(), 3));
+        const punkte = t.position.slice();
+        if (mitFaktoren(figur)) proportionieren(punkte, t.knochen, figur);
+        geometrie.setAttribute('position', new THREE.BufferAttribute(punkte, 3));
         geometrie.setAttribute('normal', new THREE.BufferAttribute(t.normale.slice(), 3));
         geometrie.setIndex(new THREE.BufferAttribute(t.index, 1));
         const farben = new THREE.BufferAttribute(new Float32Array(t.position.length), 3);
@@ -437,6 +481,7 @@ export default function Koerpermodell({
     let rahmen = 0;
     const uhrStart = performance.now();
 
+    let gemeldet = false;
     const zeichnen = () => {
       if (!laeuft) return;
       rahmen = requestAnimationFrame(zeichnen);
@@ -502,15 +547,25 @@ export default function Koerpermodell({
       }
 
       renderer.render(scene, kamera);
+      const c = renderer.domElement;
+      if (!gemeldet && haut.length && c.width && c.height) {
+        gemeldet = true;
+        gezeichnetRef.current?.();
+      }
     };
     zeichnen();
 
     const beiGroesse = () => {
-      if (!behaelter.clientWidth) return;
-      renderer.setSize(behaelter.clientWidth, hoehe);
-      kamera.aspect = behaelter.clientWidth / hoehe;
+      const { b, h } = flaeche();
+      if (!b || !h) return;
+      renderer.setSize(b, h);
+      kamera.aspect = b / h;
       kamera.updateProjectionMatrix();
     };
+    // Der Behälter, nicht das Fenster: er wächst auch, wenn nur die Prop
+    // hoehe sich ändert oder die Seite erst nach dem Laden Platz bekommt.
+    const beobachter = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(beiGroesse);
+    beobachter?.observe(behaelter);
     window.addEventListener('resize', beiGroesse);
 
     szene.current = {
@@ -520,6 +575,7 @@ export default function Koerpermodell({
         abgebaut = true;
         cancelAnimationFrame(rahmen);
         window.removeEventListener('resize', beiGroesse);
+        beobachter?.disconnect();
         for (const g of Object.values(geometrien)) g.dispose();
         for (const h of haut) {
           h.mesh.geometry.dispose();
@@ -540,7 +596,7 @@ export default function Koerpermodell({
       szene.current?.aufraeumen();
       szene.current = null;
     };
-    // Nur beim ersten Aufbau. Die Höhe ändert sich zur Laufzeit nicht.
+    // Nur beim ersten Aufbau; Größenänderungen fängt der ResizeObserver.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -708,6 +764,15 @@ export default function Koerpermodell({
     z.drehungX = 0.05;
     z.abstand = STANDARDABSTAND;
   };
+
+  useEffect(() => {
+    if (!ausgewaehlt || nurBuehne) return;
+    const z = ziel.current;
+    const blick = blickAuf(ausgewaehlt, z.drehungY);
+    if (blick === null) return;
+    zeiger.current.schwungY = 0;
+    z.drehungY = winkelZiel(z.drehungY, blick);
+  }, [ausgewaehlt, nurBuehne]);
 
   if (fehler) {
     return <div className="modell-fehler">{fehler}</div>;

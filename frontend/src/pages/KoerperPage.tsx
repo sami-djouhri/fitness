@@ -37,6 +37,8 @@ export default function KoerperPage() {
   const [nurMachbar, setNurMachbar] = useState(true);
   const [artFilter, setArtFilter] = useState<'training' | 'dehnung'>('training');
   const [vorschau, setVorschau] = useState<Exercise | null>(null);
+  // Die Figur nach den eigenen Maßen; kommt aus dem Maße-Bereich weiter unten.
+  const [figur, setFigur] = useState<Record<string, number> | null>(null);
   /** Für die Abdeckungsansicht: welche Übungen der Liste sind an. */
   const [ausgeschlossen, setAusgeschlossen] = useState<Set<number>>(new Set());
   const [alleZeigen, setAlleZeigen] = useState(false);
@@ -244,6 +246,7 @@ export default function KoerperPage() {
           onMuskelKlick={beiMuskelKlick}
           muster={vorschau?.bewegung ?? vorschau?.muster ?? null}
           fusszeile={fusszeile}
+          figur={figur}
         />
       </Suspense>
 
@@ -407,7 +410,7 @@ export default function KoerperPage() {
         </div>
       )}
 
-      <KoerpermasseBereich />
+      <KoerpermasseBereich onFigur={setFigur} />
     </div>
   );
 }
@@ -442,8 +445,8 @@ function Legende({ faerbung }: { faerbung: Faerbung }) {
         { farbe: '#8fe3a0', text: 'bereit' },
       ]
     : [
-        { farbe: '#6d5f4e', text: 'kommt nicht dran' },
-        { farbe: '#e09a12', text: 'arbeitet mit' },
+        { farbe: '#5a6878', text: 'kommt nicht dran' },
+        { farbe: '#c77a22', text: 'arbeitet mit' },
         { farbe: '#ffe066', text: 'Hauptziel' },
       ];
   return (

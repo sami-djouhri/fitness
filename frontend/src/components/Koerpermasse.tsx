@@ -3,7 +3,10 @@ import { api } from '../api';
 
 interface Massdefinition { id: string; name: string; anleitung: string; seite: string; bereich: string }
 interface MassStand { wert_cm: number; datum: string; vorher_cm: number | null; vorher_datum: string | null }
-interface Koerpermasse { allgemein: string; definitionen: Massdefinition[]; aktuell: Record<string, MassStand> }
+interface Koerpermasse {
+  allgemein: string; definitionen: Massdefinition[]; aktuell: Record<string, MassStand>;
+  figur: Record<string, number>;
+}
 
 const cm = (v: number) => `${v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} cm`;
 const lies = (s: string | undefined) => {
@@ -11,7 +14,8 @@ const lies = (s: string | undefined) => {
   return Number.isFinite(v) && v >= 10 && v <= 250 ? v : null;
 };
 
-export default function KoerpermasseBereich() {
+/** `onFigur`: die Faktoren für das Körpermodell, nach dem Laden und nach jedem Durchgang. */
+export default function KoerpermasseBereich({ onFigur }: { onFigur?: (f: Record<string, number>) => void } = {}) {
   const [daten, setDaten] = useState<Koerpermasse | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   // null = kein Durchgang, -1 = Einleitung, 0..n-1 = Mass, n = Abschluss
@@ -22,6 +26,7 @@ export default function KoerpermasseBereich() {
   useEffect(() => {
     api.get<Koerpermasse>('/body/masse').then(setDaten).catch((e) => setFehler(String(e)));
   }, []);
+  useEffect(() => { if (daten) onFigur?.(daten.figur ?? {}); }, [daten, onFigur]);
 
   if (fehler) return <div className="card mb-16"><h3>Maße</h3><p className="warnung">{fehler}</p></div>;
   if (!daten) return null;

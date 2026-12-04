@@ -43,6 +43,7 @@ export interface Koerperteil {
    * halben Höhe, Ring.z verschiebt nach unten.
    */
   achse?: 'y' | 'z';
+  naht?: 'anfang' | 'ende' | 'beide';
 }
 
 export interface Gitter {
@@ -168,39 +169,58 @@ export function gitterBauen(teil: Koerperteil): Gitter {
  * etwa das Doppelte der Hüftbreite beim Mann wäre zu viel, hier ist es rund
  * das 1,4-fache, ein trainierter, aber nicht übertriebener Körper.
  */
+/** Finger: Name, Lage quer zur Hand (innen negativ), Länge, Radius. */
+const FINGER: [string, number, number, number][] = [
+  ['zeigefinger', -0.145, 0.50, 0.055],
+  ['mittelfinger', -0.048, 0.56, 0.057],
+  ['ringfinger', 0.048, 0.52, 0.053],
+  ['kleiner_finger', 0.14, 0.40, 0.046],
+];
+
 function arm(seite: 'l' | 'r'): Koerperteil[] {
   // Innen ist zur Körpermitte: links (x > 0) also negativ.
   const s = seite === 'l' ? 1 : -1;
   return [
     {
-      id: `oberarm_${seite}`, knochen: `oberarm_${seite}`,
+      id: `oberarm_${seite}`, knochen: `oberarm_${seite}`, naht: 'ende',
       ringe: [
         { y: 0.30, rx: 0.47, rz: 0.49 },
         { y: -0.20, rx: 0.48, rz: 0.50 },
         { y: -1.10, rx: 0.43, rz: 0.45 },
         { y: -2.10, rx: 0.33, rz: 0.34 },
-        { y: -2.75, rx: 0.29, rz: 0.29 },
+        // Ellbogen: derselbe Ring wie der Anfang des Unterarms (-2,7 + 0,05).
+        { y: -2.65, rx: 0.29, rz: 0.29 },
       ],
     },
     {
-      id: `unterarm_${seite}`, knochen: `unterarm_${seite}`,
+      id: `unterarm_${seite}`, knochen: `unterarm_${seite}`, naht: 'beide',
       ringe: [
-        { y: 0.12, rx: 0.29, rz: 0.29 },
+        { y: 0.05, rx: 0.29, rz: 0.29 },
         { y: -0.65, rx: 0.34, rz: 0.31 },
         { y: -1.60, rx: 0.26, rz: 0.22 },
-        { y: -2.45, rx: 0.19, rz: 0.15 },
+        // Handgelenk: derselbe Ring wie der Anfang der Hand (-2,5 + 0,05).
+        { y: -2.45, rx: 0.19, rz: 0.14 },
       ],
     },
     {
-      id: `hand_${seite}`, knochen: `hand_${seite}`,
+      id: `hand_${seite}`, knochen: `hand_${seite}`, naht: 'anfang',
       ringe: [
-        { y: 0.05, rx: 0.17, rz: 0.12 },
+        { y: 0.05, rx: 0.19, rz: 0.14 },
         { y: -0.30, rx: 0.25, rz: 0.11 },
         { y: -0.65, rx: 0.24, rz: 0.09 },
-        { y: -1.00, rx: 0.20, rz: 0.07 },
-        { y: -1.15, rx: 0.16, rz: 0.06 },
+        { y: -0.92, rx: 0.22, rz: 0.075 },
       ],
     },
+    // Vier Finger, leicht gespreizt und zur Handfläche gebogen; der mittlere
+    // am längsten. Ohne sie las sich die Hand als Paddel.
+    ...FINGER.map(([name, x, laenge, r]): Koerperteil => ({
+      id: `${name}_${seite}`, knochen: `hand_${seite}`,
+      ringe: [
+        { y: -0.82, rx: r, rz: r * 0.9, x: x * s, z: 0.0 },
+        { y: -0.82 - laenge * 0.5, rx: r * 0.92, rz: r * 0.85, x: x * s * 1.06, z: 0.03 },
+        { y: -0.82 - laenge, rx: r * 0.8, rz: r * 0.75, x: x * s * 1.1, z: 0.07 },
+      ],
+    })),
     {
       id: `daumen_${seite}`, knochen: `hand_${seite}`,
       ringe: [
@@ -213,21 +233,24 @@ function arm(seite: 'l' | 'r'): Koerperteil[] {
 }
 
 function bein(seite: 'l' | 'r'): Koerperteil[] {
+  // Innen ist zur Körpermitte: links (x > 0) also negativ.
+  const s = seite === 'l' ? 1 : -1;
   return [
     {
-      id: `oberschenkel_${seite}`, knochen: `oberschenkel_${seite}`,
+      id: `oberschenkel_${seite}`, knochen: `oberschenkel_${seite}`, naht: 'ende',
       ringe: [
         { y: 0.35, rx: 0.56, rz: 0.60 },
         { y: -0.40, rx: 0.60, rz: 0.62 },
         { y: -1.80, rx: 0.52, rz: 0.54 },
         { y: -3.40, rx: 0.37, rz: 0.39 },
-        { y: -4.15, rx: 0.33, rz: 0.35 },
+        // Knie: derselbe Ring wie der Anfang des Unterschenkels (-4,1 + 0,05).
+        { y: -4.05, rx: 0.35, rz: 0.37 },
       ],
     },
     {
-      id: `unterschenkel_${seite}`, knochen: `unterschenkel_${seite}`,
+      id: `unterschenkel_${seite}`, knochen: `unterschenkel_${seite}`, naht: 'anfang',
       ringe: [
-        { y: 0.10, rx: 0.37, rz: 0.38 },
+        { y: 0.05, rx: 0.35, rz: 0.37 },
         { y: -0.95, rx: 0.46, rz: 0.52, z: -0.10 },
         { y: -2.40, rx: 0.31, rz: 0.32 },
         { y: -3.85, rx: 0.22, rz: 0.23 },
@@ -236,11 +259,21 @@ function bein(seite: 'l' | 'r'): Koerperteil[] {
     {
       id: `fuss_${seite}`, knochen: `fuss_${seite}`, achse: 'z',
       ringe: [
-        { y: -0.40, rx: 0.22, rz: 0.27, z: 0.27 },
-        { y: 0.20, rx: 0.28, rz: 0.25, z: 0.31 },
-        { y: 0.95, rx: 0.33, rz: 0.16, z: 0.42 },
-        { y: 1.40, rx: 0.31, rz: 0.11, z: 0.47 },
-        { y: 1.58, rx: 0.27, rz: 0.09, z: 0.48 },
+        { y: -0.42, rx: 0.18, rz: 0.20, z: 0.36 },
+        { y: -0.10, rx: 0.21, rz: 0.27, z: 0.29 },
+        { y: 0.35, rx: 0.25, rz: 0.22, z: 0.34 },
+        { y: 0.85, rx: 0.32, rz: 0.14, z: 0.43 },
+        { y: 1.20, rx: 0.31, rz: 0.10, z: 0.47 },
+        { y: 1.45, rx: 0.26, rz: 0.08, z: 0.49 },
+      ],
+    },
+    // Großer Zeh, innen und etwas vor den übrigen: zeigt, wo vorne und innen ist.
+    {
+      id: `grosser_zeh_${seite}`, knochen: `fuss_${seite}`, achse: 'z',
+      ringe: [
+        { y: 1.15, rx: 0.085, rz: 0.075, x: -0.17 * s, z: 0.48 },
+        { y: 1.48, rx: 0.08, rz: 0.065, x: -0.18 * s, z: 0.49 },
+        { y: 1.66, rx: 0.065, rz: 0.05, x: -0.18 * s, z: 0.50 },
       ],
     },
   ];
@@ -287,9 +320,10 @@ export const KOERPERTEILE: Koerperteil[] = [
     ],
   },
   {
-    id: 'brustkorb', knochen: 'brustkorb',
+    id: 'brustkorb', knochen: 'brustkorb', naht: 'anfang',
     ringe: [
-      { y: -0.70, rx: 0.92, rz: 0.60, n: 2.4 },
+      // Trifft die Lende auf Weltlage 11,7 (12,3 - 0,6).
+      { y: -0.60, rx: 0.93, rz: 0.60, n: 2.4 },
       { y: 0.00, rx: 1.05, rz: 0.70, n: 2.5 },
       { y: 0.90, rx: 1.28, rz: 0.78, n: 2.6 },
       { y: 1.45, rx: 1.20, rz: 0.68, n: 2.6 },
@@ -298,17 +332,18 @@ export const KOERPERTEILE: Koerperteil[] = [
     ],
   },
   {
-    id: 'lende', knochen: 'lende',
+    id: 'lende', knochen: 'lende', naht: 'beide',
     ringe: [
-      { y: -0.40, rx: 0.96, rz: 0.60, n: 2.3 },
+      { y: -0.35, rx: 0.94, rz: 0.59, n: 2.3 },
       { y: 0.45, rx: 0.86, rz: 0.56, n: 2.3 },
-      { y: 1.40, rx: 0.94, rz: 0.60, n: 2.4 },
+      { y: 1.30, rx: 0.93, rz: 0.60, n: 2.4 },
     ],
   },
   {
-    id: 'becken', knochen: 'becken',
+    id: 'becken', knochen: 'becken', naht: 'anfang',
     ringe: [
-      { y: 0.70, rx: 0.92, rz: 0.58, n: 2.3 },
+      // Trifft die Lende auf Weltlage 10,05 (9,4 + 0,65).
+      { y: 0.65, rx: 0.94, rz: 0.59, n: 2.3 },
       { y: 0.05, rx: 1.06, rz: 0.64, n: 2.4 },
       { y: -0.55, rx: 1.02, rz: 0.62, n: 2.4 },
       { y: -0.95, rx: 0.62, rz: 0.46 },

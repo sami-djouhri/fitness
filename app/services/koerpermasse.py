@@ -48,3 +48,37 @@ KENNUNGEN = frozenset(m.id for m in MASSE)
 
 def definitionen() -> list[dict]:
     return [asdict(m) for m in MASSE]
+
+
+RICHTWERTE_CM: dict[str, dict[str, float]] = {
+    "m": {"nacken": 39, "schultern": 118, "brust": 101, "bauch": 90, "huefte": 100,
+          "oberarm": 32, "unterarm": 28, "oberschenkel": 57, "wade": 38},
+    "w": {"nacken": 33, "schultern": 103, "brust": 92, "bauch": 80, "huefte": 101,
+          "oberarm": 29, "unterarm": 24, "oberschenkel": 57, "wade": 36},
+}
+# Gedeckelt, damit ein Tippfehler (Wade 83 statt 38) die Figur nicht
+# zerreisst. Die Grenzen gelten fuer die Form, gespeichert wird der Messwert.
+FAKTOR_MIN, FAKTOR_MAX = 0.8, 1.25
+
+
+def _richtwert(mass: str, geschlecht: str) -> float:
+    stamm = mass.removesuffix("_l").removesuffix("_r")
+    if geschlecht in RICHTWERTE_CM:
+        return RICHTWERTE_CM[geschlecht][stamm]
+    # divers und keine Angabe: die Mitte beider Reihen.
+    return (RICHTWERTE_CM["m"][stamm] + RICHTWERTE_CM["w"][stamm]) / 2
+
+
+def figurfaktoren(aktuell: dict[str, float], geschlecht: str) -> dict[str, float]:
+    """Je gemessenem Mass der Breitenfaktor fuer die 3D-Figur.
+
+    Nicht gemessene Masse fehlen im Ergebnis; die Figur bleibt dort in der
+    Grundform.
+    """
+    aus: dict[str, float] = {}
+    for mass, wert in aktuell.items():
+        if mass not in KENNUNGEN or wert <= 0:
+            continue
+        f = wert / _richtwert(mass, geschlecht)
+        aus[mass] = round(min(FAKTOR_MAX, max(FAKTOR_MIN, f)), 3)
+    return aus

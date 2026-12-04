@@ -15,6 +15,9 @@ const GLAETTUNGEN = 3;
  * nimmt den nächsten Muskel an.
  */
 const NAH = 0.55;
+/** Ringe je Deckel (geometrie.ts, deckel) und Ringe, über die das Relief vor einer Naht ausläuft. */
+export const DECKELRINGE = 5;
+const NAHT_RINGE = 5;
 
 const GRAD = Math.PI / 180;
 
@@ -205,6 +208,21 @@ export function reliefFormen(
       }
     }
     hoehe.set(puffer);
+  }
+
+  // An einer Naht läuft das Relief aus, damit beide Teile sich auf demselben
+  // Ring treffen; auf dem Deckel dahinter gibt es keins (siehe geometrie.ts,
+  // Koerperteil.naht).
+  if (teil.naht) {
+    const anfang = teil.naht !== 'ende';
+    const ende = teil.naht !== 'anfang';
+    for (let i = 0; i < R; i++) {
+      let f = 1;
+      if (anfang) f = Math.min(f, (i - DECKELRINGE) / NAHT_RINGE);
+      if (ende) f = Math.min(f, (R - 1 - DECKELRINGE - i) / NAHT_RINGE);
+      if (f >= 1) continue;
+      for (let j = 0; j < U; j++) hoehe[i * U + j] *= Math.max(0, f);
+    }
   }
 
   for (let i = 0; i < anzahl; i++) {

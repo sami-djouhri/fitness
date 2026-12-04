@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import BodyMetric, Koerpermass
+from app.models import BodyMetric, Koerpermass, Nutzerprofil
 from app.schemas import KoerpermasseOut, MassStand, MasspunktOut, MessdurchgangIn
 from app.services import koerpermasse
 
@@ -48,7 +48,15 @@ def masse(db: Session = Depends(get_db)):
         allgemein=koerpermasse.ALLGEMEIN,
         definitionen=koerpermasse.definitionen(),
         aktuell=aktuell,
+        figur=koerpermasse.figurfaktoren(
+            {k: v.wert_cm for k, v in aktuell.items()}, _geschlecht(db)),
     )
+
+
+def _geschlecht(db: Session) -> str:
+    """Nur lesen: das Profil anzulegen oder abzugleichen ist nicht Sache dieser Route."""
+    profil = db.query(Nutzerprofil).first()
+    return profil.geschlecht if profil else "keine_angabe"
 
 
 @router.put("", response_model=KoerpermasseOut)

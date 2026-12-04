@@ -63,3 +63,24 @@ def test_reihenfolge_links_vor_rechts():
     ids = [m.id for m in koerpermasse.MASSE]
     for basis in ("oberarm", "unterarm", "oberschenkel", "wade"):
         assert ids.index(f"{basis}_l") + 1 == ids.index(f"{basis}_r")
+
+
+def test_figurfaktoren_nach_richtwert_und_gedeckelt():
+    f = koerpermasse.figurfaktoren(
+        {"oberarm_l": 35.2, "brust": 101, "wade_r": 83, "bauch": 60, "gibtsnicht": 50}, "m")
+    assert f["oberarm_l"] == 1.1
+    assert f["brust"] == 1.0
+    # Tippfehler und Extreme zerreissen die Figur nicht.
+    assert f["wade_r"] == koerpermasse.FAKTOR_MAX
+    assert f["bauch"] == koerpermasse.FAKTOR_MIN
+    assert "gibtsnicht" not in f
+    # Ohne Angabe die Mitte beider Reihen.
+    assert koerpermasse.figurfaktoren({"nacken": 36}, "keine_angabe") == {"nacken": 1.0}
+
+
+def test_figur_in_der_antwort_nur_fuer_gemessenes(client):
+    assert client.get("/api/body/masse").json()["figur"] == {}
+    r = client.put("/api/body/masse", json={"datum": "2026-11-01", "werte": {"oberarm_r": 33.0}})
+    figur = r.json()["figur"]
+    assert set(figur) == {"oberarm_r"}
+    assert koerpermasse.FAKTOR_MIN <= figur["oberarm_r"] <= koerpermasse.FAKTOR_MAX

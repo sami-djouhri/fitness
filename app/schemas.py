@@ -905,6 +905,7 @@ class KoerpermasseOut(BaseModel):
     allgemein: str
     definitionen: list[MassdefinitionOut]
     aktuell: dict[str, MassStand]
+    figur: dict[str, float] = {}
 
 
 class MessdurchgangIn(BaseModel):
