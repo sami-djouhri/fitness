@@ -1,46 +1,9 @@
 
 :root {
-  --saganta-surface: #0a0907;
-  --saganta-surface-rgb: 10 9 7;
-  --saganta-surface-2: #16130f;
-  --saganta-surface-2-rgb: 22 19 15;
-  --saganta-surface-hover: #201c16;
-  --saganta-surface-hover-rgb: 32 28 22;
-  --saganta-surface-sunken: #070605;
-  --saganta-surface-sunken-rgb: 7 6 5;
-  --saganta-text: #fbf3e6;
-  --saganta-text-rgb: 251 243 230;
-  --saganta-muted: #c2b6a2;
-  --saganta-muted-rgb: 194 182 162;
-  --saganta-text-dim: #948a78;
-  --saganta-text-dim-rgb: 148 138 120;
-  --saganta-border: #2a251d;
-  --saganta-border-rgb: 42 37 29;
-  --saganta-border-stark: #6e6350;
-  --saganta-border-stark-rgb: 110 99 80;
-  --saganta-focus: #ffb000;
-  --saganta-focus-rgb: 255 176 0;
-  --saganta-akzent: #ffb000;
-  --saganta-akzent-rgb: 255 176 0;
-  --saganta-akzent-stark: #ffe066;
-  --saganta-akzent-stark-rgb: 255 224 102;
-  --saganta-kupfer: #ff7a00;
-  --saganta-kupfer-rgb: 255 122 0;
-  --saganta-auf-messing: #140b00;
-  --saganta-erfolg: #8fe3a0;
-  --saganta-erfolg-rgb: 143 227 160;
-  --saganta-warnung: #ffe14d;
-  --saganta-warnung-rgb: 255 225 77;
-  --saganta-fehler: #ff5a4e;
-  --saganta-fehler-rgb: 255 90 78;
-  --saganta-info: #c2b6a2;
-  --saganta-info-rgb: 194 182 162;
-
   --bg-surface: #110f0c;
-  --verlauf: linear-gradient(90deg, #ffe066, #ffb000 45%, #ff7a00);
+  --verlauf: var(--saganta-verlauf);
   --leuchten: 0 0 20px -4px rgb(255 160 0 / 0.65);
   --schrift-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
-
   /* Frische: dieselbe Skala wie das Körpermodell (Koerpermodell.tsx). */
   --muscle-fresh: #8fe3a0;
   --muscle-optimal: #b9d97a;
@@ -53,9 +16,7 @@
    hinter dem Inhalt. Stehend; im Browser-Tab wäre Bewegung ein Dauerlauf. */
 html, body {
   background:
-    radial-gradient(ellipse 80% 40% at 50% -8%, rgb(255 176 0 / 0.13), transparent 70%),
-    radial-gradient(ellipse 70% 35% at 50% 110%, rgb(255 122 0 / 0.08), transparent 70%),
-    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45)),
+    var(--saganta-nebel),
     var(--bg);
   background-attachment: fixed;
 }
@@ -73,7 +34,7 @@ html, body {
 /* Abschnittstitel als Versal-Beschriftung wie an einem Bedienfeld. */
 .page h2 {
   font-family: var(--schrift-mono);
-  font-size: 0.72rem;
+  font-size: var(--saganta-text-klein);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -131,7 +92,7 @@ html, body {
 
 .heute-oberzeile {
   font-family: var(--schrift-mono);
-  font-size: 0.7rem;
+  font-size: var(--saganta-text-klein);
   letter-spacing: 0.16em;
   color: var(--primary);
 }
@@ -144,7 +105,7 @@ html, body {
 }
 
 .heute-uebung {
-  font-size: 0.86rem;
+  font-size: var(--saganta-text-mittel);
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
   align-items: center;
@@ -228,8 +189,8 @@ html, body {
 .uebung-zeile.empfohlen { border-color: rgb(var(--saganta-akzent-rgb) / 0.55); }
 .uebung-zeile-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .uebung-zeile-text strong { font-weight: 600; line-height: 1.25; }
-.uebung-zeile-grund { font-size: 0.75rem; color: var(--primary); }
-.uebung-zeile-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.74rem; color: var(--text-dim); }
+.uebung-zeile-grund { font-size: var(--saganta-text-klein); color: var(--primary); }
+.uebung-zeile-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--saganta-text-klein); color: var(--text-dim); }
 .uebung-zeile-meta .grund { color: var(--primary-dark); }
 
 /* Detailseite: das Bild groß, das Modell auf Wunsch. */

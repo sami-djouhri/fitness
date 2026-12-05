@@ -24,7 +24,7 @@
   margin-bottom: 14px;
 }
 
-.klein { font-size: 0.78rem; }
+.klein { font-size: var(--saganta-text-klein); }
 .gedaempft { color: var(--text-muted); }
 .warnung { color: var(--warning); }
 
@@ -32,7 +32,7 @@
   padding: 18px 14px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   background: var(--bg-surface);
   border-radius: var(--radius);
 }
@@ -71,14 +71,14 @@
   background: transparent;
   color: var(--primary);
   padding: 2px 6px;
-  font-size: 0.78rem;
+  font-size: var(--saganta-text-klein);
 }
 
 .etikett {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   font-weight: 600;
   color: var(--auf-primary);
 }
@@ -97,14 +97,14 @@
 }
 
 .segment.breit { display: flex; width: 100%; margin-bottom: 14px; }
-.segment.klein button { font-size: 0.75rem; padding: 4px 10px; }
+.segment.klein button { font-size: var(--saganta-text-klein); padding: 4px 10px; }
 
 .segment button {
   background: transparent;
   color: var(--text-muted);
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
   flex: 1;
   white-space: nowrap;
 }
@@ -142,7 +142,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
@@ -152,14 +152,14 @@
   background: var(--bg-input);
   color: var(--text);
   padding: 4px 10px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   border-radius: 999px;
 }
 
 .koerpermodell-fuss {
   padding: 8px 12px;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   font-weight: 600;
   border-top: 1px solid var(--border);
 }
@@ -169,7 +169,7 @@
   border: 1px dashed var(--border);
   border-radius: 12px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   text-align: center;
   margin-bottom: 12px;
 }
@@ -180,7 +180,7 @@
   justify-content: center;
   flex-wrap: wrap;
   margin-bottom: 14px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -213,7 +213,7 @@
   color: var(--text-muted);
   border-radius: 999px;
   padding: 5px 11px;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
 }
 
 .gruppen-chip.aktiv {
@@ -241,7 +241,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -252,7 +252,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   padding: 8px 0;
   border-top: 1px solid var(--border);
@@ -274,7 +274,7 @@
 .zeilen-haken {
   background: transparent;
   padding: 0;
-  font-size: 1.05rem;
+  font-size: var(--saganta-text-basis);
   color: var(--primary);
   line-height: 1;
 }
@@ -293,7 +293,7 @@
 }
 
 .zeilen-titel > span:first-child {
-  font-size: 0.88rem;
+  font-size: var(--saganta-text-mittel);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -301,7 +301,7 @@
 
 .zeilen-pfeil {
   color: var(--text-muted);
-  font-size: 1.1rem;
+  font-size: var(--saganta-text-gross);
   text-align: center;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .korridor-text {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-top: 5px;
 }
@@ -382,7 +382,7 @@
 }
 
 .kennzahl-text {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-top: 3px;
   line-height: 1.25;
@@ -459,7 +459,7 @@
 }
 
 .grossezahl .einheit {
-  font-size: 0.9rem;
+  font-size: var(--saganta-text-mittel);
   font-weight: 400;
   color: var(--text-muted);
   margin-left: 3px;
@@ -480,7 +480,7 @@
   background: var(--bg-input);
   border-radius: 6px;
   padding: 5px 9px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -538,7 +538,7 @@
   display: flex; flex-wrap: wrap; align-items: baseline;
   justify-content: space-between; gap: 6px 16px;
 }
-.ausruestung-stand { display: grid; gap: 5px; min-width: 210px; font-size: 0.8rem; color: var(--text-muted); }
+.ausruestung-stand { display: grid; gap: 5px; min-width: 210px; font-size: var(--saganta-text-fein); color: var(--text-muted); }
 .ausruestung-stand b { color: var(--text); font-weight: 600; }
 .stand-balken { display: block; height: 6px; border-radius: 999px; background: var(--bg-input); overflow: hidden; }
 .stand-balken > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--transition-normal); }
@@ -556,7 +556,7 @@
 .geraete-gruppe { margin-bottom: 12px; }
 .gruppen-titel {
   display: flex; align-items: baseline; gap: 8px; margin: 14px 0 8px;
-  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: var(--saganta-text-klein); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--text-dim);
 }
 .gruppen-titel span { text-transform: none; letter-spacing: 0; font-weight: 400; }
@@ -578,7 +578,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px 11px;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
@@ -598,12 +598,12 @@
 .geraet-text { display: grid; min-width: 0; line-height: 1.25; }
 .geraet-name { color: var(--text); font-weight: 500; }
 .geraet:not(.hat) .geraet-name { color: var(--text-muted); }
-.geraet-zusatz { font-size: 0.72rem; color: var(--text-dim); }
+.geraet-zusatz { font-size: var(--saganta-text-klein); color: var(--text-dim); }
 
 /* Sagt, was der Haken bringt. Eine Liste mit dreißig Kästchen ohne
    sichtbare Wirkung füllt niemand aus. */
 .geraet-gewinn {
-  font-size: 0.72rem;
+  font-size: var(--saganta-text-klein);
   color: var(--primary);
   font-weight: 600;
   white-space: nowrap;
@@ -612,7 +612,7 @@
 /* Übungsliste: Schalter "nur mit meinen Geräten" und Fehlhinweis */
 .geraete-schalter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
 .geraete-schalter .klein { margin-left: 4px; }
-.fehlt-hinweis { font-size: 0.75rem; color: var(--warning); margin-top: 4px; }
+.fehlt-hinweis { font-size: var(--saganta-text-klein); color: var(--warning); margin-top: 4px; }
 .braucht-wahl { display: flex; flex-wrap: wrap; gap: 6px; }
 .braucht-wahl .geraet { min-height: 36px; padding: 5px 9px; }
 
@@ -644,8 +644,8 @@
   margin-bottom: 14px;
 }
 
-.feld { display: flex; flex-direction: column; gap: 4px; }
-.feld label { font-size: 0.78rem; color: var(--text-muted); }
+.feld-gruppe { display: flex; flex-direction: column; gap: 4px; }
+.feld-gruppe label { font-size: var(--saganta-text-klein); color: var(--text-muted); }
 
 .verweise { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
@@ -654,7 +654,7 @@
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 9px 14px;
-  font-size: 0.84rem;
+  font-size: var(--saganta-text-fein);
   color: var(--text);
 }
 
@@ -689,7 +689,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   font-weight: 500;
   color: var(--text-muted);
   text-decoration: none;
@@ -727,7 +727,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
 }
 
 .heute-oberzeile {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -750,7 +750,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 0.82rem;
+  font-size: var(--saganta-text-fein);
   padding: 5px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
@@ -762,7 +762,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
 }
 
 .begruendung {
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   line-height: 1.45;
 }
@@ -774,7 +774,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
   color: var(--text-muted);
   border-radius: 999px;
   padding: 5px 13px;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
 }
 
 .dauerwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
@@ -785,7 +785,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
   border-radius: 9px;
   padding: 9px 11px;
   margin-bottom: 10px;
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
 }
 
 .planwarnung strong { display: block; margin-bottom: 3px; }
@@ -807,14 +807,14 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
   display: flex;
   gap: 4px;
   align-items: center;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
 .planzeile-werte input {
   width: 48px;
   padding: 3px 5px;
-  font-size: 0.76rem;
+  font-size: var(--saganta-text-klein);
   text-align: center;
 }
 
@@ -850,7 +850,7 @@ saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
   color: var(--text-muted);
   border-radius: 6px;
   padding: 3px 8px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
 }
 
 .wochentagwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
@@ -886,11 +886,11 @@ a, button, input, select, label { touch-action: manipulation; }
   min-width: 36px;
   min-height: 36px;
   padding: 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--saganta-text-gross);
   line-height: 1;
 }
 .knopf-loeschen:hover { color: var(--danger); border-color: var(--danger); }
-.knopf-loeschen.klein { font-size: 0.85rem; }
+.knopf-loeschen.klein { font-size: var(--saganta-text-mittel); }
 
 /* Eine ganze Karte als Knopf (Planliste): sieht aus wie die Karte. */
 .zeilenknopf { width: 100%; text-align: left; color: var(--text); }
@@ -913,7 +913,7 @@ a, button, input, select, label { touch-action: manipulation; }
   border: 1px solid var(--border-stark);
   border-radius: 12px;
   box-shadow: var(--shadow-md);
-  font-size: 0.9rem;
+  font-size: var(--saganta-text-mittel);
 }
 .rueckgaengig-leiste button {
   min-height: 44px;

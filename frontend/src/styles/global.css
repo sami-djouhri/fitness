@@ -1,5 +1,6 @@
 
 @import './nachtstudie.css';
+@import './saganta-bausteine.css';
 @import './neu.css';
 @tailwind components;
 @tailwind utilities;
@@ -194,7 +195,7 @@ button {
   font-weight: 600;
 }
 
-.btn-sm { padding: 4px 10px; font-size: 0.85rem; }
+.btn-sm { padding: 4px 10px; font-size: var(--saganta-text-mittel); }
 
 input, select, textarea {
   font: inherit;
@@ -238,7 +239,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .page h2 {
-  font-size: 1.1rem;
+  font-size: var(--saganta-text-gross);
   margin-bottom: 12px;
   color: var(--text-muted);
 }
@@ -249,7 +250,7 @@ input:focus, select:focus, textarea:focus {
 
 .form-group label {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   color: var(--text-muted);
   margin-bottom: 4px;
 }
@@ -283,7 +284,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .stat-card .label {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -299,7 +300,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--bg-input);
   border-radius: 999px;
   padding: 2px 10px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -337,7 +338,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--bg-card);
   color: var(--text-muted);
   padding: 8px 24px;
-  font-size: 0.9rem;
+  font-size: var(--saganta-text-mittel);
   font-weight: 500;
   border-radius: 0;
   border: none;
@@ -367,7 +368,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--bg-card);
   color: var(--text-muted);
   padding: 6px 20px;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   border-radius: 0;
   border: none;
   transition: background 0.15s, color 0.15s;
@@ -406,7 +407,7 @@ input:focus, select:focus, textarea:focus {
   color: #fff;
   padding: 4px 10px;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   white-space: nowrap;
   z-index: 10;
 }
@@ -423,7 +424,7 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -460,7 +461,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .region-detail-header h3 {
-  font-size: 1rem;
+  font-size: var(--saganta-text-basis);
   margin: 0;
 }
 
@@ -468,12 +469,12 @@ input:focus, select:focus, textarea:focus {
   background: none;
   color: var(--text-muted);
   padding: 4px 8px;
-  font-size: 1.2rem;
+  font-size: var(--saganta-text-gross);
   line-height: 1;
 }
 
 .region-detail-meta {
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
   color: var(--text-muted);
   margin-bottom: 10px;
 }
@@ -493,7 +494,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--bg-input);
   border-radius: 6px;
   padding: 8px 12px;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
 }
 
 .region-exercise-item .chips {
@@ -543,12 +544,12 @@ input:focus, select:focus, textarea:focus {
 
 .recommendation-card .rec-name {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--saganta-text-basis);
   margin-bottom: 4px;
 }
 
 .recommendation-card .rec-reason {
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
   color: var(--text-muted);
   margin-bottom: 6px;
 }
@@ -584,7 +585,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .compact-stat .label {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
@@ -666,7 +667,7 @@ input:focus, select:focus, textarea:focus {
   color: var(--success);
   border-radius: 999px;
   padding: 2px 10px;
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   font-weight: 600;
 }
 
@@ -728,7 +729,7 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   color: var(--text-muted);
 }
 
@@ -753,18 +754,18 @@ input:focus, select:focus, textarea:focus {
 
 .today-exercise .ex-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--saganta-text-mittel);
   margin-bottom: 2px;
 }
 
 .today-exercise .ex-meta {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
 }
 
 .today-exercise .ex-weight {
   text-align: right;
-  font-size: 0.85rem;
+  font-size: var(--saganta-text-mittel);
   color: var(--text-muted);
   white-space: nowrap;
   margin-left: 12px;
@@ -802,18 +803,18 @@ input:focus, select:focus, textarea:focus {
 }
 
 .overload-value .unit {
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
   font-weight: 400;
   color: var(--text-muted);
 }
 
 .overload-reason {
-  font-size: 0.8rem;
+  font-size: var(--saganta-text-fein);
   color: var(--text-muted);
 }
 
 .overload-last {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -848,7 +849,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .scheiben-text {
-  font-size: 0.75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-left: 4px;
   white-space: nowrap;
@@ -856,7 +857,7 @@ input:focus, select:focus, textarea:focus {
 
 /* Tilde fuer eine Ladung, die mit Normscheiben nicht glatt aufgeht. */
 .scheiben-rest {
-  font-size: .75rem;
+  font-size: var(--saganta-text-klein);
   color: var(--text-muted);
   margin-left: 2px;
 }

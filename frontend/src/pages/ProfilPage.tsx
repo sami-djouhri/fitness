@@ -291,7 +291,7 @@ function Feld({ beschriftung, wert, hinweis, onSpeichern }: {
   const [text, setText] = useState(wert != null ? String(wert) : '');
   useEffect(() => { setText(wert != null ? String(wert) : ''); }, [wert]);
   return (
-    <div className="feld">
+    <div className="feld-gruppe">
       <label>{beschriftung}</label>
       <input
         type="number"
