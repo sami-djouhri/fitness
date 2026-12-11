@@ -223,6 +223,26 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
       unterarm_l: [0, 0, 8], unterarm_r: [0, 0, -8],
     },
   },
+  schulterheben: {
+    lage: 'stehend',
+    dauer: 1000,
+    hinweis: 'Schultern gerade nach oben ziehen, kurz halten, nicht kreisen.',
+    start: { oberarm_l: [0, 0, 6], oberarm_r: [0, 0, -6] },
+    ende: {
+      schulter_l: [0, 0, 20], schulter_r: [0, 0, -20],
+      oberarm_l: [0, 0, -14], oberarm_r: [0, 0, 14],
+    },
+  },
+  kinn_einziehen: {
+    lage: 'stehend',
+    dauer: 1400,
+    hinweis: 'Kinn gerade nach hinten schieben, der Blick bleibt waagerecht.',
+    start: { oberarm_l: [0, 0, 8], oberarm_r: [0, 0, -8] },
+    ende: {
+      hals: [12, 0, 0], kopf: [-12, 0, 0],
+      oberarm_l: [0, 0, 8], oberarm_r: [0, 0, -8],
+    },
+  },
   frontheben: {
     lage: 'stehend',
     dauer: 1100,
@@ -710,6 +730,21 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
       oberarm_l: [0, 0, 10], oberarm_r: [0, 0, -10],
     },
   },
+  beine_oeffnen: {
+    lage: 'sitzend',
+    dauer: 1200,
+    hinweis: 'Knie gegen den Widerstand öffnen und schließen, Rücken an der Lehne.',
+    start: {
+      oberschenkel_l: [-90, 0, 5], oberschenkel_r: [-90, 0, -5],
+      unterschenkel_l: [90, 0, 0], unterschenkel_r: [90, 0, 0],
+      oberarm_l: [0, 0, 10], oberarm_r: [0, 0, -10],
+    },
+    ende: {
+      oberschenkel_l: [-90, 0, 35], oberschenkel_r: [-90, 0, -35],
+      unterschenkel_l: [90, 0, 0], unterschenkel_r: [90, 0, 0],
+      oberarm_l: [0, 0, 10], oberarm_r: [0, 0, -10],
+    },
+  },
   beinpresse: {
     lage: 'stuetz',
     neigung: [-45, -45],
@@ -868,6 +903,349 @@ export const BEWEGUNGEN: Record<string, Bewegung> = {
       brustkorb: [-34, 0, 0], hals: [-12, 0, 0],
       oberarm_l: [-28, 0, 10], oberarm_r: [-28, 0, -10],
       unterarm_l: [-60, 0, 0], unterarm_r: [-60, 0, 0],
+    },
+  },
+  dehnen_arm_quer: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Arm vor der Brust zur Gegenseite ziehen, Schulter bleibt unten.',
+    start: {
+      oberarm_r: [0, -70, 84], oberarm_l: [-40, 0, -14], unterarm_l: [-100, 0, 0],
+    },
+    ende: {
+      oberarm_r: [0, -34, 88], oberarm_l: [-44, 0, -20], unterarm_l: [-110, 0, 0],
+    },
+  },
+  dehnen_unterarm: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Arm gestreckt, mit der anderen Hand die Finger zurückziehen.',
+    start: {
+      oberarm_r: [-88, 0, 0], hand_r: [0, 0, 0],
+      oberarm_l: [-56, 0, -22], unterarm_l: [-56, 0, 0],
+    },
+    ende: {
+      oberarm_r: [-88, 0, 0], hand_r: [64, 0, 0],
+      oberarm_l: [-54, 0, -24], unterarm_l: [-48, 0, 0],
+    },
+  },
+  dehnen_trizeps: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Hand zwischen die Schulterblätter, Ellenbogen sanft nach hinten.',
+    start: {
+      oberarm_r: [-150, 30, 10], unterarm_r: [-120, 0, 0],
+      oberarm_l: [-152, 0, -40], unterarm_l: [-50, 0, 0],
+    },
+    ende: {
+      oberarm_r: [-170, 30, 15], unterarm_r: [-140, 0, 0],
+      oberarm_l: [-165, 0, -45], unterarm_l: [-40, 0, 0],
+      brustkorb: [0, 0, 6],
+    },
+  },
+  dehnen_wand: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Arm bleibt an der Wand, Oberkörper langsam wegdrehen.',
+    start: {
+      oberarm_r: [0, -10, -88], oberarm_l: [0, 0, 8],
+    },
+    ende: {
+      brustkorb: [0, 34, 0],
+      oberarm_r: [0, -46, -88], oberarm_l: [0, 0, 8],
+    },
+  },
+  dehnen_tuerrahmen: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Unterarme an den Rahmen, mit einem Schritt nach vorne lehnen.',
+    start: {
+      oberarm_l: [0, 0, 88], oberarm_r: [0, 0, -88],
+      unterarm_l: [0, 0, 88], unterarm_r: [0, 0, -88],
+    },
+    ende: {
+      brustkorb: [10, 0, 0],
+      oberarm_l: [0, 28, 88], oberarm_r: [0, -28, -88],
+      unterarm_l: [0, 0, 88], unterarm_r: [0, 0, -88],
+      oberschenkel_l: [-24, 0, 0], unterschenkel_l: [16, 0, 0],
+    },
+  },
+  dehnen_brustoeffner: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Hände hinter dem Rücken, Arme strecken, Brust nach vorne oben.',
+    start: {
+      oberarm_l: [22, 0, 4], oberarm_r: [22, 0, -4],
+    },
+    ende: {
+      brustkorb: [-10, 0, 0], hals: [-8, 0, 0],
+      oberarm_l: [52, 0, 2], oberarm_r: [52, 0, -2],
+    },
+  },
+  dehnen_nacken: {
+    lage: 'stehend',
+    dauer: 2600,
+    hinweis: 'Ohr zur Schulter, die andere Schulter sinkt nach unten.',
+    start: {
+      oberarm_l: [0, 0, 6], oberarm_r: [0, 0, -8],
+    },
+    ende: {
+      hals: [0, 0, 26], kopf: [0, 0, 10],
+      oberarm_l: [0, 0, 2], oberarm_r: [0, 0, -8],
+    },
+  },
+  dehnen_drehung_liegend: {
+    lage: 'liegend_rueck',
+    dauer: 2600,
+    hinweis: 'Knie zur Gegenseite sinken lassen, Schultern bleiben am Boden.',
+    start: {
+      oberarm_l: [0, 0, 88], oberarm_r: [0, 0, -88],
+      oberschenkel_l: [-70, 0, 0], unterschenkel_l: [90, 0, 0],
+    },
+    ende: {
+      becken: [0, -16, 0], lende: [0, 10, 0], brustkorb: [0, 6, 0],
+      oberarm_l: [0, 0, 88], oberarm_r: [0, 0, -88],
+      oberschenkel_l: [-50, 0, -65], unterschenkel_l: [70, 0, 0],
+    },
+  },
+  dehnen_bein_hoch: {
+    lage: 'liegend_rueck',
+    dauer: 2600,
+    hinweis: 'Bein gestreckt nach oben ziehen, das andere bleibt flach liegen.',
+    start: {
+      oberschenkel_l: [-62, 0, 0],
+      oberarm_l: [-56, 0, 6], oberarm_r: [-56, 0, -6],
+    },
+    ende: {
+      oberschenkel_l: [-90, 0, 0],
+      oberarm_l: [-74, 0, 6], oberarm_r: [-74, 0, -6],
+    },
+  },
+  dehnen_knie_brust: {
+    lage: 'liegend_rueck',
+    dauer: 2600,
+    hinweis: 'Knie Richtung Brust ziehen, unterer Rücken bleibt am Boden.',
+    start: {
+      oberschenkel_l: [-110, 0, 14], oberschenkel_r: [-110, 0, -14],
+      unterschenkel_l: [80, 0, 0], unterschenkel_r: [80, 0, 0],
+      oberarm_l: [-70, 0, 14], oberarm_r: [-70, 0, -14],
+    },
+    ende: {
+      oberschenkel_l: [-128, 0, 30], oberschenkel_r: [-128, 0, -30],
+      unterschenkel_l: [86, 0, 0], unterschenkel_r: [86, 0, 0],
+      oberarm_l: [-84, 0, 20], oberarm_r: [-84, 0, -20],
+    },
+  },
+  dehnen_arme_liegend: {
+    lage: 'liegend_rueck',
+    dauer: 2600,
+    hinweis: 'Arme ausgebreitet, Schultern sinken lassen und ruhig atmen.',
+    start: {
+      oberarm_l: [0, 0, 80], oberarm_r: [0, 0, -80],
+      oberschenkel_l: [-40, 0, 0], oberschenkel_r: [-40, 0, 0],
+      unterschenkel_l: [80, 0, 0], unterschenkel_r: [80, 0, 0],
+    },
+    ende: {
+      brustkorb: [-4, 0, 0],
+      oberarm_l: [12, 0, 92], oberarm_r: [12, 0, -92],
+      oberschenkel_l: [-40, 0, 0], oberschenkel_r: [-40, 0, 0],
+      unterschenkel_l: [80, 0, 0], unterschenkel_r: [80, 0, 0],
+    },
+  },
+  // Sitzende Figuren: der Boden liegt unter dem tiefsten Gelenk. Ein nach
+  // unten gebeugtes Knie hebt sie sonst in die Hocke. Hier ist der
+  // Oberschenkel um die eigene Achse gedreht, damit das Knie waagerecht
+  // einknickt und die Füße auf Hüfthöhe bleiben (nachgerechnet).
+  dehnen_schmetterling: {
+    lage: 'stuetz',
+    neigung: [0, 0],
+    dauer: 2600,
+    hinweis: 'Fußsohlen aneinander, Knie sinken Richtung Boden.',
+    start: {
+      lende: [12, 0, 0],
+      oberschenkel_l: [15, -30, 110], oberschenkel_r: [15, 30, -110],
+      unterschenkel_l: [-130, 0, 0], unterschenkel_r: [-130, 0, 0],
+      oberarm_l: [-30, 0, -14], oberarm_r: [-30, 0, 14],
+      unterarm_l: [-14, 0, 0], unterarm_r: [-14, 0, 0],
+    },
+    ende: {
+      lende: [22, 0, 0],
+      oberschenkel_l: [0, -35, 85], oberschenkel_r: [0, 35, -85],
+      unterschenkel_l: [-130, 0, 0], unterschenkel_r: [-130, 0, 0],
+      oberarm_l: [-30, 0, -14], oberarm_r: [-30, 0, 14],
+      unterarm_l: [-10, 0, 0], unterarm_r: [-10, 0, 0],
+    },
+  },
+  dehnen_drehsitz: {
+    lage: 'stuetz',
+    neigung: [0, 0],
+    dauer: 2600,
+    hinweis: 'Ein Bein aufgestellt, mit dem Gegenarm am Knie zur Seite drehen.',
+    start: {
+      oberschenkel_r: [-90, 0, 0],
+      oberschenkel_l: [-130, 0, -12], unterschenkel_l: [100, 0, 0],
+      oberarm_l: [30, 0, 20], oberarm_r: [-50, 0, -20], unterarm_r: [-20, 0, 0],
+    },
+    ende: {
+      lende: [0, 20, 0], brustkorb: [0, 25, 0], hals: [0, 16, 0],
+      oberschenkel_r: [-90, 0, 0],
+      oberschenkel_l: [-130, 0, -12], unterschenkel_l: [100, 0, 0],
+      oberarm_l: [35, 0, 24], oberarm_r: [-50, 0, 22], unterarm_r: [-30, 0, 0],
+    },
+  },
+  dehnen_taube: {
+    lage: 'stuetz',
+    neigung: [0, 0],
+    dauer: 2600,
+    hinweis: 'Vorderes Knie quer, hinteres Bein lang, Oberkörper über das Knie sinken lassen.',
+    start: {
+      lende: [10, 0, 0],
+      oberschenkel_l: [-90, 90, 0], unterschenkel_l: [95, 0, 0],
+      oberschenkel_r: [88, 0, 0],
+      oberarm_l: [-20, 0, 14], oberarm_r: [-20, 0, -14],
+      unterarm_l: [-20, 0, 0], unterarm_r: [-20, 0, 0],
+    },
+    ende: {
+      lende: [40, 0, 0], brustkorb: [15, 0, 0],
+      oberschenkel_l: [-90, 90, 0], unterschenkel_l: [95, 0, 0],
+      oberschenkel_r: [88, 0, 0],
+      oberarm_l: [-50, 0, 10], oberarm_r: [-50, 0, -10],
+      unterarm_l: [-60, 0, 0], unterarm_r: [-60, 0, 0],
+    },
+  },
+  dehnen_frosch: {
+    lage: 'stuetz',
+    neigung: [92, 98],
+    dauer: 2600,
+    hinweis: 'Knie weit auseinander, Hüfte langsam nach hinten schieben.',
+    start: {
+      oberarm_l: [-104, 0, 4], oberarm_r: [-104, 0, -4],
+      unterarm_l: [-60, 0, 0], unterarm_r: [-60, 0, 0],
+      oberschenkel_l: [-100, 0, 46], oberschenkel_r: [-100, 0, -46],
+      unterschenkel_l: [94, 0, 0], unterschenkel_r: [94, 0, 0],
+    },
+    ende: {
+      oberarm_l: [-112, 0, 4], oberarm_r: [-112, 0, -4],
+      unterarm_l: [-70, 0, 0], unterarm_r: [-70, 0, 0],
+      oberschenkel_l: [-116, 0, 50], oberschenkel_r: [-116, 0, -50],
+      unterschenkel_l: [100, 0, 0], unterschenkel_r: [100, 0, 0],
+    },
+  },
+  rolle_sitz: {
+    lage: 'stuetz',
+    neigung: [0, 0],
+    dauer: 1800,
+    hinweis: 'Auf den Händen abstützen, langsam über die Rolle schieben.',
+    start: {
+      becken: [-14, 0, 0],
+      oberschenkel_l: [-76, 0, 2], oberschenkel_r: [-76, 0, -2],
+      oberarm_l: [36, 0, 14], oberarm_r: [36, 0, -14],
+    },
+    ende: {
+      becken: [-26, 0, 0],
+      oberschenkel_l: [-64, 0, 2], oberschenkel_r: [-64, 0, -2],
+      oberarm_l: [54, 0, 14], oberarm_r: [54, 0, -14],
+    },
+  },
+  rolle_bauch: {
+    lage: 'stuetz',
+    neigung: [80, 86],
+    dauer: 1800,
+    hinweis: 'Im Unterarmstütz langsam über die Rolle schieben, Druckpunkte kurz halten.',
+    start: {
+      oberarm_l: [-80, 0, 8], oberarm_r: [-80, 0, -8],
+      unterarm_l: [-90, 0, 0], unterarm_r: [-90, 0, 0],
+    },
+    ende: {
+      oberarm_l: [-56, 0, 8], oberarm_r: [-56, 0, -8],
+      unterarm_l: [-90, 0, 0], unterarm_r: [-90, 0, 0],
+    },
+  },
+  rolle_ruecken: {
+    lage: 'liegend_rueck',
+    dauer: 1800,
+    hinweis: 'Hände hinter dem Kopf, über der Rolle nach hinten strecken.',
+    start: {
+      brustkorb: [14, 0, 0], hals: [10, 0, 0],
+      oberarm_l: [0, 0, 150], oberarm_r: [0, 0, -150],
+      unterarm_l: [0, 0, 110], unterarm_r: [0, 0, -110],
+      oberschenkel_l: [-50, 0, 6], oberschenkel_r: [-50, 0, -6],
+      unterschenkel_l: [100, 0, 0], unterschenkel_r: [100, 0, 0],
+    },
+    ende: {
+      brustkorb: [-8, 0, 0], hals: [-6, 0, 0],
+      oberarm_l: [0, 0, 150], oberarm_r: [0, 0, -150],
+      unterarm_l: [0, 0, 110], unterarm_r: [0, 0, -110],
+      oberschenkel_l: [-50, 0, 6], oberschenkel_r: [-50, 0, -6],
+      unterschenkel_l: [100, 0, 0], unterschenkel_r: [100, 0, 0],
+    },
+  },
+  // Seitlage: das Becken dreht die Figur um die Längsachse auf die rechte
+  // Seite, die Kippung legt sie dann hin.
+  rolle_seite: {
+    lage: 'stuetz',
+    neigung: [86, 86],
+    dauer: 1800,
+    hinweis: 'In Seitlage, Arm über dem Kopf, langsam über die Rolle schieben.',
+    start: {
+      becken: [0, 90, 0],
+      oberarm_r: [0, 0, -168], oberarm_l: [0, 0, 10],
+      oberschenkel_l: [-30, 0, 0], unterschenkel_l: [60, 0, 0],
+    },
+    ende: {
+      becken: [0, 90, 0],
+      oberarm_r: [0, 0, -176], oberarm_l: [0, 0, 10],
+      oberschenkel_l: [-30, 0, 0], unterschenkel_l: [60, 0, 0],
+    },
+  },
+  seitstuetz: {
+    lage: 'stuetz',
+    neigung: [80, 74],
+    dauer: 2200,
+    hinweis: 'Auf dem Unterarm, Becken heben, bis der Körper eine Linie ist.',
+    start: {
+      becken: [0, 90, 0], lende: [0, 0, 8],
+      oberarm_r: [0, 0, -84], unterarm_r: [-90, 0, 0],
+      oberarm_l: [0, 0, 6],
+    },
+    ende: {
+      becken: [0, 90, 0],
+      oberarm_r: [0, 0, -88], unterarm_r: [-90, 0, 0],
+      oberarm_l: [0, 0, 6],
+    },
+  },
+  seitstuetz_knie: {
+    lage: 'stuetz',
+    neigung: [74, 68],
+    dauer: 2200,
+    hinweis: 'Auf Unterarm und Knien, Hüfte heben bis Knie, Hüfte und Schulter eine Linie sind.',
+    start: {
+      becken: [0, 90, 0], lende: [0, 0, 8],
+      oberarm_r: [0, 0, -84], unterarm_r: [-90, 0, 0],
+      oberarm_l: [0, 0, 6],
+      unterschenkel_l: [90, 0, 0], unterschenkel_r: [90, 0, 0],
+    },
+    ende: {
+      becken: [0, 90, 0],
+      oberarm_r: [0, 0, -88], unterarm_r: [-90, 0, 0],
+      oberarm_l: [0, 0, 6],
+      unterschenkel_l: [90, 0, 0], unterschenkel_r: [90, 0, 0],
+    },
+  },
+  burpee: {
+    lage: 'stehend',
+    dauer: 900,
+    hinweis: 'Hocke, Hände auf den Boden, in den Stütz und zurück, dann hochspringen.',
+    start: {
+      oberarm_l: [0, 0, 160], oberarm_r: [0, 0, -160],
+      fuss_l: [30, 0, 0], fuss_r: [30, 0, 0],
+    },
+    ende: {
+      becken: [40, 0, 0], brustkorb: [14, 0, 0],
+      oberschenkel_l: [-150, 0, 14], oberschenkel_r: [-150, 0, -14],
+      unterschenkel_l: [140, 0, 0], unterschenkel_r: [140, 0, 0],
+      fuss_l: [-20, 0, 0], fuss_r: [-20, 0, 0],
+      oberarm_l: [-80, 0, 8], oberarm_r: [-80, 0, -8],
     },
   },
 };

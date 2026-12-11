@@ -32,6 +32,7 @@ export interface Exercise {
   /** Mit der eingetragenen Ausrüstung machbar. */
   machbar: boolean;
   fehlt_namen: string[];
+  geraet?: string;
   /** Bildstreifen der 3D-Figur, null wenn es keinen gibt. */
   animation?: Uebungsbild | null;
 }
@@ -162,6 +163,7 @@ export interface Uebungsvorschlag {
   name: string;
   kategorie: string;
   equipment: string;
+  geraet?: string;
   gruppe: string;
   gruppenname: string;
   grunduebung: boolean;
@@ -208,6 +210,7 @@ export interface JetztUebung {
   name: string;
   kategorie: string;
   equipment: string;
+  geraet?: string;
   gruppenname: string;
   saetze: number;
   pause_s: number;

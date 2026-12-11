@@ -12,6 +12,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.config import settings
+
 from app.models import (
     BodyMetric,
     Exercise,
@@ -130,17 +132,27 @@ class AdminService:
         inserted_counts: dict[str, int] = {}
 
         try:
-            # Truncate children-first (reverse FK order) to avoid IntegrityError
+            # Nur den eigenen Mandanten leeren: `query().delete()` ist ein
+            # Bulk-DELETE, und der Tenant-Filter greift nur bei SELECT. Vorher
+            # loeschte ein Import die Daten ALLER Mandanten und den ganzen
+            # Katalog, importierte aber nur den eigenen Export.
+            sub = self.db.info.get("owner_sub") or settings.DEFAULT_OWNER_SUB
             for model in reversed(_EXPORT_ORDER):
-                deleted_counts[model.__tablename__] = self.db.query(model).delete()
+                if model is Exercise:
+                    deleted_counts[model.__tablename__] = 0
+                    continue
+                deleted_counts[model.__tablename__] = (
+                    self.db.query(model).filter(model.owner_sub == sub).delete(synchronize_session=False)
+                )
             self.db.flush()
 
             # Insert parents-first
             for model in _EXPORT_ORDER:
                 rows = tables.get(model.__tablename__, []) or []
                 for raw in rows:
-                    obj = model(**_deserialize_row(model, raw))
-                    self.db.add(obj)
+                    # merge statt add: der Katalog (Exercise) wird nicht mehr geleert,
+                    # eine Zeile mit gleicher id wird ueberschrieben statt zu kollidieren.
+                    self.db.merge(model(**_deserialize_row(model, raw)))
                 inserted_counts[model.__tablename__] = len(rows)
             self.db.commit()
         except Exception:

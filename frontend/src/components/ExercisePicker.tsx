@@ -19,7 +19,7 @@ export default function ExercisePicker({ onSelect, onClose }: Props) {
     api.get<Exercise[]>(`/exercises?${params}`).then(setExercises);
   }, [search, category]);
 
-  const categories = ['', 'Brust', 'Rücken', 'Schultern', 'Arme', 'Beine', 'Core', 'Cardio'];
+  const categories = ['', 'Brust', 'Rücken', 'Schultern', 'Arme', 'Beine', 'Rumpf', 'Cardio', 'Dehnung', 'Mobilität'];
 
   return (
     <div style={{
@@ -62,7 +62,7 @@ export default function ExercisePicker({ onSelect, onClose }: Props) {
               <span className="chip">{ex.category}</span>
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
-              {ex.equipment} {ex.is_compound ? '• Compound' : ''}
+              {ex.geraet || ex.equipment} {ex.is_compound ? '• Compound' : ''}
             </div>
           </div>
         ))}

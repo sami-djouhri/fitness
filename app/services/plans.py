@@ -49,6 +49,7 @@ class PlanService:
 
     def delete(self, plan_id: int) -> None:
         plan = self.get(plan_id)
+        self._workouts_loesen([d.id for d in plan.days])
         self.db.delete(plan)
 
     def activate(self, plan_id: int) -> Plan:
@@ -89,10 +90,21 @@ class PlanService:
             day.sort_order = data.sort_order
         return day
 
+    def _workouts_loesen(self, day_ids: list[int]) -> None:
+        # Workout.plan_day_id hat kein ondelete: ein schon trainierter Tag
+        # liess sich nicht loeschen (IntegrityError, 500). Das Workout bleibt,
+        # nur der Verweis geht.
+        from app.models import Workout
+        if not day_ids:
+            return
+        for w in self.db.query(Workout).filter(Workout.plan_day_id.in_(day_ids)).all():
+            w.plan_day_id = None
+
     def delete_day(self, day_id: int) -> None:
         day = self.db.get(PlanDay, day_id)
         if not day:
             raise DomainError("Trainingstag nicht gefunden", {"day_id": day_id})
+        self._workouts_loesen([day.id])
         self.db.delete(day)
 
     # --- Day Exercises ---
@@ -122,6 +134,10 @@ class PlanService:
         pe = self.db.get(PlanExercise, pe_id)
         if not pe:
             raise DomainError("Plan-Übung nicht gefunden", {"id": pe_id})
+        # Dieselbe Pruefung wie beim Anlegen: eine unbekannte Uebung lief
+        # sonst erst beim Commit in den Fremdschluessel (500).
+        if data.exercise_id is not None and not self.db.get(Exercise, data.exercise_id):
+            raise DomainError("Übung nicht gefunden", {"exercise_id": data.exercise_id})
         for field in ("exercise_id", "sort_order", "target_sets", "target_reps_min",
                       "target_reps_max", "target_rpe", "rest_seconds", "notes"):
             val = getattr(data, field)

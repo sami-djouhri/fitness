@@ -42,7 +42,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Plan, PlanDay
 from app.services import kalender_adapter
-from app.services.ausruestung import machbar
+from app.services.ausruestung import anzeige, machbar
 from app.services.empfehlung import EmpfehlungsService, Uebungsvorschlag
 from app.services.profil import ProfilService
 from app.services.progression import ProgressionsService
@@ -82,6 +82,8 @@ class JetztUebung:
     gekuerzt_von: int | None = None
     #: Nicht aus dem Plan, sondern zum Auffüllen des Fensters dazugenommen.
     ergaenzt: bool = False
+    #: Anzeige "womit", siehe ``ausruestung.anzeige``.
+    geraet: str = ""
 
 
 @dataclass
@@ -201,6 +203,7 @@ class JetztService:
                 name=uebung.name,
                 kategorie=uebung.category,
                 equipment=uebung.equipment,
+                geraet=anzeige(uebung.equipment, uebung.benoetigt),
                 # Rueckfall auf die Kategorie. Eine selbst angelegte Uebung
                 # hat keine hinterlegten Muskelanteile, und ohne den Rueckfall
                 # steht in der Ansicht eine leere Klammer statt "Brust".
@@ -470,6 +473,7 @@ def _aus_vorschlag(u: Uebungsvorschlag) -> JetztUebung:
         name=u.name,
         kategorie=u.kategorie,
         equipment=u.equipment,
+        geraet=u.geraet,
         gruppenname=u.gruppenname,
         saetze=u.saetze,
         pause_s=u.pause_s,

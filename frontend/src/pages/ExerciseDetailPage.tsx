@@ -143,7 +143,7 @@ export default function ExerciseDetailPage() {
           <span className="chip">{exercise.category}</span>
           {exercise.is_compound && <span className="chip-compound">Compound</span>}
           <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            {exercise.equipment}
+            {exercise.geraet || exercise.equipment}
           </span>
         </div>
         {exercise.primary_muscles.length > 0 && (

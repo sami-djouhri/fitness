@@ -1,6 +1,6 @@
 """Workout tracking service."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.domain import DomainError
 from app.models import Exercise, PersonalRecord, Workout, WorkoutSet, PlanDay, PlanExercise
 from app.schemas import WorkoutCreate, WorkoutUpdate, WorkoutSetCreate, WorkoutSetUpdate
+from app.services import ortszeit
 from app.services.satzfilter import arbeitssatz
 
 
@@ -17,6 +18,23 @@ def _estimate_1rm(weight: float, reps: int) -> float:
     if reps == 1:
         return weight
     return round(weight * (1 + reps / 30), 1)
+
+
+def _ist_tag(wert: str) -> bool:
+    try:
+        date.fromisoformat(wert)
+    except ValueError:
+        return False
+    return len(wert) == 10
+
+
+def _grenze(wert: str, ende: bool):
+    """Datumsgrenze fuer den Filter: ein Tag wird nach UTC umgerechnet,
+    ein voller Zeitpunkt bleibt, wie er kam."""
+    if not _ist_tag(wert):
+        return wert
+    tag = date.fromisoformat(wert)
+    return ortszeit.naechster_tagesbeginn_utc(tag) if ende else ortszeit.tagesbeginn_utc(tag)
 
 
 class WorkoutService:
@@ -32,9 +50,12 @@ class WorkoutService:
     ) -> list[Workout]:
         q = self.db.query(Workout)
         if date_from:
-            q = q.filter(Workout.started_at >= date_from)
+            q = q.filter(Workout.started_at >= _grenze(date_from, ende=False))
         if date_to:
-            q = q.filter(Workout.started_at <= date_to)
+            if _ist_tag(date_to):
+                q = q.filter(Workout.started_at < _grenze(date_to, ende=True))
+            else:
+                q = q.filter(Workout.started_at <= date_to)
         return q.order_by(Workout.started_at.desc()).offset(skip).limit(limit).all()
 
     def get(self, workout_id: int) -> Workout:
@@ -194,8 +215,18 @@ class WorkoutService:
         workout.finished_at = datetime.now(timezone.utc)
         return workout
 
+    def _prs_loesen(self, set_ids: list[int]) -> None:
+        # PersonalRecord.workout_set_id hat kein ondelete; jeder abgehakte Satz
+        # mit Gewicht legt einen PR an, also scheiterte praktisch jedes Loeschen
+        # eines echten Workouts mit FOREIGN KEY constraint failed (500).
+        if not set_ids:
+            return
+        for pr in self.db.query(PersonalRecord).filter(PersonalRecord.workout_set_id.in_(set_ids)).all():
+            pr.workout_set_id = None
+
     def delete(self, workout_id: int) -> None:
         workout = self.get(workout_id)
+        self._prs_loesen([s.id for s in workout.sets])
         self.db.delete(workout)
 
     # --- Sets ---
@@ -269,6 +300,7 @@ class WorkoutService:
         ws = self.db.get(WorkoutSet, set_id)
         if not ws:
             raise DomainError("Satz nicht gefunden", {"set_id": set_id})
+        self._prs_loesen([ws.id])
         self.db.delete(ws)
 
     def get_plan_day_exercises(self, plan_day_id: int) -> list[PlanExercise]:

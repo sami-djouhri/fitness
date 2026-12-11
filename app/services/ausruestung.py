@@ -86,6 +86,9 @@ GERAETE: dict[str, Geraet] = {g.id: g for g in [
            hinweis="Auf glattem Boden geht es mit einem Handtuch unter den Händen."),
     Geraet("springseil", "Springseil"),
     Geraet("faszienrolle", "Faszienrolle"),
+    Geraet("medizinball", "Medizinball"),
+    Geraet("plyobox", "Sprungbox",
+           hinweis="Ein Stuhl ist dafür zu kippelig."),
 
     # --- Studio ---
     Geraet("langhantel", "Langhantel",
@@ -109,12 +112,24 @@ GERAETE: dict[str, Geraet] = {g.id: g for g in [
            ersatz=("klimmzugstange",)),
     Geraet("hyperextension", "Rückenstrecker-Bank",
            ersatz=("boden",)),
+    Geraet("multipresse", "Multipresse (Smith-Maschine)",
+           ersatz=("langhantel",)),
+    Geraet("hackenschmidt", "Hackenschmidt-Maschine",
+           ersatz=("beinpresse",)),
+    Geraet("brustpresse", "Brustpresse",
+           ersatz=("kurzhantel", "kabelzug")),
+    Geraet("schulterpresse", "Schulterpresse",
+           ersatz=("kurzhantel",)),
+    Geraet("hueftmaschine", "Adduktoren- und Abduktorenmaschine",
+           ersatz=("band",)),
 
     # --- Ausdauer ---
     Geraet("laufband", "Laufband"),
     Geraet("ergometer", "Fahrradergometer"),
     Geraet("rudergeraet", "Rudergerät"),
     Geraet("crosstrainer", "Crosstrainer"),
+    Geraet("stepper", "Stepper", ersatz=("crosstrainer",)),
+    Geraet("fahrrad", "Fahrrad", ersatz=("ergometer",)),
 ]}
 
 
@@ -122,8 +137,10 @@ GERAETE: dict[str, Geraet] = {g.id: g for g in [
 _GRUPPEN: dict[str, tuple[str, ...]] = {
     "Studio": ("langhantel", "rack", "kabelzug", "latzug", "beinpresse", "beinstrecker",
                "beinbeuger", "rudermaschine_kabel", "wadenmaschine", "butterfly",
-               "beinheben_station", "hyperextension"),
-    "Ausdauer": ("laufband", "ergometer", "rudergeraet", "crosstrainer", "springseil"),
+               "beinheben_station", "hyperextension", "multipresse", "hackenschmidt",
+               "brustpresse", "schulterpresse", "hueftmaschine"),
+    "Ausdauer": ("laufband", "ergometer", "rudergeraet", "crosstrainer", "springseil",
+                 "stepper", "fahrrad"),
 }
 GRUPPE: dict[str, str] = {
     g: next((n for n, ids in _GRUPPEN.items() if g in ids), "Zu Hause") for g in GERAETE
@@ -213,3 +230,27 @@ def mit_ersatz_machbar(benoetigt: list[str] | None,
 def name(geraet_id: str) -> str:
     g = GERAETE.get(geraet_id)
     return g.name if g else geraet_id
+
+
+#: Kategorien, die das Geraet nicht nennen: unter "Körpergewicht" stehen auch
+#: Dips am Barren und Medizinball-Wuerfe, unter "Maschine" Laufband und Beinpresse.
+_SAMMELKATEGORIEN = frozenset({"Körpergewicht", "Maschine"})
+
+
+def anzeige(equipment: str, benoetigt: list[str] | None) -> str:
+    """Womit man die Uebung macht, so wie es in der Liste stehen soll.
+
+    ``equipment`` bleibt die Katalogkategorie (Startgewicht und Scheibenrechner
+    haengen daran). Fuer die Anzeige ist es bei den Sammelkategorien zu grob:
+    "Medizinball-Slams · Körpergewicht" fuehrt in die Irre. Dort stehen die
+    benoetigten Geraete, die nicht ohnehin in jeder Wohnung sind.
+    """
+    if equipment not in _SAMMELKATEGORIEN:
+        return equipment
+    eigene = [name(g) for g in (benoetigt or []) if g not in IMMER_VORHANDEN]
+    return ", ".join(eigene) or equipment
+
+
+def ohne_geraet(benoetigt: list[str] | None) -> bool:
+    """Geht ohne jedes Geraet, nur mit dem, was in jeder Wohnung steht."""
+    return all(g in IMMER_VORHANDEN for g in (benoetigt or []))

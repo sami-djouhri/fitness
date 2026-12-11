@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 IMAGE="${IMAGE:-fitness-fitness}"
 
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
-  echo "Image '$IMAGE' fehlt. Erst bauen:  docker compose build"
+  echo "Image '$IMAGE' fehlt. Erst bauen:  python3 interne Notiz bau"
   exit 1
 fi
 
@@ -33,6 +33,8 @@ exec docker run --rm --user 0:0 --entrypoint sh \
   -v "$PWD/app:/app/app:ro" \
   -v "$PWD/frontend/src/koerper:/app/frontend/src/koerper:ro" \
   -v "$PWD/frontend/public/uebungen:/app/frontend/public/uebungen:ro" \
+  -v "$PWD/../wissen-fitness/bestand:/app/uebungen:ro" \
+  -e FITNESS_UEBUNGS_BESTAND=/app/uebungen \
   -w /app \
   -e PYTHONPATH=/tmp/p:/app \
   -e ADMIN_TOKEN=pruflauf-wegwerfwert \

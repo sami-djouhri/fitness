@@ -33,15 +33,25 @@ def schritte_melden(eintraege: list[SchritteEintrag], db: Session = Depends(get_
     genau das braucht: einen Schwung nachtragen statt sieben Einzelaufrufe.
     """
     ergebnis: list[Tagesschritte] = []
+    gesehen: dict = {}
     for eintrag in eintraege:
-        zeile = (
-            db.query(Tagesschritte)
-            .filter(Tagesschritte.datum == eintrag.datum)
-            .first()
-        )
+        # Derselbe Tag zweimal im Stapel: ohne Autoflush fand die zweite Suche
+        # die eben angelegte Zeile nicht, die Eindeutigkeit riss beim Commit (500,
+        # ganzer Stapel verloren).
+        zeile = gesehen.get(eintrag.datum)
+        if zeile is None:
+            zeile = (
+                db.query(Tagesschritte)
+                .filter(Tagesschritte.datum == eintrag.datum)
+                .first()
+            )
         if zeile is None:
             zeile = Tagesschritte(datum=eintrag.datum, schritte=eintrag.schritte)
             db.add(zeile)
+            ergebnis.append(zeile)
+        elif zeile not in ergebnis:
+            ergebnis.append(zeile)
+        gesehen[eintrag.datum] = zeile
         # Nur nach oben korrigieren, wenn dieselbe Quelle nachmeldet: Health
         # Connect liefert im Tagesverlauf wachsende Werte, und ein spaeterer
         # Abruf mit einem kleineren Wert waere eine unvollstaendige Abfrage,
@@ -55,7 +65,6 @@ def schritte_melden(eintraege: list[SchritteEintrag], db: Session = Depends(get_
         if eintrag.aktive_kcal is not None:
             zeile.aktive_kcal = eintrag.aktive_kcal
         zeile.quelle = eintrag.quelle
-        ergebnis.append(zeile)
     db.commit()
     return [SchritteOut.model_validate(z) for z in ergebnis]
 

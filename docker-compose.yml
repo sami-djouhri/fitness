@@ -15,9 +15,11 @@ services:
       - "127.0.0.1:8094:8000"
     volumes:
       - fitness-data:/app/data
+      - ${UEBUNGS_BESTAND_WIRT:-../wissen-fitness/bestand}:/app/uebungen:ro
     environment:
       - PYTHONDONTWRITEBYTECODE=1
       - DATABASE_URL=sqlite:////app/data/app.db
+      - FITNESS_UEBUNGS_BESTAND=/app/uebungen
       - MEALPREP_BASE_URL=http://mealprep:8000
       # Kalender, nur lesend: der Tagestyp entscheidet, ob ein Trainingstag
       # heute selbstverstaendlich ist. `kalender` loest ueber cc-apps auf,

@@ -9,7 +9,7 @@ from app.schemas import (
     ExerciseCreate, ExerciseOut, ExerciseSelectUpdate, ExerciseUpdate,
     ProgressionsvorschlagOut,
 )
-from app.services.ausruestung import fehlend, machbar as _machbar, name as geraetename
+from app.services.ausruestung import anzeige, fehlend, machbar as _machbar, name as geraetename
 from app.services.exercises import ExerciseService
 from app.services.profil import ProfilService
 from app.services.progression import ProgressionsService
@@ -52,6 +52,7 @@ def _out(e: Exercise, auswahl: dict[int, bool] | None = None,
         fehler=e.fehler,
         machbar=not luecken,
         fehlt_namen=[geraetename(g) for g in luecken],
+        geraet=anzeige(e.equipment, e.benoetigt),
         animation=animation(e.name, e.muster),
     )
 

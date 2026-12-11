@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from typing import Annotated
 
-from pydantic import BaseModel, Field, PlainSerializer
+from pydantic import AfterValidator, BaseModel, Field, PlainSerializer
 
 
 def _als_utc(d: datetime) -> str:
@@ -27,6 +27,21 @@ def _als_utc(d: datetime) -> str:
 # Ausgabe-Zeitpunkt: immer mit Zonenangabe. Eingaben bleiben ``datetime``,
 # dort nimmt Pydantic beides an.
 UtcDatetime = Annotated[datetime, PlainSerializer(_als_utc, return_type=str)]
+
+
+def _nach_utc_naiv(d: datetime) -> datetime:
+    """Eingabe mit Offset nach UTC ohne Zone umrechnen.
+
+    SQLite wirft die Zone beim Speichern weg, ohne umzurechnen: aus
+    "10:00+01:00" wurde 10:00 UTC, also eine Stunde zu spaet. Gespeichert
+    wird ueberall UTC ohne Zone, eine Eingabe ohne Offset gilt als UTC.
+    """
+    if d.tzinfo is not None:
+        d = d.astimezone(timezone.utc).replace(tzinfo=None)
+    return d
+
+
+UtcEingabe = Annotated[datetime, AfterValidator(_nach_utc_naiv)]
 
 
 # ---------------------------------------------------------------------------
@@ -102,6 +117,7 @@ class ExerciseOut(BaseModel):
     # Anfrage berechnet und nicht gespeichert.
     machbar: bool = True
     fehlt_namen: list[str] = []
+    geraet: str = ""
     # Bildstreifen der 3D-Figur, siehe services/uebungsbilder.py. None, wenn
     # es (noch) keinen gibt.
     animation: UebungsbildOut | None = None
@@ -260,11 +276,13 @@ class MealprepTargetsOut(BaseModel):
 class WorkoutSetCreate(BaseModel):
     exercise_id: int
     set_number: int = Field(..., ge=1)
-    weight_kg: float | None = Field(None, ge=0)
-    reps: int | None = Field(None, ge=1)
-    duration_seconds: int | None = None
-    distance_meters: float | None = None
-    rpe: float | None = Field(None, ge=1, le=10)
+    # Obergrenzen und kein inf/nan: ein Tippfehler oder ein kaputter
+    # Offline-Stapel soll nicht als Rekord in Volumen und Bestleistung landen.
+    weight_kg: float | None = Field(None, ge=0, le=1000, allow_inf_nan=False)
+    reps: int | None = Field(None, ge=1, le=1000)
+    duration_seconds: int | None = Field(None, ge=0, le=86400)
+    distance_meters: float | None = Field(None, ge=0, le=1_000_000, allow_inf_nan=False)
+    rpe: float | None = Field(None, ge=1, le=10, allow_inf_nan=False)
     is_warmup: bool = False
     set_type: str = "normal"
     group_id: str | None = None
@@ -275,11 +293,14 @@ class WorkoutSetCreate(BaseModel):
 
 
 class WorkoutSetUpdate(BaseModel):
-    weight_kg: float | None = None
-    reps: int | None = None
-    duration_seconds: int | None = None
-    distance_meters: float | None = None
-    rpe: float | None = None
+    # Dieselben Grenzen wie beim Anlegen. Ausnahme reps=0: ein Satz, der
+    # nicht ging, darf nachtraeglich auf null gesetzt werden (die Web-Ansicht
+    # schickt dann 0), die App wuerde ein 422 sonst still verwerfen.
+    weight_kg: float | None = Field(None, ge=0, le=1000, allow_inf_nan=False)
+    reps: int | None = Field(None, ge=0, le=1000)
+    duration_seconds: int | None = Field(None, ge=0, le=86400)
+    distance_meters: float | None = Field(None, ge=0, le=1_000_000, allow_inf_nan=False)
+    rpe: float | None = Field(None, ge=1, le=10, allow_inf_nan=False)
     is_warmup: bool | None = None
     set_type: str | None = None
     group_id: str | None = None
@@ -342,7 +363,7 @@ class WorkoutCreate(BaseModel):
 
 class WorkoutUpdate(BaseModel):
     name: str | None = Field(None, max_length=200)
-    finished_at: datetime | None = None
+    finished_at: UtcEingabe | None = None
     notes: str | None = Field(None, max_length=500)
     rating: int | None = Field(None, ge=1, le=5)
     fatigue_level: int | None = Field(None, ge=1, le=5)
@@ -759,6 +780,7 @@ class UebungsvorschlagOut(BaseModel):
     name: str
     kategorie: str
     equipment: str
+    geraet: str = ""
     gruppe: str
     gruppenname: str
     grunduebung: bool
@@ -794,6 +816,7 @@ class JetztUebungOut(BaseModel):
     name: str
     kategorie: str
     equipment: str
+    geraet: str = ""
     gruppenname: str
     saetze: int
     pause_s: int

@@ -389,7 +389,7 @@ export default function KoerperPage() {
                   >
                     <span>{ex.name}</span>
                     <span className="klein gedaempft">
-                      {ex.equipment}
+                      {ex.geraet || ex.equipment}
                       {ex.griff && <> &middot; {ex.griff}</>}
                       {ex.is_compound && <> &middot; Grundübung</>}
                       {!ex.machbar && (

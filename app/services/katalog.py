@@ -1,4 +1,4 @@
-"""Den Uebungskatalog aus dem Quelltext in die Datenbank abgleichen.
+"""Den Uebungskatalog aus dem Bestand wissen-fitness in die Datenbank abgleichen.
 
 Laeuft bei jedem Start. Idempotent, und es wird **nichts geloescht**: eine
 Uebung, die im Katalog nicht mehr steht, bleibt in der Datenbank stehen, weil
@@ -23,9 +23,11 @@ from __future__ import annotations
 
 import logging
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.data.uebungskatalog import KATALOG, UMBENENNUNGEN, Katalogeintrag
+from app.data import uebungskatalog
+from app.data.uebungskatalog import KATALOG, UMBENENNUNGEN, ZUSAMMENLEGUNGEN, Katalogeintrag
 from app.models import Exercise
 from app.services.muskulatur import GRUPPEN, MUSKELN
 
@@ -99,8 +101,45 @@ def _uebernehmen(zeile: Exercise, eintrag: Katalogeintrag) -> bool:
     return geaendert
 
 
+def _zusammenlegen(db: Session, alt: Exercise, neu: Exercise) -> None:
+    """Alles, was am alten Eintrag haengt, auf den bleibenden umhaengen.
+
+    Ueber alle Mandanten und deshalb als rohes SQL: der Mandantenfilter in
+    ``app/tenant.py`` greift nur bei ORM-Abfragen. Wo eine Eindeutigkeit
+    kollidieren wuerde, bleibt ein Eintrag: beim Rekord der hoehere Wert, bei
+    der Auswahl die des bleibenden Eintrags.
+    """
+    p = {"alt": alt.id, "neu": neu.id}
+    # Rekorde: je Mandant und Art bleibt der hoehere.
+    db.execute(text(
+        "DELETE FROM personal_record WHERE id IN ("
+        " SELECT a.id FROM personal_record a JOIN personal_record n"
+        " ON n.owner_sub = a.owner_sub AND n.pr_type = a.pr_type AND n.exercise_id = :neu"
+        " WHERE a.exercise_id = :alt AND a.value <= n.value)"), p)
+    db.execute(text(
+        "DELETE FROM personal_record WHERE id IN ("
+        " SELECT n.id FROM personal_record n JOIN personal_record a"
+        " ON a.owner_sub = n.owner_sub AND a.pr_type = n.pr_type AND a.exercise_id = :alt"
+        " WHERE n.exercise_id = :neu)"), p)
+    db.execute(text(
+        "DELETE FROM exercise_selection WHERE exercise_id = :alt AND owner_sub IN ("
+        " SELECT owner_sub FROM exercise_selection WHERE exercise_id = :neu)"), p)
+    for tabelle in ("workout_set", "plan_exercise", "personal_record", "exercise_selection"):
+        db.execute(text(f"UPDATE {tabelle} SET exercise_id = :neu WHERE exercise_id = :alt"), p)
+    db.delete(alt)
+    db.flush()
+
+
 def katalog_einspielen(db: Session) -> dict[str, int]:
-    """Abgleich ausfuehren. Gibt die Zaehlstaende zurueck, fuer das Startprotokoll."""
+    """Abgleich ausfuehren. Gibt die Zaehlstaende zurueck, fuer das Startprotokoll.
+
+    Hat der Bestand Befunde, wird nichts angefasst (fail-closed): die Datenbank
+    behaelt ihren Katalog, ``befunde`` nennt die Zahl.
+    """
+    if uebungskatalog.BEFUNDE or not KATALOG:
+        return {"angelegt": 0, "aktualisiert": 0, "umbenannt": 0, "nachgetragen": 0,
+                "zusammengelegt": 0, "befunde": len(uebungskatalog.BEFUNDE) or 1,
+                "gesamt": db.query(Exercise).execution_options(skip_tenant=True).count()}
     # Ohne Mandanten-Scoping arbeiten: der Katalog ist geteilt, und dieser
     # Lauf gehoert zu keinem Konto.
     vorhandene = {
@@ -143,6 +182,20 @@ def katalog_einspielen(db: Session) -> dict[str, int]:
         if _uebernehmen(zeile, eintrag):
             aktualisiert += 1
 
+    zusammengelegt = 0
+    for alt_name, neu_name in ZUSAMMENLEGUNGEN.items():
+        alt = vorhandene.get(alt_name)
+        neu = vorhandene.get(neu_name)
+        if alt is None or neu is None or alt is neu:
+            continue
+        if alt.created_by_sub is not None or neu.created_by_sub is not None:
+            # Eigenanlagen gehoeren dem Nutzer, auch wenn sie so heissen.
+            continue
+        db.flush()
+        _zusammenlegen(db, alt, neu)
+        del vorhandene[alt_name]
+        zusammengelegt += 1
+
     # Bestandsuebungen ohne Anteile bekommen sie aus ihren alten Listen. Das
     # betrifft Eintraege, die nicht mehr im Katalog stehen, aber in
     # Trainingsplaenen haengen.
@@ -162,5 +215,7 @@ def katalog_einspielen(db: Session) -> dict[str, int]:
         "aktualisiert": aktualisiert,
         "umbenannt": umbenannt,
         "nachgetragen": nachgetragen,
+        "zusammengelegt": zusammengelegt,
+        "befunde": 0,
         "gesamt": len(vorhandene),
     }

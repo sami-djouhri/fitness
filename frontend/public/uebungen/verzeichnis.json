@@ -3,9 +3,17 @@
  "groesse": 256,
  "rahmen": 16,
  "uebungen": {
+  "Abduktorenmaschine": {
+   "datei": "beine_oeffnen-6c3a7224.webp",
+   "dauer_ms": 2400
+  },
   "Adduktoren-Dehnung sitzend": {
-   "datei": "dehnen-4519713e.webp",
+   "datei": "dehnen_schmetterling-52bd66c5.webp",
    "dauer_ms": 5200
+  },
+  "Adduktorenmaschine": {
+   "datei": "beine_oeffnen-c5f613c3.webp",
+   "dauer_ms": 2400
   },
   "Archer-Klimmzüge": {
    "datei": "ziehen_vertikal-93df1877.webp",
@@ -13,6 +21,10 @@
   },
   "Archer-Liegestütze": {
    "datei": "liegestuetz-fd3b805f.webp",
+   "dauer_ms": 2200
+  },
+  "Armkreisen": {
+   "datei": "seitheben-86c5261d.webp",
    "dauer_ms": 2200
   },
   "Arnold-Drücken": {
@@ -39,6 +51,10 @@
    "datei": "rudern_liegend-6b81d47c.webp",
    "dauer_ms": 2400
   },
+  "Band-Außenrotation": {
+   "datei": "rotation-e80c62b2.webp",
+   "dauer_ms": 2600
+  },
   "Band-Curls": {
    "datei": "armbeugen-d9ab1322.webp",
    "dauer_ms": 2000
@@ -50,6 +66,10 @@
   "Band-Fliegende": {
    "datei": "fliegende-00306981.webp",
    "dauer_ms": 2600
+  },
+  "Band-Hammer-Curls": {
+   "datei": "armbeugen-3bae0f50.webp",
+   "dauer_ms": 2000
   },
   "Band-Latzug": {
    "datei": "latzug-85e38318.webp",
@@ -71,6 +91,10 @@
    "datei": "druecken_vertikal-40d06519.webp",
    "dauer_ms": 2200
   },
+  "Band-Seitschritte": {
+   "datei": "tragen-c2bb73bb.webp",
+   "dauer_ms": 1400
+  },
   "Band-Trizepsdrücken": {
    "datei": "armstrecken-303d5730.webp",
    "dauer_ms": 2000
@@ -81,6 +105,10 @@
   },
   "Bankdrücken": {
    "datei": "druecken_horizontal-b43c65fb.webp",
+   "dauer_ms": 2200
+  },
+  "Bankdrücken an der Multipresse": {
+   "datei": "druecken_horizontal-fde9bf56.webp",
    "dauer_ms": 2200
   },
   "Bauchroller": {
@@ -107,6 +135,10 @@
    "datei": "beinpresse-869ada10.webp",
    "dauer_ms": 2800
   },
+  "Beinrückseiten-Dehnung mit Band": {
+   "datei": "dehnen_bein_hoch-c29290d2.webp",
+   "dauer_ms": 5200
+  },
   "Beinrückseiten-Dehnung sitzend": {
    "datei": "dehnen_sitzend-a7008210.webp",
    "dauer_ms": 5200
@@ -114,6 +146,10 @@
   "Beinrückseiten-Dehnung stehend": {
    "datei": "dehnen_vorbeuge-2dcfa056.webp",
    "dauer_ms": 5200
+  },
+  "Beinschwingen": {
+   "datei": "tragen-a3eabfa4.webp",
+   "dauer_ms": 1400
   },
   "Beinstrecker": {
    "datei": "beinstrecker-6e69d807.webp",
@@ -132,8 +168,12 @@
    "dauer_ms": 2000
   },
   "Bizeps-Wanddehnung": {
-   "datei": "dehnen-5ee91395.webp",
+   "datei": "dehnen_wand-4383c4b1.webp",
    "dauer_ms": 5200
+  },
+  "Box Jumps": {
+   "datei": "beugen_knie-0334310a.webp",
+   "dauer_ms": 2800
   },
   "Breite Klimmzüge": {
    "datei": "ziehen_vertikal-23969d79.webp",
@@ -143,12 +183,28 @@
    "datei": "liegestuetz-a996fb6d.webp",
    "dauer_ms": 2200
   },
+  "Brezel-Dehnung": {
+   "datei": "dehnen_drehung_liegend-6bf1fddf.webp",
+   "dauer_ms": 5200
+  },
   "Brustdehnung an der Wand": {
-   "datei": "dehnen-078239b1.webp",
+   "datei": "dehnen_wand-fbbce82a.webp",
    "dauer_ms": 5200
   },
   "Brustdehnung liegend": {
-   "datei": "dehnen-dc30bcf4.webp",
+   "datei": "dehnen_arme_liegend-9b63ab0e.webp",
+   "dauer_ms": 5200
+  },
+  "Brustgestütztes Kurzhantelrudern": {
+   "datei": "ziehen_horizontal-6ca8db71.webp",
+   "dauer_ms": 2400
+  },
+  "Brustpresse": {
+   "datei": "druecken_horizontal-e4942e3a.webp",
+   "dauer_ms": 2200
+  },
+  "Brustöffner stehend": {
+   "datei": "dehnen_brustoeffner-1ca408d5.webp",
    "dauer_ms": 5200
   },
   "Bulgarische Kniebeugen": {
@@ -156,8 +212,8 @@
    "dauer_ms": 2800
   },
   "Burpees": {
-   "datei": "cardio-ca9bd760.webp",
-   "dauer_ms": 1000
+   "datei": "burpee-5786ba67.webp",
+   "dauer_ms": 1800
   },
   "Butterfly": {
    "datei": "fliegende-e8663559.webp",
@@ -166,6 +222,10 @@
   "Bärenstand": {
    "datei": "vierfuessler-d90a942f.webp",
    "dauer_ms": 3000
+  },
+  "Bäuchlings Y-T-W": {
+   "datei": "superman-989b11ec.webp",
+   "dauer_ms": 2600
   },
   "Cable Woodchops": {
    "datei": "rotation-edcb841f.webp",
@@ -178,6 +238,10 @@
   "Copenhagen Plank": {
    "datei": "halten-5a1cfb83.webp",
    "dauer_ms": 4400
+  },
+  "Couch-Dehnung": {
+   "datei": "dehnen_ausfall-417cd935.webp",
+   "dauer_ms": 5200
   },
   "Crosstrainer": {
    "datei": "cardio-371d2e8a.webp",
@@ -207,13 +271,21 @@
    "datei": "dip-8fb26b5d.webp",
    "dauer_ms": 2400
   },
+  "Dragon Flag": {
+   "datei": "beinheben-efb4b4c1.webp",
+   "dauer_ms": 2400
+  },
   "Drehsitz (Wirbelsäulen-Rotation)": {
-   "datei": "dehnen-4f6c9428.webp",
+   "datei": "dehnen_drehsitz-2eb82dbf.webp",
    "dauer_ms": 5200
   },
   "Einarmige Liegestütze": {
    "datei": "liegestuetz-39b8291e.webp",
    "dauer_ms": 2200
+  },
+  "Einbeinige Beinpresse": {
+   "datei": "beugen_knie-f8e03911.webp",
+   "dauer_ms": 2800
   },
   "Einbeinige Glute Bridge": {
    "datei": "bruecke-88349284.webp",
@@ -235,6 +307,10 @@
    "datei": "radfahren-e61584a5.webp",
    "dauer_ms": 1200
   },
+  "Ergometer-Intervalle": {
+   "datei": "radfahren-b9398b73.webp",
+   "dauer_ms": 1200
+  },
   "Face Pulls": {
    "datei": "reverse_fly-f1b98c14.webp",
    "dauer_ms": 2400
@@ -251,21 +327,33 @@
    "datei": "tragen-92b5b9af.webp",
    "dauer_ms": 1400
   },
+  "Faszienrolle Adduktoren": {
+   "datei": "rolle_bauch-c6e56145.webp",
+   "dauer_ms": 3600
+  },
+  "Faszienrolle Gesäß": {
+   "datei": "rolle_sitz-6df633e7.webp",
+   "dauer_ms": 3600
+  },
+  "Faszienrolle Latissimus": {
+   "datei": "rolle_seite-f6872bf2.webp",
+   "dauer_ms": 3600
+  },
   "Faszienrolle Oberschenkel hinten": {
-   "datei": "dehnen-05b6bf56.webp",
-   "dauer_ms": 5200
+   "datei": "rolle_sitz-134b8760.webp",
+   "dauer_ms": 3600
   },
   "Faszienrolle Oberschenkel vorne": {
-   "datei": "dehnen-0391bd59.webp",
-   "dauer_ms": 5200
+   "datei": "rolle_bauch-5cf68dd0.webp",
+   "dauer_ms": 3600
   },
   "Faszienrolle Waden": {
-   "datei": "dehnen-05952509.webp",
-   "dauer_ms": 5200
+   "datei": "rolle_sitz-27685213.webp",
+   "dauer_ms": 3600
   },
   "Faszienrolle oberer Rücken": {
-   "datei": "dehnen-71fe78d6.webp",
-   "dauer_ms": 5200
+   "datei": "rolle_ruecken-56e046ee.webp",
+   "dauer_ms": 3600
   },
   "Flutter Kicks": {
    "datei": "beinheben-0abf16cc.webp",
@@ -284,16 +372,24 @@
    "dauer_ms": 2800
   },
   "Froschdehnung": {
-   "datei": "dehnen-780d9662.webp",
+   "datei": "dehnen_frosch-9b99e7e7.webp",
    "dauer_ms": 5200
   },
+  "Gehende Ausfallschritte": {
+   "datei": "ausfallschritt-13bb890f.webp",
+   "dauer_ms": 2800
+  },
   "Gesäßdehnung liegend (Piriformis)": {
-   "datei": "dehnen-4ede58ac.webp",
+   "datei": "dehnen_knie_brust-8cdf55e8.webp",
    "dauer_ms": 5200
   },
   "Glute Bridge": {
    "datei": "bruecke-c276d12d.webp",
    "dauer_ms": 2400
+  },
+  "Glückliches Baby": {
+   "datei": "dehnen_knie_brust-d60250c9.webp",
+   "dauer_ms": 5200
   },
   "Goblet-Kniebeugen": {
    "datei": "beugen_knie-8c93300b.webp",
@@ -303,6 +399,14 @@
    "datei": "hueftstreckung-15684691.webp",
    "dauer_ms": 2600
   },
+  "Gorilla-Rudern": {
+   "datei": "ziehen_horizontal-4b0f3e5e.webp",
+   "dauer_ms": 2400
+  },
+  "Hackenschmidt-Kniebeugen": {
+   "datei": "beugen_knie-11896399.webp",
+   "dauer_ms": 2800
+  },
   "Hammer-Curls": {
    "datei": "armbeugen-7a54c6fd.webp",
    "dauer_ms": 2000
@@ -310,6 +414,10 @@
   "Hampelmänner": {
    "datei": "hampelmann-10654df9.webp",
    "dauer_ms": 900
+  },
+  "Handgelenk-Mobilisation": {
+   "datei": "vierfuessler-6f278a4a.webp",
+   "dauer_ms": 3000
   },
   "Handgelenks-Curls": {
    "datei": "armbeugen-dc2490eb.webp",
@@ -347,6 +455,10 @@
    "datei": "hohlkoerper-6c68a732.webp",
    "dauer_ms": 4400
   },
+  "Hollow Rocks": {
+   "datei": "hohlkoerper-6c68a732.webp",
+   "dauer_ms": 4400
+  },
   "Hyperextensions": {
    "datei": "superman-bae36846.webp",
    "dauer_ms": 2600
@@ -359,6 +471,10 @@
    "datei": "rotation-79541be9.webp",
    "dauer_ms": 2600
   },
+  "Hüfte öffnen im Stand": {
+   "datei": "rotation-9bd276e3.webp",
+   "dauer_ms": 2600
+  },
   "Hüftkreisen im Vierfüßlerstand": {
    "datei": "rotation-8a43a513.webp",
    "dauer_ms": 2600
@@ -366,6 +482,14 @@
   "Joggen": {
    "datei": "cardio-95b059f9.webp",
    "dauer_ms": 1000
+  },
+  "Kabel-Brustdrücken stehend": {
+   "datei": "druecken_horizontal-b3aa08e9.webp",
+   "dauer_ms": 2200
+  },
+  "Kabel-Crunches kniend": {
+   "datei": "rumpfbeugen-fd1a67a6.webp",
+   "dauer_ms": 2000
   },
   "Kabel-Curls": {
    "datei": "armbeugen-89bf2b49.webp",
@@ -375,6 +499,14 @@
    "datei": "fliegende-6f0c6a12.webp",
    "dauer_ms": 2600
   },
+  "Kabel-Frontheben": {
+   "datei": "frontheben-4e4b23a3.webp",
+   "dauer_ms": 2200
+  },
+  "Kabel-Hammer-Curls mit Seil": {
+   "datei": "armbeugen-bc125010.webp",
+   "dauer_ms": 2000
+  },
   "Kabel-Kickbacks": {
    "datei": "hueftstreckung-cb65c275.webp",
    "dauer_ms": 2600
@@ -382,6 +514,10 @@
   "Kabel-Pull-Through": {
    "datei": "hueftstreckung-1a57c6c5.webp",
    "dauer_ms": 2600
+  },
+  "Kabel-Reverse-Flys": {
+   "datei": "reverse_fly-e7d0944e.webp",
+   "dauer_ms": 2400
   },
   "Kabel-Seitheben": {
    "datei": "seitheben-6808e492.webp",
@@ -423,6 +559,10 @@
    "datei": "tragen-fd931f89.webp",
    "dauer_ms": 1400
   },
+  "Kettlebell-Kreuzheben": {
+   "datei": "kreuzheben-fdd7c153.webp",
+   "dauer_ms": 3000
+  },
   "Kettlebell-Rudern im Stütz": {
    "datei": "ziehen_horizontal-15969372.webp",
    "dauer_ms": 2400
@@ -443,6 +583,10 @@
    "datei": "cardio-4cd87114.webp",
    "dauer_ms": 1000
   },
+  "Kettlebell-Umsetzen und Drücken": {
+   "datei": "druecken_vertikal-4c60cdd9.webp",
+   "dauer_ms": 2200
+  },
   "Kettlebell-Windmühle": {
    "datei": "rotation-ccf991ea.webp",
    "dauer_ms": 2600
@@ -450,6 +594,10 @@
   "Kindshaltung": {
    "datei": "dehnen_kind-ec1ece2a.webp",
    "dauer_ms": 5200
+  },
+  "Kinn einziehen": {
+   "datei": "kinn_einziehen-8d3f3820.webp",
+   "dauer_ms": 2800
   },
   "Kinnstange-Hang": {
    "datei": "haengen-e3bebd97.webp",
@@ -463,6 +611,10 @@
    "datei": "ziehen_vertikal-c464a452.webp",
    "dauer_ms": 2600
   },
+  "Klimmzüge mit Band-Unterstützung": {
+   "datei": "ziehen_vertikal-29bf3348.webp",
+   "dauer_ms": 2600
+  },
   "Klimmzüge mit Zusatzgewicht": {
    "datei": "ziehen_vertikal-e51bb231.webp",
    "dauer_ms": 2600
@@ -471,9 +623,17 @@
    "datei": "ziehen_vertikal-e8f2f0fe.webp",
    "dauer_ms": 2600
   },
+  "Knicks-Ausfallschritte": {
+   "datei": "ausfallschritt-5d6a149e.webp",
+   "dauer_ms": 2800
+  },
   "Knie anziehen im Schlingentrainer": {
    "datei": "beinheben-ae5b7c94.webp",
    "dauer_ms": 2400
+  },
+  "Knie-zur-Wand": {
+   "datei": "dehnen_ausfall-ce839283.webp",
+   "dauer_ms": 5200
   },
   "Kniebeugen": {
    "datei": "beugen_knie-d80b31d9.webp",
@@ -481,6 +641,10 @@
   },
   "Kniebeugen Körpergewicht": {
    "datei": "beugen_knie-d8dda22f.webp",
+   "dauer_ms": 2800
+  },
+  "Kniebeugen an der Multipresse": {
+   "datei": "beugen_knie-c6407569.webp",
    "dauer_ms": 2800
   },
   "Kniebeugen-Sprünge": {
@@ -519,6 +683,10 @@
    "datei": "ausfallschritt-d745af20.webp",
    "dauer_ms": 2800
   },
+  "Kurzhantel-Außenrotation liegend": {
+   "datei": "rotation-81e674fc.webp",
+   "dauer_ms": 2600
+  },
   "Kurzhantel-Bankdrücken": {
    "datei": "druecken_horizontal-fde9bf56.webp",
    "dauer_ms": 2200
@@ -538,6 +706,10 @@
   "Kurzhantel-Hip-Thrusts": {
    "datei": "bruecke-bcd03eaa.webp",
    "dauer_ms": 2400
+  },
+  "Kurzhantel-Kreuzheben": {
+   "datei": "kreuzheben-9016855a.webp",
+   "dauer_ms": 3000
   },
   "Kurzhantel-Kreuzheben rumänisch": {
    "datei": "hueftstreckung-2ef982a2.webp",
@@ -560,19 +732,23 @@
    "dauer_ms": 2600
   },
   "Kurzhantel-Shrugs": {
-   "datei": "seitheben-b08d12a4.webp",
-   "dauer_ms": 2200
+   "datei": "schulterheben-e4605162.webp",
+   "dauer_ms": 2000
+  },
+  "Kurzhantel-Step-Ups": {
+   "datei": "ausfallschritt-3feafd00.webp",
+   "dauer_ms": 2800
+  },
+  "Kurzhantel-Sumo-Kniebeugen": {
+   "datei": "beugen_knie-30cc68f7.webp",
+   "dauer_ms": 2800
   },
   "Kurzhantel-Wadenheben": {
    "datei": "wade-53e789d7.webp",
    "dauer_ms": 1800
   },
   "Kurzhantel-Überzüge": {
-   "datei": "fliegende-3cad3285.webp",
-   "dauer_ms": 2600
-  },
-  "Kurzhantel-Überzüge liegend": {
-   "datei": "fliegende-cacffffc.webp",
+   "datei": "fliegende-f436948e.webp",
    "dauer_ms": 2600
   },
   "Kurzhantelrudern beidarmig": {
@@ -587,9 +763,17 @@
    "datei": "l_sitz-5de15f24.webp",
    "dauer_ms": 4400
   },
-  "Langhantel-Shrugs": {
-   "datei": "seitheben-3dcb3b37.webp",
+  "Landmine-Drücken": {
+   "datei": "druecken_vertikal-2349a17d.webp",
    "dauer_ms": 2200
+  },
+  "Landmine-Rotation": {
+   "datei": "rotation-3ce220a3.webp",
+   "dauer_ms": 2600
+  },
+  "Langhantel-Shrugs": {
+   "datei": "schulterheben-9705d0dc.webp",
+   "dauer_ms": 2000
   },
   "Langhantelrudern": {
    "datei": "ziehen_horizontal-9ed2b230.webp",
@@ -607,6 +791,10 @@
    "datei": "latzug-f8986b90.webp",
    "dauer_ms": 2600
   },
+  "Latzug einarmig am Kabel": {
+   "datei": "latzug-1d4f7df8.webp",
+   "dauer_ms": 2600
+  },
   "Latzug enger Griff": {
    "datei": "latzug-34e2b3b3.webp",
    "dauer_ms": 2600
@@ -615,8 +803,12 @@
    "datei": "cardio-139a9e06.webp",
    "dauer_ms": 1000
   },
+  "Laufband bergauf gehen": {
+   "datei": "tragen-34385e47.webp",
+   "dauer_ms": 1400
+  },
   "Liegende Drehdehnung": {
-   "datei": "dehnen-d17186b8.webp",
+   "datei": "dehnen_drehung_liegend-1fcec0fe.webp",
    "dauer_ms": 5200
   },
   "Liegestütz-Schulterblattschieben": {
@@ -639,6 +831,10 @@
    "datei": "liegestuetz-b04aa91b.webp",
    "dauer_ms": 2200
   },
+  "Liegestütze auf den Knien": {
+   "datei": "liegestuetz-4f52fde0.webp",
+   "dauer_ms": 2200
+  },
   "Liegestütze erhöht": {
    "datei": "liegestuetz_erhoeht-faed09fa.webp",
    "dauer_ms": 2200
@@ -647,13 +843,29 @@
    "datei": "liegestuetz-bfdce53b.webp",
    "dauer_ms": 2200
   },
+  "Liegestütze mit Band": {
+   "datei": "liegestuetz-68bfaae8.webp",
+   "dauer_ms": 2200
+  },
+  "Medizinball-Rotationswurf": {
+   "datei": "rotation-fcb43a83.webp",
+   "dauer_ms": 2600
+  },
+  "Medizinball-Slams": {
+   "datei": "kreuzheben-f40db38d.webp",
+   "dauer_ms": 3000
+  },
   "Mountain Climbers": {
    "datei": "bergsteiger-a7c5b392.webp",
    "dauer_ms": 1000
   },
   "Nackendehnung seitlich": {
-   "datei": "dehnen-31d1d1e8.webp",
+   "datei": "dehnen_nacken-bcd05672.webp",
    "dauer_ms": 5200
+  },
+  "Negativ-Kurzhanteldrücken": {
+   "datei": "druecken_horizontal-fc9a2e07.webp",
+   "dauer_ms": 2200
   },
   "Negative Dips": {
    "datei": "dip-ccb37616.webp",
@@ -667,9 +879,17 @@
    "datei": "hueftstreckung-6f15c100.webp",
    "dauer_ms": 2600
   },
-  "Oberer-Trapez-Dehnung": {
-   "datei": "dehnen-7484cdec.webp",
-   "dauer_ms": 5200
+  "Offenes Buch": {
+   "datei": "rotation-664954dd.webp",
+   "dauer_ms": 2600
+  },
+  "Pallof-Press am Kabel": {
+   "datei": "rotation-d09a5725.webp",
+   "dauer_ms": 2600
+  },
+  "Pendlay-Rudern": {
+   "datei": "ziehen_horizontal-24718433.webp",
+   "dauer_ms": 2400
   },
   "Pike-Liegestütze": {
    "datei": "druecken_vertikal-d4b915da.webp",
@@ -691,6 +911,10 @@
    "datei": "halten-ea50d144.webp",
    "dauer_ms": 4400
   },
+  "Plank auf den Knien": {
+   "datei": "halten-c96b6e97.webp",
+   "dauer_ms": 4400
+  },
   "Plank mit Schulterberührung": {
    "datei": "halten-c463078f.webp",
    "dauer_ms": 4400
@@ -703,19 +927,35 @@
    "datei": "liegestuetz-4dcdf649.webp",
    "dauer_ms": 2200
   },
+  "Push Press": {
+   "datei": "druecken_vertikal-aff107e2.webp",
+   "dauer_ms": 2200
+  },
   "Quad-Dehnung stehend": {
    "datei": "dehnen_quad-e823f7ed.webp",
    "dauer_ms": 5200
+  },
+  "Rack Pulls": {
+   "datei": "kreuzheben-71a1c3c9.webp",
+   "dauer_ms": 3000
+  },
+  "Radfahren": {
+   "datei": "radfahren-ccaa646b.webp",
+   "dauer_ms": 1200
+  },
+  "Reverse Butterfly": {
+   "datei": "reverse_fly-0d8158ca.webp",
+   "dauer_ms": 2400
   },
   "Reverse Curls": {
    "datei": "armbeugen-09fca065.webp",
    "dauer_ms": 2000
   },
-  "Reverse Flys": {
-   "datei": "reverse_fly-0d8158ca.webp",
+  "Rudergerät": {
+   "datei": "rudern_sitzend-c41e4d62.webp",
    "dauer_ms": 2400
   },
-  "Rudergerät": {
+  "Rudergerät Intervalle": {
    "datei": "rudern_sitzend-c41e4d62.webp",
    "dauer_ms": 2400
   },
@@ -735,41 +975,69 @@
    "datei": "ausfallschritt-4bd505a5.webp",
    "dauer_ms": 2800
   },
+  "SZ-Curls": {
+   "datei": "armbeugen-3bc44d45.webp",
+   "dauer_ms": 2000
+  },
+  "SZ-Stirndrücken": {
+   "datei": "armstrecken-7cbb5edf.webp",
+   "dauer_ms": 2000
+  },
   "Schattenboxen": {
    "datei": "cardio-9d6b69e9.webp",
    "dauer_ms": 1000
   },
+  "Scheibenwischer hängend": {
+   "datei": "beinheben_haengend-42400a30.webp",
+   "dauer_ms": 2600
+  },
   "Schollenmuskel-Dehnung sitzend": {
-   "datei": "dehnen-8b1f34d4.webp",
+   "datei": "dehnen_sitzend-9862c20c.webp",
    "dauer_ms": 5200
   },
   "Schrägbank-Curls": {
    "datei": "armbeugen-1f26500c.webp",
    "dauer_ms": 2000
   },
+  "Schrägbank-Fliegende": {
+   "datei": "fliegende-efb8ff57.webp",
+   "dauer_ms": 2600
+  },
   "Schrägbankdrücken": {
    "datei": "druecken_schraeg-a70b7484.webp",
+   "dauer_ms": 2200
+  },
+  "Schrägbankdrücken an der Multipresse": {
+   "datei": "druecken_schraeg-18e313db.webp",
    "dauer_ms": 2200
   },
   "Schulter-Dislokationen mit Band": {
    "datei": "rotation-fb87bd0a.webp",
    "dauer_ms": 2600
   },
+  "Schulterblattheber-Dehnung": {
+   "datei": "dehnen_nacken-9ad3c536.webp",
+   "dauer_ms": 5200
+  },
   "Schulterdehnung Türrahmen": {
-   "datei": "dehnen-9d4e9857.webp",
+   "datei": "dehnen_tuerrahmen-a9e5a3cf.webp",
    "dauer_ms": 5200
   },
   "Schulterdehnung quer": {
-   "datei": "dehnen-248fd242.webp",
+   "datei": "dehnen_arm_quer-00ad3fa6.webp",
    "dauer_ms": 5200
   },
   "Schulterdrücken": {
    "datei": "druecken_vertikal-530c2d78.webp",
    "dauer_ms": 2200
   },
-  "Schulterkreisen mit Band": {
-   "datei": "rotation-498869bb.webp",
-   "dauer_ms": 2600
+  "Schulterpresse": {
+   "datei": "druecken_vertikal-41035bc6.webp",
+   "dauer_ms": 2200
+  },
+  "Scottcurls an der Schrägbank": {
+   "datei": "armbeugen-3a88452a.webp",
+   "dauer_ms": 2000
   },
   "Seilspringen": {
    "datei": "hampelmann-9a34f605.webp",
@@ -792,7 +1060,11 @@
    "dauer_ms": 5200
   },
   "Seitlicher Plank": {
-   "datei": "halten-f41fc6f8.webp",
+   "datei": "seitstuetz-e01ab044.webp",
+   "dauer_ms": 4400
+  },
+  "Seitlicher Plank auf den Knien": {
+   "datei": "seitstuetz_knie-cfdd8b2e.webp",
    "dauer_ms": 4400
   },
   "Sissy-Kniebeugen": {
@@ -815,9 +1087,17 @@
    "datei": "armbeugen-9bdd7e8a.webp",
    "dauer_ms": 2000
   },
+  "Sprint-Intervalle": {
+   "datei": "cardio-3633cef3.webp",
+   "dauer_ms": 1000
+  },
   "Step-Ups": {
    "datei": "ausfallschritt-3feafd00.webp",
    "dauer_ms": 2800
+  },
+  "Stepper": {
+   "datei": "cardio-6e88dd3f.webp",
+   "dauer_ms": 1000
   },
   "Sumo-Kniebeugen": {
    "datei": "beugen_knie-c0cd1545.webp",
@@ -831,9 +1111,17 @@
    "datei": "superman-ac2058f5.webp",
    "dauer_ms": 2600
   },
+  "T-Bar-Rudern": {
+   "datei": "ziehen_horizontal-bf543ca1.webp",
+   "dauer_ms": 2400
+  },
   "Tauben-Pose": {
-   "datei": "dehnen-e0a75f82.webp",
+   "datei": "dehnen_taube-4b4fa4fb.webp",
    "dauer_ms": 5200
+  },
+  "Thruster mit Kurzhanteln": {
+   "datei": "beugen_knie-c7b68800.webp",
+   "dauer_ms": 2800
   },
   "Tiefe Hocke halten": {
    "datei": "tiefe_hocke-81f00b3f.webp",
@@ -857,6 +1145,10 @@
   },
   "Trizepsdrücken am Kabel": {
    "datei": "armstrecken-303d5730.webp",
+   "dauer_ms": 2000
+  },
+  "Trizepsdrücken einarmig am Kabel": {
+   "datei": "armstrecken-18515b20.webp",
    "dauer_ms": 2000
   },
   "Trizepsdrücken über Kopf am Kabel": {
@@ -888,11 +1180,11 @@
    "dauer_ms": 2800
   },
   "Unterarm-Beugerdehnung": {
-   "datei": "dehnen-e1c9f3f9.webp",
+   "datei": "dehnen_unterarm-d047ef57.webp",
    "dauer_ms": 5200
   },
   "Unterarm-Streckerdehnung": {
-   "datei": "dehnen-76da1512.webp",
+   "datei": "dehnen_unterarm-9e8d279b.webp",
    "dauer_ms": 5200
   },
   "V-Ups": {
@@ -902,6 +1194,10 @@
   "Wadendehnung an der Wand": {
    "datei": "dehnen_ausfall-dd6991c9.webp",
    "dauer_ms": 5200
+  },
+  "Wadenheben an der Beinpresse": {
+   "datei": "wade-53e789d7.webp",
+   "dauer_ms": 1800
   },
   "Wadenheben beidbeinig": {
    "datei": "wade-53e789d7.webp",
@@ -919,6 +1215,18 @@
    "datei": "wade-53e789d7.webp",
    "dauer_ms": 1800
   },
+  "Wall Balls": {
+   "datei": "beugen_knie-98c04f2d.webp",
+   "dauer_ms": 2800
+  },
+  "Wandengel": {
+   "datei": "seitheben-21d36ae6.webp",
+   "dauer_ms": 2200
+  },
+  "Wandern": {
+   "datei": "tragen-85e70d4e.webp",
+   "dauer_ms": 1400
+  },
   "Wandsitzen": {
    "datei": "wandsitz-f230e906.webp",
    "dauer_ms": 4400
@@ -931,12 +1239,16 @@
    "datei": "reverse_fly-301ef508.webp",
    "dauer_ms": 2400
   },
+  "Zottman-Curls": {
+   "datei": "armbeugen-9bea823d.webp",
+   "dauer_ms": 2000
+  },
   "Zügiges Gehen": {
    "datei": "tragen-0d56ab19.webp",
    "dauer_ms": 1400
   },
   "Überkopf-Trizepsdehnung": {
-   "datei": "dehnen-0d1555a1.webp",
+   "datei": "dehnen_trizeps-a0a6df65.webp",
    "dauer_ms": 5200
   },
   "Überkopf-Trizepsdrücken": {

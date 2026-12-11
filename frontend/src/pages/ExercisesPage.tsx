@@ -4,7 +4,8 @@ import Uebungsbild from '../components/Uebungsbild';
 import { api } from '../api';
 import type { Exercise, Geraet, RecommendationsResponse, ExerciseRecommendation } from '../types';
 
-const CATEGORIES = ['Brust', 'Rücken', 'Schultern', 'Arme', 'Beine', 'Core', 'Cardio', 'Dehnung'];
+const CATEGORIES = ['Brust', 'Rücken', 'Schultern', 'Arme', 'Beine', 'Rumpf', 'Cardio', 'Dehnung', 'Mobilität'];
+const OHNE_GERAET = '_ohne';
 const EQUIPMENT = ['Langhantel', 'Kurzhantel', 'Kabelzug', 'Maschine', 'Körpergewicht', 'Band', 'Kettlebell'];
 
 export default function ExercisesPage() {
@@ -19,6 +20,10 @@ export default function ExercisesPage() {
   const [nurMachbar, setNurMachbar] = useState(true);
   const [geraete, setGeraete] = useState<Geraet[]>([]);
   const [braucht, setBraucht] = useState<string[]>([]);
+  // Filter nach Gerät: '' alle, OHNE_GERAET nur ohne Gerät, sonst eine Gerätekennung.
+  // Geht über ``benoetigt``, nicht über ``equipment`` (das kennt nur sieben Kategorien
+  // und führt Medizinball, Dip-Barren und Klimmzugstange unter Körpergewicht).
+  const [geraetFilter, setGeraetFilter] = useState('');
 
   useEffect(() => {
     api.get<RecommendationsResponse>('/progress/recommendations')
@@ -65,9 +70,26 @@ export default function ExercisesPage() {
   const recIds = new Set(recs.map(r => r.exercise_id));
   const recMap = new Map(recs.map(r => [r.exercise_id, r]));
 
+  // Nur Geräte anbieten, die im Katalog vorkommen; die Liste kennt nur wählbare
+  // Geräte, Boden, Wand und Stuhl zählen also als "ohne Gerät".
+  const waehlbar = new Map(geraete.map((g) => [g.id, g]));
+  const anzahl = new Map<string, number>();
+  for (const e of exercises) {
+    for (const g of new Set(e.benoetigt ?? [])) if (waehlbar.has(g)) anzahl.set(g, (anzahl.get(g) ?? 0) + 1);
+  }
+  const ohneGeraet = (e: Exercise) => !(e.benoetigt ?? []).some((g) => waehlbar.has(g));
+  const gruppen = new Map<string, Geraet[]>();
+  for (const g of geraete) {
+    if (!anzahl.has(g.id)) continue;
+    gruppen.set(g.gruppe, [...(gruppen.get(g.gruppe) ?? []), g]);
+  }
+  const gefiltert = !geraetFilter ? exercises
+    : geraetFilter === OHNE_GERAET ? exercises.filter(ohneGeraet)
+    : exercises.filter((e) => (e.benoetigt ?? []).includes(geraetFilter));
+
   // Sort: recommended first, then active (is_selected), then deactivated
-  const nichtMachbar = exercises.filter((e) => e.machbar === false).length;
-  const sichtbar = nurMachbar ? exercises.filter((e) => e.machbar !== false) : exercises;
+  const nichtMachbar = gefiltert.filter((e) => e.machbar === false).length;
+  const sichtbar = nurMachbar ? gefiltert.filter((e) => e.machbar !== false) : gefiltert;
   const sortedExercises = [...sichtbar].sort((a, b) => {
     const aRec = recIds.has(a.id) ? 0 : 1;
     const bRec = recIds.has(b.id) ? 0 : 1;
@@ -159,6 +181,23 @@ export default function ExercisesPage() {
         <Link className="klein" to="/profil">Geräte ändern</Link>
       </div>
 
+      <select
+        aria-label="Nach Gerät filtern"
+        value={geraetFilter}
+        onChange={(e) => setGeraetFilter(e.target.value)}
+        className="mb-8"
+      >
+        <option value="">Jedes Gerät</option>
+        <option value={OHNE_GERAET}>Ohne Gerät ({exercises.filter(ohneGeraet).length})</option>
+        {[...gruppen].map(([gruppe, liste]) => (
+          <optgroup key={gruppe} label={gruppe}>
+            {liste.map((g) => (
+              <option key={g.id} value={g.id}>{g.name} ({anzahl.get(g.id)})</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
         <button
           className={!category ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'}
@@ -197,7 +236,7 @@ export default function ExercisesPage() {
               )}
               <div className="uebung-zeile-meta">
                 <span>{ex.category}</span>
-                <span>{ex.equipment}</span>
+                <span>{ex.geraet || ex.equipment}</span>
                 {ex.is_compound && <span className="grund">Grundübung</span>}
               </div>
               {ex.machbar === false && ex.fehlt_namen.length > 0 && (
@@ -207,7 +246,7 @@ export default function ExercisesPage() {
           </div>
         );
       })}
-      {exercises.length === 0 && <div className="empty">Keine Übungen gefunden</div>}
+      {sortedExercises.length === 0 && <div className="empty">Keine Übungen gefunden</div>}
     </div>
   );
 }

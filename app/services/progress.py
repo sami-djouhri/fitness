@@ -3,7 +3,7 @@
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import and_, desc, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.models import BodyMetric, Exercise, PersonalRecord, Plan, PlanDay, Workout, WorkoutSet
 from app.schemas import (
@@ -14,7 +14,7 @@ from app.schemas import (
     PersonalRecordOut, StrengthLevelOut,
     ReadinessDayAverage, ReadinessCorrelation, ReadinessAnalyticsResponse,
 )
-from app.services import kalender_adapter, startgewicht
+from app.services import kalender_adapter, ortszeit, startgewicht
 from app.services.satzfilter import arbeitssatz, arbeitssatz_klausel
 from app.services.muscle_map import (
     ALL_REGIONS, MUSCLE_TO_REGION, REGION_LABELS, REGION_TO_MUSCLES,
@@ -157,23 +157,22 @@ class ProgressService:
 
         streak = 0
         if last:
-            check_date = now.date()
+            # Tage in Ortszeit: func.date() auf die UTC-Spalte legte ein
+            # Training nach Mitternacht in den Vortag und brach die Serie.
+            trainingstage = {
+                ortszeit.tag_von(w.started_at)
+                for w in self.db.query(Workout).options(load_only(Workout.started_at)).all()
+                if w.started_at is not None
+            }
+            check_date = ortszeit.heute()
             while True:
-                has = (
-                    self.db.query(Workout)
-                    .filter(func.date(Workout.started_at) == check_date.isoformat())
-                    .first()
-                )
+                has = check_date in trainingstage
                 if has:
                     streak += 1
                     check_date -= timedelta(days=1)
                 elif streak == 0:
                     check_date -= timedelta(days=1)
-                    has_yesterday = (
-                        self.db.query(Workout)
-                        .filter(func.date(Workout.started_at) == check_date.isoformat())
-                        .first()
-                    )
+                    has_yesterday = check_date in trainingstage
                     if has_yesterday:
                         streak += 1
                         check_date -= timedelta(days=1)
@@ -188,7 +187,7 @@ class ProgressService:
         # weist ihn an einem Feiertag oder im Urlaub nur als nicht
         # selbstverstaendlich aus. Faellt der Kalender aus, bleibt beides
         # leer und die App sagt zum Tag nichts.
-        tagestyp = self._kalender.tagestyp(now.date())
+        tagestyp = self._kalender.tagestyp(ortszeit.heute())
         tagestyp_hinweis = kalender_adapter.hinweis(
             tagestyp, naechster.name if naechster else None
         )
@@ -231,7 +230,8 @@ class ProgressService:
         if not tage:
             return None
 
-        heute = datetime.now(timezone.utc).weekday()
+        # Wochentag in Ortszeit, sonst galt bis ein oder zwei Uhr noch der Vortag.
+        heute = ortszeit.heute().weekday()
         fuer_heute = [t for t in tage if t.day_of_week == heute]
         if fuer_heute:
             return fuer_heute[0]

@@ -41,7 +41,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Exercise, ExerciseSelection, Workout, WorkoutSet
 from app.services.anteile import gruppenanteile
-from app.services.ausruestung import fehlend, mit_ersatz_machbar, machbar, name as geraetename
+from app.services.ausruestung import anzeige, fehlend, mit_ersatz_machbar, machbar, name as geraetename
 from app.services.muskulatur import GRUPPEN, IDEALER_PPL_ANTEIL, PPL_JE_GRUPPE
 from app.services.profil import ProfilService
 from app.services.progression import ProgressionsService
@@ -90,6 +90,8 @@ class Uebungsvorschlag:
     saetze: int = 3
     pause_s: int = 90
     gewicht_quelle: str = "gemessen"
+    #: Anzeige "womit", siehe ``ausruestung.anzeige``.
+    geraet: str = ""
 
 
 @dataclass
@@ -347,6 +349,7 @@ class EmpfehlungsService:
                     name=uebung.name,
                     kategorie=uebung.category,
                     equipment=uebung.equipment,
+                    geraet=anzeige(uebung.equipment, uebung.benoetigt),
                     gruppe=gruppe.gruppe,
                     gruppenname=gruppe.name,
                     grunduebung=uebung.is_compound,

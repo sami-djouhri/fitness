@@ -3,7 +3,7 @@
 #
 # Reihenfolge:
 #   1. alembic upgrade head    (idempotent, no-op wenn DB up-to-date)
-#   2. katalog_abgleich.py     (Übungskatalog aus dem Quelltext nachziehen, bei JEDEM Start)
+#   2. katalog_abgleich.py     (Übungskatalog aus dem Bestand wissen-fitness nachziehen, bei JEDEM Start; mit Befund nichts)
 #   3. exec uvicorn            (Server läuft als PID 1, Signale kommen korrekt an)
 #
 # Schritt 2 hieß bis 2026-09 `seed_demo_data.py` und lief faktisch genau einmal:

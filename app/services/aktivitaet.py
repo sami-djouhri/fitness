@@ -27,6 +27,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.models import Workout, WorkoutSet
 from app.services.satzfilter import arbeitssatz
 
@@ -192,9 +193,15 @@ def uebertragung_vermerken(db: Session, niveau: Niveau) -> None:
     """Neue Stufe vermerken und die alten Stufen-Marken entfernen."""
     from app.models import AnstossMerker
 
-    db.query(AnstossMerker).filter(
-        AnstossMerker.schluessel.like(MERKER_PRAEFIX + "%")
-    ).delete(synchronize_session=False)
+    # Kein Bulk-DELETE: der Tenant-Filter gilt nur fuer SELECT, so verschwanden
+    # die Marken aller Mandanten.
+    sub = db.info.get("owner_sub") or settings.DEFAULT_OWNER_SUB
+    for alt in db.query(AnstossMerker).filter(
+        AnstossMerker.owner_sub == sub,
+        AnstossMerker.schluessel.like(MERKER_PRAEFIX + "%"),
+    ).all():
+        db.delete(alt)
+    db.flush()
     db.add(AnstossMerker(schluessel=MERKER_PRAEFIX + niveau.stufe))
 
 

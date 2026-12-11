@@ -20,9 +20,10 @@ class Category(str, enum.Enum):
     SCHULTERN = "Schultern"
     ARME = "Arme"
     BEINE = "Beine"
-    CORE = "Core"
+    RUMPF = "Rumpf"
     CARDIO = "Cardio"
     DEHNUNG = "Dehnung"
+    MOBILITAET = "Mobilität"
 
 
 class Equipment(str, enum.Enum):

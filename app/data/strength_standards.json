@@ -38,7 +38,6 @@
     "_ein_gewicht_zwei_haende": "Die vier darunter werden mit EINER Kurzhantel in beiden Haenden ausgefuehrt. Der Musterweg wuerde sie pro Hand rechnen und damit etwa das Doppelte vorschlagen.",
     "Goblet-Kniebeugen":      {"beginner": 0.25, "intermediate": 0.45, "advanced": 0.65, "elite": 0.85},
     "Kurzhantel-Überzüge":    {"beginner": 0.15, "intermediate": 0.28, "advanced": 0.42, "elite": 0.55},
-    "Kurzhantel-Überzüge liegend": {"beginner": 0.15, "intermediate": 0.28, "advanced": 0.42, "elite": 0.55},
     "Französisches Drücken":  {"beginner": 0.14, "intermediate": 0.26, "advanced": 0.4,  "elite": 0.52},
     "Überkopf-Trizepsdrücken":{"beginner": 0.14, "intermediate": 0.26, "advanced": 0.4,  "elite": 0.52}
   },

@@ -1,4 +1,4 @@
-"""Uebungskatalog aus dem Quelltext in die Datenbank abgleichen.
+"""Uebungskatalog aus dem Bestand wissen-fitness in die Datenbank abgleichen.
 
 Laeuft im Entrypoint bei jedem Start. Loest das Seeding der Uebungen aus
 ``seed_demo_data.py`` ab: dort standen sie in einer Liste, die nur beim
@@ -29,10 +29,18 @@ def main() -> int:
         zahlen = katalog_einspielen(db)
     finally:
         db.close()
+    if zahlen["befunde"]:
+        from app.data.uebungskatalog import BEFUNDE, BESTAND_PFAD
+        print(f"[katalog] Bestand {BESTAND_PFAD} hat {zahlen['befunde']} Befunde, nichts eingespielt, "
+              f"{zahlen['gesamt']} Uebungen bleiben wie sie sind")
+        for b in BEFUNDE[:20]:
+            print(f"[katalog] BEFUND {b}")
+        return 0
     print(
         "[katalog] {gesamt} Uebungen im Bestand "
         "({angelegt} neu, {aktualisiert} nachgezogen, "
-        "{umbenannt} umbenannt, {nachgetragen} Anteile ergaenzt)".format(**zahlen)
+        "{umbenannt} umbenannt, {zusammengelegt} zusammengelegt, "
+        "{nachgetragen} Anteile ergaenzt)".format(**zahlen)
     )
     return 0
 

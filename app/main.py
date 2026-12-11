@@ -4,7 +4,11 @@ import os
 import time
 from pathlib import Path
 
+import math
+
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -37,7 +41,7 @@ RATE_CLEANUP_INTERVAL = 300  # 5 minutes
 class AutheliaHeaderMiddleware(BaseHTTPMiddleware):
     """Liest Authelia-Header (Remote-User/Remote-Groups) in request.state.
     Soft-Auth: nur Logging-Stempel. Authelia/Edge-Nginx enforced den Zugriff
-    am Edge (*.daheim.home). Bei lokalem 127.0.0.1-Direktaufruf sind die
+    am Edge (*.home.arpa). Bei lokalem 127.0.0.1-Direktaufruf sind die
     Header leer.
     """
 
@@ -162,6 +166,25 @@ def health():
     except Exception as e:
         from fastapi.responses import JSONResponse
         return JSONResponse({"status": "error", "message": str(e)}, status_code=503)
+
+
+def _endlich(wert):
+    """Ersetzt inf/nan durch Text, damit die Fehlermeldung JSON bleibt."""
+    if isinstance(wert, float) and not math.isfinite(wert):
+        return str(wert)
+    if isinstance(wert, dict):
+        return {k: _endlich(v) for k, v in wert.items()}
+    if isinstance(wert, list):
+        return [_endlich(v) for v in wert]
+    return wert
+
+
+@app.exception_handler(RequestValidationError)
+async def validierung_handler(request: Request, exc: RequestValidationError):
+    # Der Standard-Behandler legt die Eingabe in die Antwort; ist sie inf oder
+    # nan, scheitert das JSON und es wird ein 500. Die App haelt einen Satz mit
+    # 5xx fuer "spaeter nochmal" und blockiert damit ihre Warteschlange.
+    return JSONResponse(status_code=422, content={"detail": _endlich(jsonable_encoder(exc.errors()))})
 
 
 @app.exception_handler(DomainError)
