@@ -7,6 +7,8 @@ faellt sonst nirgends auf, er laesst die Uebung nur still aus jeder
 Auswertung fallen.
 """
 
+import pytest
+
 from app.data.uebungskatalog import KATALOG
 from app.services.ausruestung import (
     GERAETE, IMMER_VORHANDEN, VORLAGEN, fehlend, machbar,
@@ -85,6 +87,7 @@ def test_katalognamen_ohne_doppel_in_anderer_schreibweise():
     assert not doppelt, f"Doppelte Namen in anderer Schreibweise: {sorted(doppelt)}"
 
 
+@pytest.mark.bestand
 def test_jeder_muskel_kommt_in_mindestens_einer_uebung_vor():
     """Ein Muskel, den keine Uebung trifft, ist im Körpermodell nicht
     auswählbar und waere damit nur Dekoration."""
@@ -95,6 +98,7 @@ def test_jeder_muskel_kommt_in_mindestens_einer_uebung_vor():
     assert not fehlend_, f"Muskeln ohne Übung: {sorted(fehlend_)}"
 
 
+@pytest.mark.bestand
 def test_progressionsreihen_haben_aufsteigende_stufen_ohne_luecke():
     reihen: dict[str, list[int]] = {}
     for eintrag in KATALOG:

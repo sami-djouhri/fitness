@@ -87,6 +87,7 @@ class WorkoutService:
             sleep_quality=data.sleep_quality,
             motivation=data.motivation,
             pre_notes=data.pre_notes,
+            anlege_schluessel=data.anlege_schluessel,
         )
         self.db.add(workout)
 
@@ -258,6 +259,7 @@ class WorkoutService:
             notes=data.notes,
             is_completed=data.is_completed,
             completed_at=datetime.now(timezone.utc) if data.is_completed else None,
+            anlege_schluessel=data.anlege_schluessel,
         )
         self.db.add(ws)
         self.db.flush()

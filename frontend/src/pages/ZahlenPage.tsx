@@ -10,6 +10,7 @@ import type {
   Schritteuebersicht, Exercise, StrengthLevel, Progressionsvorschlag, WorkoutListItem,
 } from '../types';
 import { dez, zahl } from '../zahlformat';
+import ReadinessInsights from '../components/ReadinessInsights';
 
 type Abschnitt = 'woche' | 'verlauf' | 'kraft' | 'alltag' | 'einheiten';
 
@@ -215,6 +216,11 @@ export default function ZahlenPage() {
 
           <h2>Trainingstage</h2>
           <Heatmap tage={kalender} />
+
+          {/* Schlaf, Muedigkeit und Motivation aus dem Check vor dem Training
+              gegen das Volumen danach (/progress/readiness). */}
+          <h2>Bereitschaft und Leistung</h2>
+          <ReadinessInsights />
         </>
       )}
 

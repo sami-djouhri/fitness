@@ -31,6 +31,7 @@ export default function ExerciseDetailPage() {
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState('');
+  const [auswahlLaeuft, setAuswahlLaeuft] = useState(false);
 
   const exerciseId = id ? parseInt(id) : null;
 
@@ -71,6 +72,22 @@ export default function ExerciseDetailPage() {
       setError(err instanceof Error ? err.message : 'Fehler beim Laden der Daten');
     } finally {
       setLoading(false);
+    }
+  }
+
+  // Abwaehlen nimmt die Uebung aus den Empfehlungen (empfehlung.py), sie
+  // bleibt im Katalog und in alten Trainings.
+  async function handleAuswahl() {
+    if (!exercise) return;
+    setAuswahlLaeuft(true);
+    try {
+      const neu = await api.patch<Exercise>(`/exercises/${exerciseId}/select`,
+        { is_selected: exercise.is_selected === false });
+      setExercise(neu);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ändern nicht möglich');
+    } finally {
+      setAuswahlLaeuft(false);
     }
   }
 
@@ -162,6 +179,17 @@ export default function ExerciseDetailPage() {
             ))}
           </div>
         )}
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+          <button className="btn-secondary btn-sm" onClick={handleAuswahl} disabled={auswahlLaeuft}
+                  aria-pressed={exercise.is_selected === false}>
+            {exercise.is_selected === false ? 'Wieder vorschlagen' : 'Nicht mehr vorschlagen'}
+          </button>
+          {exercise.is_selected === false && (
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Abgewählt: kommt in keiner Empfehlung vor.
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 1b. Die Bewegung: zuerst als Bildstreifen der Figur, das drehbare

@@ -294,3 +294,58 @@ def test_wenige_schritte_ohne_training_senken_den_bedarf_nicht(client, db_sessio
     assert aktivitaet.uebertragen_faellig(db_session, n) is False
     assert "senken sie den Bedarf nicht" in n.begruendung
 
+
+
+def test_fehlversand_wird_beim_naechsten_abschluss_wiederholt(client, db_session, monkeypatch):
+    """Vorher: die Marke stand vor dem Versand fest. Scheiterte er, sah kein
+    spaeterer Abschluss mehr etwas faellig, und die Seite meldete uebertragen."""
+    rufe: list[tuple[str, bool]] = []
+    erreichbar = {"ja": False}
+
+    async def sende(level, owner_sub=None):
+        rufe.append((level, erreichbar["ja"]))
+        if not erreichbar["ja"]:
+            raise RuntimeError("MealPrep weg")
+        return True
+
+    from app.services import mealprep_adapter
+    monkeypatch.setattr(mealprep_adapter, "update_activity_level", sende)
+
+    eid = _uebung(client)
+    for i in range(6):
+        _training(client, db_session, eid, tage_her=i * 4)
+
+    def abschliessen():
+        w = client.post("/api/workouts", json={"name": "Test"}).json()
+        client.post(f"/api/workouts/{w['id']}/sets", json={
+            "exercise_id": eid, "set_number": 1, "weight_kg": 80, "reps": 8,
+        })
+        assert client.post(f"/api/workouts/{w['id']}/finish").status_code == 200
+
+    abschliessen()
+    assert len(rufe) == 1 and rufe[0][1] is False
+    n = aktivitaet.ableiten(db_session)
+    assert aktivitaet.uebertragen_faellig(db_session, n) is True
+    assert client.get("/api/progress/aktivitaetsniveau").json()["an_mealprep_uebertragen"] is False
+
+    erreichbar["ja"] = True
+    abschliessen()
+    assert len(rufe) == 2 and rufe[1][1] is True, "zweiter Abschluss muss erneut senden"
+    n = aktivitaet.ableiten(db_session)
+    assert aktivitaet.uebertragen_faellig(db_session, n) is False
+    assert client.get("/api/progress/aktivitaetsniveau").json()["an_mealprep_uebertragen"] is True
+
+    abschliessen()
+    assert len(rufe) == 2, "nach Erfolg nicht noch einmal"
+
+
+def test_abgelehnter_versand_vermerkt_nichts(client, db_session, monkeypatch):
+    async def lehnt_ab(level, owner_sub=None):
+        return False
+
+    from app.services import mealprep_adapter
+    monkeypatch.setattr(mealprep_adapter, "update_activity_level", lehnt_ab)
+    n = aktivitaet.Niveau(stufe="active", faktor=1.725, begruendung="t", trainings_pro_woche=4,
+                          trainings_im_fenster=8, belastbar=True)
+    assert aktivitaet.an_mealprep(n, "") is False
+    assert aktivitaet.uebertragen_faellig(db_session, n) is True

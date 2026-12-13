@@ -41,6 +41,7 @@ def _rekord(db, ex, wert, owner="a", art="max_weight"):
     db.flush()
 
 
+@pytest.mark.bestand
 def test_saetze_plan_rekorde_und_auswahl_wandern_mit(db_session):
     alt = _uebung(db_session, ALT)
     w = Workout(owner_sub="a", name="T", started_at=JETZT)
@@ -71,6 +72,7 @@ def test_saetze_plan_rekorde_und_auswahl_wandern_mit(db_session):
     assert (sel.exercise_id, sel.is_selected) == (neu.id, False)
 
 
+@pytest.mark.bestand
 @pytest.mark.parametrize("alt_wert, neu_wert", [(12.0, 10.0), (8.0, 10.0)])
 def test_bei_zwei_rekorden_bleibt_der_hoehere(db_session, alt_wert, neu_wert):
     katalog_einspielen(db_session)
@@ -88,6 +90,7 @@ def test_bei_zwei_rekorden_bleibt_der_hoehere(db_session, alt_wert, neu_wert):
     assert rekorde == {("a", neu.id): max(alt_wert, neu_wert), ("b", neu.id): 5.0}
 
 
+@pytest.mark.bestand
 def test_auswahl_des_bleibenden_eintrags_gewinnt(db_session):
     katalog_einspielen(db_session)
     neu = db_session.query(Exercise).filter_by(name=NEU).one()

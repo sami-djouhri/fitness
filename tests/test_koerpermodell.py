@@ -68,6 +68,7 @@ def test_jedes_bewegungsmuster_des_katalogs_ist_animiert():
         f"Bewegungsmuster ohne Animation: {sorted(fehlend)}")
 
 
+@pytest.mark.bestand
 def test_keine_animation_ohne_uebung():
     """Umgekehrt: eine Animation, die kein Katalogeintrag benutzt, ist toter
     Ballast und faellt beim Aufräumen niemandem auf."""

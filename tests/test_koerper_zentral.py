@@ -85,3 +85,55 @@ def test_nach_fehler_pause_und_lokaler_stand_bleibt(monkeypatch):
     # waehrend der Pause wird nicht gezogen, sonst ueberschriebe der alte Stand die Eingabe
     assert koerper_zentral.abgleichen("A", {"gewicht_kg": 80.0}) == {}
     assert koerper_zentral.zustand()["fehler"] >= 1
+
+
+class _Uhr:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_nach_der_pause_wird_nachgereicht_statt_zurueckgedreht(monkeypatch):
+    """Vorher: nach 301 s gewann der alte zentrale Wert, die Eingabe war still weg."""
+    uhr = _Uhr()
+    monkeypatch.setattr(koerper_zentral.time, "monotonic", uhr)
+    zentral = {**_leer(), "gewicht_kg": 80.0}
+    netz = {"oben": False}
+    gesendet = []
+
+    def patch(_url, json, **__):
+        if not netz["oben"]:
+            raise RuntimeError("weg")
+        gesendet.append(json)
+        zentral.update(json)
+        return _Antwort(dict(zentral))
+
+    monkeypatch.setattr(koerper_zentral.httpx, "patch", patch)
+    monkeypatch.setattr(koerper_zentral.httpx, "get", lambda *a, **k: _Antwort(dict(zentral)))
+
+    assert koerper_zentral.schreiben("A", {"gewicht_kg": 75.0}) is False
+    uhr.t += 301
+    # Noch kaputt: es wird nicht gezogen, die 75 bleibt lokal
+    assert koerper_zentral.abgleichen("A", {"gewicht_kg": 75.0}) == {}
+    uhr.t += 301
+    netz["oben"] = True
+    assert koerper_zentral.abgleichen("A", {"gewicht_kg": 75.0}) == {}
+    assert gesendet == [{"gewicht_kg": 75.0}] and zentral["gewicht_kg"] == 75.0
+    assert koerper_zentral._offen == {}
+    # Danach gilt wieder: zentral gewinnt (Aenderung von woanders)
+    zentral["gewicht_kg"] = 74.0
+    uhr.t += 61
+    assert koerper_zentral.abgleichen("A", {"gewicht_kg": 75.0}) == {"gewicht_kg": 74.0}
+
+
+def test_spaetere_eigene_eingabe_ersetzt_die_ausstehende(monkeypatch):
+    def kaputt(*_, **__):
+        raise RuntimeError("weg")
+
+    monkeypatch.setattr(koerper_zentral.httpx, "patch", kaputt)
+    koerper_zentral.schreiben("A", {"gewicht_kg": 75.0, "groesse_cm": 180.0})
+    koerper_zentral.schreiben("A", {"gewicht_kg": 76.0})
+    assert koerper_zentral.offene_werte("A") == {"gewicht_kg": 76.0, "groesse_cm": 180.0}
+    assert koerper_zentral.zustand()["ausstehend"] == 1

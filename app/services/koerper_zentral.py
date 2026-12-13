@@ -14,7 +14,18 @@ Regeln, die man der Kopie nicht ansieht:
   Stand gezogen (`abgleichen`). Damit eine eigene Aenderung nicht vom alten
   zentralen Stand ueberschrieben wird, schreibt jede Aenderung **sofort**
   (`schreiben`); scheitert das, wird fuer diesen Mandanten eine Weile nicht
-  gezogen.
+  gezogen, und die Felder bleiben als ausstehend vorgemerkt (`_offen`).
+  Ohne Merkliste gewann nach der Pause der alte zentrale Wert und drehte die
+  lokale Aenderung still zurueck. Jetzt wiederholt `abgleichen` zuerst das
+  Schreiben; solange das scheitert, wird nicht gezogen. Die Merkliste lebt im
+  Prozess: ein Neustart in der Fehlerzeit verliert sie (dann altes Verhalten).
+  Zu jedem offenen Feld steht der zuletzt bekannte zentrale Wert (Basis aus
+  `_gemerkt`). Vor dem Nachreichen wird zentral gelesen; weicht der Wert von
+  der Basis ab, hat inzwischen jemand anderes (der Nachbardienst, die Shell)
+  neuer geschrieben: das Feld faellt aus der Merkliste, der zentrale Wert gilt.
+  Vorher schrieb der Nachreicher blind und drehte so eine neuere, bestaetigte
+  Eingabe zurueck. Ohne bekannte Basis (nie gelesen) wird wie bisher
+  nachgereicht.
 * **Leere zentrale Zeile wird gefuellt**, nicht geleert: der erste Dienst, der
   liest, gibt seine Werte hinein (Umzug ohne eigenes Skript).
 * **Nie headerlos:** ohne Mandant oder ohne Geheimnis passiert nichts. Ein
@@ -46,6 +57,9 @@ FELDER = ("geburtsdatum", "groesse_cm", "gewicht_kg", "koerperfett_pct", "geschl
 
 _gemerkt: dict[str, tuple[float, dict | None]] = {}
 _pause_bis: dict[str, float] = {}
+# sub -> feld -> (wert, basis); basis = zuletzt bekannter zentraler Wert.
+_offen: dict[str, dict[str, tuple]] = {}
+_UNBEKANNT = object()
 _zaehler = {"lesen": 0, "schreiben": 0, "fehler": 0}
 _letzter_fehler: str | None = None
 
@@ -69,7 +83,8 @@ def _geheimnis() -> str:
 
 
 def zustand() -> dict:
-    return {"konfiguriert": bool(_geheimnis()), **_zaehler, "letzter_fehler": _letzter_fehler}
+    return {"konfiguriert": bool(_geheimnis()), **_zaehler, "letzter_fehler": _letzter_fehler,
+            "ausstehend": len(_offen)}
 
 
 def _b64(roh: bytes) -> str:
@@ -130,10 +145,53 @@ def schreiben(sub: str | None, felder: dict) -> bool:
         _zaehler["schreiben"] += 1
     except Exception as e:  # noqa: BLE001
         _fehler(f"schreiben: {e}", sub)
+        _vormerken(sub, felder)
         return False
     _gemerkt[sub] = (time.monotonic(), {k: r.json().get(k) for k in FELDER})
     _pause_bis.pop(sub, None)
+    rest = {k: v for k, v in _offen.pop(sub, {}).items() if k not in felder}
+    if rest:
+        _offen[sub] = rest
     return True
+
+
+def _vormerken(sub: str, felder: dict) -> None:
+    gemerkt = _gemerkt.get(sub)
+    basis = gemerkt[1] if gemerkt and gemerkt[1] is not None else None
+    ziel = _offen.setdefault(sub, {})
+    for k, v in felder.items():
+        ziel[k] = (v, basis.get(k) if basis is not None else _UNBEKANNT)
+
+
+def offene_werte(sub: str) -> dict:
+    """Ausstehende Felder ohne Basis (fuer Tests und Diagnose)."""
+    return {k: wert for k, (wert, _basis) in _offen.get(sub, {}).items()}
+
+
+def _nachreichen(sub: str) -> bool:
+    """Ausstehende eigene Aenderung nachreichen, ausser jemand war neuer.
+
+    False, solange nicht gezogen werden darf (Pause, shell-api weg, Schreiben
+    scheitert).
+    """
+    if time.monotonic() < _pause_bis.get(sub, 0):
+        return False
+    # Frisch lesen, nicht aus dem Zwischenspeicher: der Vergleich mit der
+    # Basis braucht den Stand von jetzt.
+    _gemerkt.pop(sub, None)
+    zentral = lesen(sub)
+    if zentral is None:
+        return False
+    offen = _offen.get(sub, {})
+    senden = {}
+    for k, (wert, basis) in list(offen.items()):
+        if basis is _UNBEKANNT or zentral.get(k) == basis:
+            senden[k] = wert
+        else:
+            offen.pop(k)
+    if not offen:
+        _offen.pop(sub, None)
+    return not senden or schreiben(sub, senden)
 
 
 def abgleichen(sub: str | None, lokal: dict) -> dict:
@@ -143,6 +201,11 @@ def abgleichen(sub: str | None, lokal: dict) -> dict:
     Zeile ganz leer, werden die eigenen Werte hineingeschrieben und nichts
     geaendert.
     """
+    if sub in _offen:
+        # Erst die ausstehende eigene Aenderung nachreichen; ein Ziehen vorher
+        # haette sie mit dem alten zentralen Wert ueberschrieben.
+        if not _nachreichen(sub):
+            return {}
     zentral = lesen(sub)
     if zentral is None:
         return {}
@@ -158,3 +221,4 @@ def _vergessen() -> None:
     """Fuer Tests."""
     _gemerkt.clear()
     _pause_bis.clear()
+    _offen.clear()

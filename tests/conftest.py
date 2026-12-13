@@ -69,3 +69,32 @@ def _koerper_zentral_aus(monkeypatch):
     monkeypatch.setattr(koerper_zentral, "_geheimnis", lambda: "")
     yield
     koerper_zentral._vergessen()
+
+
+# Tests mit dem Marker `bestand` lesen den echten Uebungsbestand aus dem Nachbar-Repo
+# wissen-fitness. Der CI-Runner holt nur dieses Repo; dort setzt der Workflow
+# FITNESS_OHNE_BESTAND=1 und die Faelle werden uebersprungen statt rot (Vorbild
+# LAUNCHPAD_OHNE_HAUSDATEN). Ohne den Schalter fehlt der Bestand laut, wie bisher.
+def pytest_configure(config):
+    config.addinivalue_line("markers", "bestand: braucht den Bestand wissen-fitness")
+
+
+def pytest_collection_modifyitems(config, items):
+    import os
+
+    from app.data.uebungskatalog import BESTAND_PFAD
+
+    if os.environ.get("FITNESS_OHNE_BESTAND") != "1" or BESTAND_PFAD.exists():
+        return
+    grund = pytest.mark.skip(reason=f"Bestand {BESTAND_PFAD} fehlt (FITNESS_OHNE_BESTAND=1)")
+    for item in items:
+        if "bestand" in item.keywords:
+            item.add_marker(grund)
+
+
+@pytest.fixture(autouse=True)
+def _aktivitaet_sitzung_im_test(monkeypatch):
+    """an_mealprep vermerkt in eigener Session; im Test auf die Speicher-DB lenken."""
+    from app.services import aktivitaet
+
+    monkeypatch.setattr(aktivitaet, "_sitzung", TestSession)

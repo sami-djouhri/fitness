@@ -1,6 +1,8 @@
 """Workout tracking routes."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -99,11 +101,35 @@ def list_workouts(
     ]
 
 
+def _mit_schluessel(db: Session, modell, schluessel: str | None):
+    """Die schon angelegte Zeile zu einem Anlege-Schluessel (das Konto haengt
+    der Mandanten-Filter an jedes SELECT)."""
+    if not schluessel:
+        return None
+    return db.execute(
+        select(modell).where(modell.anlege_schluessel == schluessel)
+    ).scalar_one_or_none()
+
+
 @router.post("", response_model=WorkoutOut, status_code=201)
-def create_workout(body: WorkoutCreate, db: Session = Depends(get_db)):
+def create_workout(body: WorkoutCreate, antwort: Response, db: Session = Depends(get_db)):
     svc = WorkoutService(db)
-    workout = svc.create(body)
-    db.commit()
+    # Derselbe Anlege-Auftrag ein zweites Mal (Antwort abgerissen, die App
+    # schickt nochmal): das schon angelegte Training zurueck, 200.
+    if schon := _mit_schluessel(db, Workout, body.anlege_schluessel):
+        antwort.status_code = status.HTTP_200_OK
+        return _workout_out(schon, svc.plan_targets(schon))
+    try:
+        workout = svc.create(body)
+        db.commit()
+    except IntegrityError:
+        # Zwei gleiche Auftraege zugleich: der zweite trifft den Index.
+        db.rollback()
+        schon = _mit_schluessel(db, Workout, body.anlege_schluessel)
+        if not schon:
+            raise
+        antwort.status_code = status.HTTP_200_OK
+        return _workout_out(schon, svc.plan_targets(schon))
     db.refresh(workout)
     return _workout_out(workout, svc.plan_targets(workout))
 
@@ -153,9 +179,8 @@ def finish_workout(
     # Uebertragen wird nur bei echter Aenderung der Stufe, nicht bei jedem
     # Training: es ist ein Schreibzugriff in ein fremdes Profil.
     niveau = aktivitaet.ableiten(db)
+    # Vermerkt wird erst nach erfolgreichem Senden (in an_mealprep).
     if aktivitaet.uebertragen_faellig(db, niveau):
-        aktivitaet.uebertragung_vermerken(db, niveau)
-        db.commit()
         hintergrund.add_task(
             aktivitaet.an_mealprep, niveau, db.info.get("owner_sub") or "",
         )
@@ -174,10 +199,23 @@ def delete_workout(workout_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{workout_id}/sets", response_model=WorkoutSetOut, status_code=201)
-def add_set(workout_id: int, body: WorkoutSetCreate, db: Session = Depends(get_db)):
+def add_set(workout_id: int, body: WorkoutSetCreate, antwort: Response, db: Session = Depends(get_db)):
     svc = WorkoutService(db)
-    ws = svc.add_set(workout_id, body)
-    db.commit()
+    # Wie beim Training: ein wiederholter Auftrag bekommt den schon angelegten
+    # Satz, Volumen und Bestleistung zaehlen ihn nicht zweimal.
+    if schon := _mit_schluessel(db, WorkoutSet, body.anlege_schluessel):
+        antwort.status_code = status.HTTP_200_OK
+        return _set_out(schon)
+    try:
+        ws = svc.add_set(workout_id, body)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        schon = _mit_schluessel(db, WorkoutSet, body.anlege_schluessel)
+        if not schon:
+            raise
+        antwort.status_code = status.HTTP_200_OK
+        return _set_out(schon)
     db.refresh(ws)
     return _set_out(ws)
 

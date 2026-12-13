@@ -13,6 +13,8 @@ import pytest
 from app.data import uebungskatalog as k
 from app.services.uebungs_bestand import lesen
 
+pytestmark = pytest.mark.bestand
+
 
 def test_bestand_ohne_befund():
     assert k.BEFUNDE == []
@@ -27,7 +29,7 @@ def test_jede_uebung_hat_ausfuehrung_und_fehler():
 def test_keine_gedankenstriche_im_ganzen_katalog():
     for e in k.KATALOG:
         for t in (e.name, e.ausfuehrung, e.fehler):
-            assert "—" not in t and "–" not in t, e.name
+            assert "\u2014" not in t and "\u2013" not in t, e.name
 
 
 @pytest.fixture

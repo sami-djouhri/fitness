@@ -65,7 +65,6 @@ services:
           memory: 256m
           cpus: "0.5"
     networks:
-      - default
       - eingang-net
       - app-net
 

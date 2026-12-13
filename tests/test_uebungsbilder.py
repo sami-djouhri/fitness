@@ -93,6 +93,7 @@ def test_jede_eigene_bewegung_gehört_zu_einer_katalogübung():
     assert not [n for n in BEWEGUNG_JE_UEBUNG if n not in namen]
 
 
+@pytest.mark.bestand
 def test_liegestütze_liegt_nicht_auf_dem_rücken():
     from app.data.uebungskatalog import bewegung, nach_name
     n = nach_name()

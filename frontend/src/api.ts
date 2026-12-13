@@ -1,4 +1,4 @@
-import { abspielen, einreihen, naechsteErsatznummer } from './warteschlange';
+import { abspielen, einreihen, mitAnlegeSchluessel, naechsteErsatznummer } from './warteschlange';
 
 const BASE = '/api';
 
@@ -68,6 +68,9 @@ async function mutation<T>(
   body: unknown | undefined,
   ersatz?: (ersatzId: number) => T,
 ): Promise<T> {
+  // Eine Kennung fuer den ersten Versuch, den Sofort-Wiederholer in
+  // ``request`` und das Nachtragen aus dem Journal.
+  body = mitAnlegeSchluessel(method, path, body);
   if (ERSATZ_IM_PFAD.test(path)) {
     const ersatzId = ersatz ? naechsteErsatznummer() : undefined;
     einreihen({ method, path, body, ersatzId });

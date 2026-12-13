@@ -6,7 +6,7 @@ import json
 from datetime import date, datetime, timezone
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config import settings
@@ -204,6 +204,9 @@ class PlanExercise(Base):
 
 class Workout(Base):
     __tablename__ = "workout"
+    __table_args__ = (
+        Index("uq_workout_anlege_schluessel", "owner_sub", "anlege_schluessel", unique=True),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     owner_sub: Mapped[str] = _owner_col()
@@ -223,6 +226,7 @@ class Workout(Base):
     sleep_quality: Mapped[int | None] = mapped_column(Integer, nullable=True)
     motivation: Mapped[int | None] = mapped_column(Integer, nullable=True)
     pre_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    anlege_schluessel: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     plan_day: Mapped[PlanDay | None] = relationship("PlanDay")
     sets: Mapped[list[WorkoutSet]] = relationship(
@@ -237,6 +241,9 @@ class Workout(Base):
 
 class WorkoutSet(Base):
     __tablename__ = "workout_set"
+    __table_args__ = (
+        Index("uq_workout_set_anlege_schluessel", "owner_sub", "anlege_schluessel", unique=True),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     owner_sub: Mapped[str] = _owner_col()
@@ -256,6 +263,7 @@ class WorkoutSet(Base):
         Boolean, default=True, server_default="1", nullable=False
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    anlege_schluessel: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     workout: Mapped[Workout] = relationship("Workout", back_populates="sets")
     exercise: Mapped[Exercise] = relationship("Exercise")

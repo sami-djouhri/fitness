@@ -173,6 +173,39 @@ test('eine Aenderung an einer Ersatznummer geht nie direkt an den Dienst', async
   assert.equal(w.abgelehnt()[0].path, '/workouts/sets/-5');
 });
 
+test('ein Satz traegt beim ersten Versuch, beim Wiederholen und beim Nachtragen dieselbe Kennung', async () => {
+  // Vorher: Antwort abgerissen, der Sofort-Wiederholer und das Nachtragen
+  // schickten denselben Satz ohne Kennung noch einmal, der Dienst legte ihn doppelt an.
+  const w = await laden();
+  const { api } = await import('../src/api');
+  // Beide Versuche scheitern am Netz (keine Antwort in der Liste), dann ins Journal.
+  await api.postRobust('/workouts/7/sets', { exercise_id: 1, set_number: 1, reps: 8 }, id => ({ id }));
+  antworten.push({ status: 201, body: { id: 55 } });
+  await w.abspielen();
+  const posts = aufrufe.filter(a => a.method === 'POST');
+  assert.equal(posts.length, 3);
+  const kennungen = posts.map(p => (p.body as any).anlege_schluessel);
+  assert.ok(kennungen[0]);
+  assert.deepEqual(kennungen, [kennungen[0], kennungen[0], kennungen[0]]);
+});
+
+test('offline gestartet: Training und jeder Satz tragen eine eigene Kennung, andere Auftraege keine', async () => {
+  const w = await laden();
+  const t = w.naechsteErsatznummer();
+  w.einreihen({ method: 'POST', path: '/workouts', body: { name: 'Push' }, ersatzId: t });
+  w.einreihen({ method: 'POST', path: `/workouts/${t}/sets`, body: { reps: 8 }, ersatzId: w.naechsteErsatznummer() });
+  w.einreihen({ method: 'POST', path: `/workouts/${t}/sets`, body: { reps: 8 }, ersatzId: w.naechsteErsatznummer() });
+  w.einreihen({ method: 'POST', path: `/workouts/${t}/finish` });
+  w.einreihen({ method: 'PUT', path: '/workouts/sets/9', body: { reps: 9 } });
+  // Das Journal liegt im localStorage-Ersatz, die Liste mit Pfaden ist es.
+  const journal = [...speicher.values()].map(v => JSON.parse(v)).find(v => Array.isArray(v) && v[0]?.path);
+  const k = journal.map((a: any) => a.body?.anlege_schluessel);
+  assert.ok(k[0] && k[1] && k[2]);
+  assert.equal(new Set(k.slice(0, 3)).size, 3);
+  assert.equal(k[3], undefined);
+  assert.equal(k[4], undefined);
+});
+
 test('der gemerkte Vorschlag traegt seinen Stand', async () => {
   const o = await import('../src/offlinetraining');
   o.jetztMerken({ titel: 'Push A', uebungen: [] } as any);

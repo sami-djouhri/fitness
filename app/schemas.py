@@ -290,6 +290,8 @@ class WorkoutSetCreate(BaseModel):
     # Vorbelegung True: wer einen Satz von Hand eintraegt, hat ihn gemacht.
     # Auf False legt das Vorbefuellen aus dem Trainingstag geplante Saetze an.
     is_completed: bool = True
+    # Kennung des Anlege-Auftrags (eine je Anlegen, beim Wiederholen dieselbe).
+    anlege_schluessel: str | None = Field(None, min_length=1, max_length=64)
 
 
 class WorkoutSetUpdate(BaseModel):
@@ -359,6 +361,8 @@ class WorkoutCreate(BaseModel):
     # Vorbefuellen abschaltbar, damit ein Trainingstag auch als reine
     # Namensvorlage startbar bleibt.
     prefill: bool = True
+    # Kennung des Anlege-Auftrags (eine je Anlegen, beim Wiederholen dieselbe).
+    anlege_schluessel: str | None = Field(None, min_length=1, max_length=64)
 
 
 class WorkoutUpdate(BaseModel):

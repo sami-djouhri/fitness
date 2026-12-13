@@ -202,7 +202,17 @@ def uebertragung_vermerken(db: Session, niveau: Niveau) -> None:
     ).all():
         db.delete(alt)
     db.flush()
-    db.add(AnstossMerker(schluessel=MERKER_PRAEFIX + niveau.stufe))
+    db.add(AnstossMerker(owner_sub=sub, schluessel=MERKER_PRAEFIX + niveau.stufe))
+
+
+def _sitzung() -> Session:
+    """Eigene Session fuer die Hintergrundaufgabe (die der Anfrage ist dann zu).
+
+    Als Funktion, damit die Tests sie auf ihre Speicher-DB umlenken koennen.
+    """
+    from app.db import SessionLocal
+
+    return SessionLocal()
 
 
 def an_mealprep(niveau: Niveau, owner_sub: str) -> bool:
@@ -212,18 +222,38 @@ def an_mealprep(niveau: Niveau, owner_sub: str) -> bool:
     in Starlette die Antwort mit, die der Nutzer gerade bekommen hat. Die
     eigene Erfassung darf nicht daran haengen, dass der Nachbardienst
     antwortet.
+
+    Vermerkt wird erst nach erfolgreichem Senden, in eigener Session. Vorher
+    stand die Marke schon vor dem Versand fest: scheiterte er, galt die Stufe
+    trotzdem als uebertragen, kein spaeterer Abschluss sendete sie erneut, und
+    die Fortschrittsseite meldete ``an_mealprep_uebertragen``.
     """
     import asyncio
     import logging
 
     from app.services import mealprep_adapter
 
+    log = logging.getLogger(__name__)
     try:
-        return asyncio.run(mealprep_adapter.update_activity_level(
+        ok = asyncio.run(mealprep_adapter.update_activity_level(
             niveau.stufe, owner_sub=owner_sub,
         ))
     except Exception:
-        logging.getLogger(__name__).warning(
-            "MealPrep: Aktivitaetsniveau nicht uebertragen", exc_info=True,
-        )
+        log.warning("MealPrep: Aktivitaetsniveau nicht uebertragen", exc_info=True)
         return False
+    if not ok:
+        log.warning("MealPrep: Aktivitaetsniveau nicht uebertragen (abgelehnt)")
+        return False
+    try:
+        db = _sitzung()
+        try:
+            db.info["owner_sub"] = owner_sub or settings.DEFAULT_OWNER_SUB
+            uebertragung_vermerken(db, niveau)
+            db.commit()
+        finally:
+            db.close()
+    except Exception:
+        # Gesendet ist gesendet; ohne Marke wird beim naechsten Abschluss nur
+        # dieselbe Stufe noch einmal geschrieben.
+        log.warning("MealPrep: Uebertragung nicht vermerkt", exc_info=True)
+    return True

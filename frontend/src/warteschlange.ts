@@ -139,8 +139,22 @@ function ablegen(auftrag: Auftrag, status: number, meldung: string): void {
   }
 }
 
+/** POST, die beim Dienst eine Zeile anlegen: Training und Satz (auch mit Ersatznummer). */
+const ANLEGE_PFAD = /^\/workouts(\/-?\d+\/sets)?$/;
+
+export function mitAnlegeSchluessel(method: string, path: string, body: unknown): unknown {
+  if (method !== 'POST' || !ANLEGE_PFAD.test(path)) return body;
+  if (body == null || typeof body !== 'object' || Array.isArray(body)) return body;
+  if ('anlege_schluessel' in (body as Record<string, unknown>)) return body;
+  const kennung = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  return { ...(body as Record<string, unknown>), anlege_schluessel: kennung };
+}
+
 export function einreihen(auftrag: Omit<Auftrag, 'id'>): void {
   const auftraege = lesen();
+  auftrag = { ...auftrag, body: mitAnlegeSchluessel(auftrag.method, auftrag.path, auftrag.body) };
   auftraege.push({ ...auftrag, id: `${Date.now()}-${auftraege.length}-${Math.random().toString(36).slice(2, 8)}` });
   schreiben(auftraege);
 }
