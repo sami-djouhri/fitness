@@ -41,7 +41,7 @@ from datetime import date, datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.models import Plan, PlanDay
-from app.services import kalender_adapter
+from app.services import heute_ohne, kalender_adapter
 from app.services.ausruestung import anzeige, machbar
 from app.services.empfehlung import EmpfehlungsService, Uebungsvorschlag
 from app.services.profil import ProfilService
@@ -110,12 +110,17 @@ class TrainingJetzt:
     #: einen Weg anbietet ("Plan anpassen") und ein Satz dafür nicht reicht:
     #: an Fließtext lässt sich kein Knopf hängen, ohne ihn zu zerlegen.
     fehlende_ausruestung: list[str] = field(default_factory=list)
+    #: Heute ausgelassene Bereiche, wie angefragt (``heute_ohne.BEREICHE``).
+    ohne: list[str] = field(default_factory=list)
 
 
 class JetztService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, ohne: list[str] | None = None):
         self.db = db
         self.empfehlung = EmpfehlungsService(db)
+        #: Heute ausgelassene Bereiche (``heute_ohne``), schon geprueft.
+        self.ohne = heute_ohne.pruefen(ohne)
+        self.empfehlung.ohne_gruppen = heute_ohne.gesperrte_gruppen(self.ohne)
         self.profil = ProfilService(db)
         self._kalender = kalender_adapter.KalenderAdapter()
 
@@ -183,6 +188,7 @@ class JetztService:
         warnungen: list[str] = []
         fehlt: list[str] = []
         roh: list[JetztUebung] = []
+        geschont: list[str] = []
         for platz in tag.exercises:
             uebung = platz.exercise
             if uebung is None:
@@ -194,8 +200,12 @@ class JetztService:
             if not machbar(uebung.benoetigt, bestand):
                 fehlt.append(uebung.name)
                 continue
-            vorschlag = progression.vorschlag(uebung.id)
             anteile = gruppenanteile(uebung)
+            if self.empfehlung.ohne_gruppen and heute_ohne.belastet(
+                    anteile, self.empfehlung.ohne_gruppen):
+                geschont.append(uebung.name)
+                continue
+            vorschlag = progression.vorschlag(uebung.id)
             haupt = max(anteile, key=anteile.get) if anteile else None
             frische = frischen.get(haupt) if haupt else None
             roh.append(JetztUebung(
@@ -226,6 +236,13 @@ class JetztService:
                 f"{len(fehlt)} Übung{'en' if len(fehlt) > 1 else ''} aus dem Plan "
                 f"{'brauchen' if len(fehlt) > 1 else 'braucht'} Geräte, die nicht "
                 f"eingetragen sind: {', '.join(fehlt)}."
+            )
+
+        if geschont:
+            hinweise.append(
+                f"Heute ohne {heute_ohne.anzeige(self.ohne)}: {', '.join(geschont)} "
+                f"{'bleiben' if len(geschont) > 1 else 'bleibt'} aus, die Zeit "
+                "geht an schonende Übungen."
             )
 
         gekuerzt = _auf_zeit_kuerzen(roh, minuten)
@@ -367,6 +384,7 @@ class JetztService:
                     warnungen=warnungen,
                     fehlende_ausruestung=fehlt,
                 )
+                ergebnis.ohne = self.ohne
                 self._tagestyp_ergaenzen(ergebnis, heute)
                 return ergebnis
             # Kein einziger Platz ausführbar: weiter zur Bedarfs-Strecke, statt
@@ -375,6 +393,8 @@ class JetztService:
                 f"Aus '{tag.name}' ist heute nichts ausführbar, deshalb nach Bedarf."
             )
 
+        if self.ohne and (tag is None or not tag.exercises):
+            hinweise.append(f"Heute ohne {heute_ohne.anzeige(self.ohne)}.")
         vorschlag = self.empfehlung.einheit_vorschlagen(dauer_minuten=minuten)
         uebungen = [_aus_vorschlag(u) for u in vorschlag["uebungen"]]
         ergebnis = TrainingJetzt(
@@ -397,6 +417,7 @@ class JetztService:
             # ist die fehlende Ausrüstung der Grund dafür, und die Oberfläche
             # soll genau dann den Weg zum Plan anbieten.
             fehlende_ausruestung=fehlt,
+            ohne=self.ohne,
         )
         self._tagestyp_ergaenzen(ergebnis, heute)
         return ergebnis

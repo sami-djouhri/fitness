@@ -858,6 +858,8 @@ class TrainingJetztOut(BaseModel):
     # Getrennt, damit die Oberflaeche die Warnbehandlung nicht ueber
     # Erklaerungen giesst und damit die echte Warnung entwertet.
     warnungen: list[str] = []
+    # Heute ausgelassene Bereiche (beine, ruecken, schulter, arme).
+    ohne: list[str] = []
     # Uebungen des Plantags, die mangels Ausruestung gerade nicht gehen.
     # Zusaetzlich zum Hinweistext als Liste, damit die Oberflaeche daran einen
     # Weg aufhaengen kann, statt Fliesstext zu zerlegen.

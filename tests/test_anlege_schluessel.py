@@ -46,6 +46,17 @@ def test_satz_zweimal_mit_gleichem_schluessel_zaehlt_einmal(client, db_session):
     assert len(client.get(f"/api/workouts/{w['id']}").json()["sets"]) == 1
 
 
+def test_gleicher_schluessel_fuer_anderes_training_ist_409(client, db_session):
+    eid = _uebung(client)
+    a = client.post("/api/workouts", json={"name": "A", "prefill": False}).json()
+    b = client.post("/api/workouts", json={"name": "B", "prefill": False}).json()
+    rumpf = {"exercise_id": eid, "set_number": 1, "weight_kg": 100, "reps": 5, "anlege_schluessel": "s-x"}
+    assert client.post(f"/api/workouts/{a['id']}/sets", json=rumpf).status_code == 201
+    r = client.post(f"/api/workouts/{b['id']}/sets", json=rumpf)
+    assert r.status_code == 409
+    assert client.get(f"/api/workouts/{b['id']}").json()["sets"] == []
+
+
 def test_verschiedene_schluessel_legen_zwei_saetze_an(client, db_session):
     eid = _uebung(client)
     w = client.post("/api/workouts", json={"name": "T", "prefill": False}).json()

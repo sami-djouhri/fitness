@@ -241,6 +241,7 @@ export interface TrainingJetzt {
   warnungen: string[];
   /** Uebungen des Plantags, die mangels Ausruestung gerade nicht gehen. */
   fehlende_ausruestung: string[];
+  ohne?: string[];
 }
 
 export interface Progressionsvorschlag {

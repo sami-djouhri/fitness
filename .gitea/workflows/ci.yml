@@ -1,4 +1,4 @@
-# CI-Vorlage Python (ZIELBILD 46 B1), Quelle: interne Notiz.
+# CI-Vorlage Python (ZIELBILD 46 B1), Quelle: python.yml.
 # Je Repo verschieden ist NUR der env-Block (und das Image aus der Liste in pruefen.py);
 # alles andere prueft `pruefen.py` gegen diese Vorlage. Aenderungen hier machen, dann
 # `python3 pruefen.py --verteilen` in jedes Repo der Liste.

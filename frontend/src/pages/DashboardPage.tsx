@@ -6,7 +6,7 @@ import type {
   DashboardSummary, Gruppenfrische, Gruppenwoche, PersonalRecord,
   Profil, TrainingJetzt,
 } from '../types';
-import { startzustand, ziel } from '../trainingjetzt';
+import { HEUTE_OHNE_BEREICHE, heuteOhne, heuteOhneSetzen, jetztPfad, startzustand, ziel } from '../trainingjetzt';
 import { dez } from '../zahlformat';
 import MuscleMap from '../components/MuscleMap';
 
@@ -24,6 +24,13 @@ export default function DashboardPage() {
    * Zahl lag die ganze Zeit im Haus und wurde nie geholt.
    */
   const [dauer, setDauer] = useState<number | null>(null);
+  // Heute ohne: Bereiche, die nur heute ausgelassen werden (Beschwerde, Zerrung).
+  const [ohne, setOhne] = useState<string[]>(heuteOhne);
+  const ohneUmschalten = (b: string) => {
+    const neu = ohne.includes(b) ? ohne.filter((x) => x !== b) : [...ohne, b];
+    heuteOhneSetzen(neu);
+    setOhne(neu);
+  };
   const [woche, setWoche] = useState<Gruppenwoche[]>([]);
   const [frische, setFrische] = useState<Gruppenfrische[]>([]);
   const [prs, setPrs] = useState<PersonalRecord[]>([]);
@@ -42,7 +49,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     api.get<TrainingJetzt>(
-      dauer === null ? '/training/jetzt' : `/training/jetzt?minuten=${dauer}`)
+      jetztPfad(dauer, ohne))
       .then((j) => { setJetzt(j); setVorratAm(null); jetztMerken(j); })
       .catch((e) => {
         // Ohne Netz der zuletzt gemerkte Vorschlag, mit seinem Stand. Starten
@@ -50,7 +57,7 @@ export default function DashboardPage() {
         const v = e instanceof NetzFehler ? jetztAusVorrat() : null;
         if (v) { setJetzt(v.jetzt); setVorratAm(v.am); }
       });
-  }, [dauer]);
+  }, [dauer, ohne]);
 
   // Welche Dauer angezeigt wird: die gewählte, sonst die, mit der geantwortet
   // wurde. Eine aus dem Kalender stammende Zahl ist selten eine der vier
@@ -130,6 +137,16 @@ export default function DashboardPage() {
                       aria-pressed={aktiveDauer === d}
                       onClick={() => setDauer(d)}>
                 {d} min
+              </button>
+            ))}
+          </div>
+          <div className="dauerwahl" aria-label="Heute ohne">
+            <span className="klein gedaempft" style={{ alignSelf: 'center' }}>Heute ohne:</span>
+            {HEUTE_OHNE_BEREICHE.map((b) => (
+              <button key={b.id} className={ohne.includes(b.id) ? 'aktiv' : ''}
+                      aria-pressed={ohne.includes(b.id)}
+                      onClick={() => ohneUmschalten(b.id)}>
+                {b.name}
               </button>
             ))}
           </div>

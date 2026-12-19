@@ -24,8 +24,14 @@ Regeln, die man der Kopie nicht ansieht:
   der Basis ab, hat inzwischen jemand anderes (der Nachbardienst, die Shell)
   neuer geschrieben: das Feld faellt aus der Merkliste, der zentrale Wert gilt.
   Vorher schrieb der Nachreicher blind und drehte so eine neuere, bestaetigte
-  Eingabe zurueck. Ohne bekannte Basis (nie gelesen) wird wie bisher
-  nachgereicht.
+  Eingabe zurueck. Ohne bekannte Basis (nie gelesen) entscheidet der
+  Zeitpunkt: ist die zentrale Zeile nach der eigenen Aenderung geschrieben
+  worden (`aktualisiert_am`), gilt der zentrale Wert.
+  Das Nachreichen schickt den ETag des frischen Lesens als `If-Match`.
+  Schreibt zwischen GET und PATCH jemand anderes, antwortet shell-api 412;
+  das Feld bleibt vorgemerkt und wird beim naechsten Abgleich neu verglichen
+  (kein Ueberschreiben, kein Verlust). Eine shell-api ohne ETag verhaelt sich
+  wie vorher (Fenster zwischen GET und PATCH offen).
 * **Leere zentrale Zeile wird gefuellt**, nicht geleert: der erste Dienst, der
   liest, gibt seine Werte hinein (Umzug ohne eigenes Skript).
 * **Nie headerlos:** ohne Mandant oder ohne Geheimnis passiert nichts. Ein
@@ -45,6 +51,7 @@ import json
 import logging
 import os
 import time
+from datetime import datetime, timezone
 
 import httpx
 
@@ -57,8 +64,11 @@ FELDER = ("geburtsdatum", "groesse_cm", "gewicht_kg", "koerperfett_pct", "geschl
 
 _gemerkt: dict[str, tuple[float, dict | None]] = {}
 _pause_bis: dict[str, float] = {}
-# sub -> feld -> (wert, basis); basis = zuletzt bekannter zentraler Wert.
+# sub -> feld -> (wert, basis, zeit); basis = zuletzt bekannter zentraler Wert,
+# zeit = Wanduhr der eigenen Aenderung (Vergleich mit `aktualisiert_am`).
 _offen: dict[str, dict[str, tuple]] = {}
+# sub -> (etag, aktualisiert_am als Epoche) des zuletzt gelesenen Stands.
+_stand: dict[str, tuple[str | None, float | None]] = {}
 _UNBEKANNT = object()
 _zaehler = {"lesen": 0, "schreiben": 0, "fehler": 0}
 _letzter_fehler: str | None = None
@@ -111,6 +121,22 @@ def _fehler(text: str, sub: str) -> None:
     logger.warning("Koerperdaten zentral: %s", text)
 
 
+def _zeitpunkt(wert) -> float | None:
+    """`aktualisiert_am` aus shell-api als Epoche; ohne Zeitzone ist es UTC."""
+    if not wert:
+        return None
+    try:
+        t = datetime.fromisoformat(str(wert).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
+
+
+def _merke_stand(sub: str, r) -> None:
+    kopf = getattr(r, "headers", None) or {}
+    _stand[sub] = (kopf.get("etag"), _zeitpunkt(r.json().get("aktualisiert_am")))
+
+
 def lesen(sub: str | None) -> dict | None:
     """Zentraler Stand oder None (kein Mandant, kein Geheimnis, nicht erreichbar)."""
     if not sub or not _geheimnis():
@@ -125,6 +151,7 @@ def lesen(sub: str | None) -> dict | None:
                       headers={"Authorization": f"Bearer {_token(sub)}"}, timeout=_ZEITGRENZE_S)
         r.raise_for_status()
         daten = {k: r.json().get(k) for k in FELDER}
+        _merke_stand(sub, r)
         _zaehler["lesen"] += 1
     except Exception as e:  # noqa: BLE001 -- ohne shell-api rechnet der Dienst lokal weiter
         _fehler(f"lesen: {e}", sub)
@@ -133,14 +160,23 @@ def lesen(sub: str | None) -> dict | None:
     return daten
 
 
-def schreiben(sub: str | None, felder: dict) -> bool:
-    """Nur die genannten Felder setzen (PATCH). False, wenn es nicht ankam."""
+def schreiben(sub: str | None, felder: dict, wenn_stand: str | None = None) -> bool:
+    """Nur die genannten Felder setzen (PATCH). False, wenn es nicht ankam.
+
+    Mit `wenn_stand` (ETag) nur, solange zentral niemand dazwischen schrieb;
+    sonst False ohne Pause, und die Felder bleiben vorgemerkt."""
     felder = {k: v for k, v in felder.items() if k in FELDER}
     if not sub or not _geheimnis() or not felder:
         return False
+    kopf = {"Authorization": f"Bearer {_token(sub)}"}
+    if wenn_stand:
+        kopf["If-Match"] = wenn_stand
     try:
-        r = httpx.patch(f"{_basis()}/api/me/koerper", json=felder,
-                        headers={"Authorization": f"Bearer {_token(sub)}"}, timeout=_ZEITGRENZE_S)
+        r = httpx.patch(f"{_basis()}/api/me/koerper", json=felder, headers=kopf, timeout=_ZEITGRENZE_S)
+        if wenn_stand and getattr(r, "status_code", 200) == 412:
+            _gemerkt.pop(sub, None)
+            logger.info("Koerperdaten zentral: inzwischen geaendert, Nachreichen wartet auf neuen Vergleich")
+            return False
         r.raise_for_status()
         _zaehler["schreiben"] += 1
     except Exception as e:  # noqa: BLE001
@@ -148,6 +184,7 @@ def schreiben(sub: str | None, felder: dict) -> bool:
         _vormerken(sub, felder)
         return False
     _gemerkt[sub] = (time.monotonic(), {k: r.json().get(k) for k in FELDER})
+    _merke_stand(sub, r)
     _pause_bis.pop(sub, None)
     rest = {k: v for k, v in _offen.pop(sub, {}).items() if k not in felder}
     if rest:
@@ -160,12 +197,12 @@ def _vormerken(sub: str, felder: dict) -> None:
     basis = gemerkt[1] if gemerkt and gemerkt[1] is not None else None
     ziel = _offen.setdefault(sub, {})
     for k, v in felder.items():
-        ziel[k] = (v, basis.get(k) if basis is not None else _UNBEKANNT)
+        ziel[k] = (v, basis.get(k) if basis is not None else _UNBEKANNT, time.time())
 
 
 def offene_werte(sub: str) -> dict:
     """Ausstehende Felder ohne Basis (fuer Tests und Diagnose)."""
-    return {k: wert for k, (wert, _basis) in _offen.get(sub, {}).items()}
+    return {k: e[0] for k, e in _offen.get(sub, {}).items()}
 
 
 def _nachreichen(sub: str) -> bool:
@@ -182,16 +219,24 @@ def _nachreichen(sub: str) -> bool:
     zentral = lesen(sub)
     if zentral is None:
         return False
+    etag, geaendert = _stand.get(sub, (None, None))
+    leer = all(zentral.get(k) is None for k in FELDER)
     offen = _offen.get(sub, {})
     senden = {}
-    for k, (wert, basis) in list(offen.items()):
-        if basis is _UNBEKANNT or zentral.get(k) == basis:
+    for k, (wert, basis, zeit) in list(offen.items()):
+        if basis is _UNBEKANNT:
+            # Ohne Basis nur nachreichen, wenn zentral seit der eigenen
+            # Aenderung nichts geschrieben wurde (oder noch nie etwas stand).
+            frei = leer or (geaendert is not None and geaendert <= zeit)
+        else:
+            frei = zentral.get(k) == basis
+        if frei:
             senden[k] = wert
         else:
             offen.pop(k)
     if not offen:
         _offen.pop(sub, None)
-    return not senden or schreiben(sub, senden)
+    return not senden or schreiben(sub, senden, wenn_stand=etag)
 
 
 def abgleichen(sub: str | None, lokal: dict) -> dict:
@@ -222,3 +267,4 @@ def _vergessen() -> None:
     _gemerkt.clear()
     _pause_bis.clear()
     _offen.clear()
+    _stand.clear()

@@ -1,6 +1,6 @@
 """Workout tracking routes."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -198,12 +198,22 @@ def delete_workout(workout_id: int, db: Session = Depends(get_db)):
     db.commit()
 
 
+def _gleiches_training(satz: WorkoutSet, workout_id: int) -> None:
+    if satz.workout_id != workout_id:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "Anlegeschluessel gehoert zu einem Satz eines anderen Trainings")
+
+
 @router.post("/{workout_id}/sets", response_model=WorkoutSetOut, status_code=201)
 def add_set(workout_id: int, body: WorkoutSetCreate, antwort: Response, db: Session = Depends(get_db)):
     svc = WorkoutService(db)
     # Wie beim Training: ein wiederholter Auftrag bekommt den schon angelegten
     # Satz, Volumen und Bestleistung zaehlen ihn nicht zweimal.
+    # Der Schluessel gilt nur fuer dasselbe Training. Kommt er fuer ein anderes,
+    # ist das kein Wiederholungsversuch, sondern ein Fehler des Clients: 409 statt
+    # den Satz aus Training A als Antwort fuer Training B.
     if schon := _mit_schluessel(db, WorkoutSet, body.anlege_schluessel):
+        _gleiches_training(schon, workout_id)
         antwort.status_code = status.HTTP_200_OK
         return _set_out(schon)
     try:
@@ -214,6 +224,7 @@ def add_set(workout_id: int, body: WorkoutSetCreate, antwort: Response, db: Sess
         schon = _mit_schluessel(db, WorkoutSet, body.anlege_schluessel)
         if not schon:
             raise
+        _gleiches_training(schon, workout_id)
         antwort.status_code = status.HTTP_200_OK
         return _set_out(schon)
     db.refresh(ws)

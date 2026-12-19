@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import ProgressChart from './ProgressChart';
 
 interface Massdefinition { id: string; name: string; anleitung: string; seite: string; bereich: string }
 interface MassStand { wert_cm: number; datum: string; vorher_cm: number | null; vorher_datum: string | null }
@@ -22,6 +23,18 @@ export default function KoerpermasseBereich({ onFigur }: { onFigur?: (f: Record<
   const [schritt, setSchritt] = useState<number | null>(null);
   const [eingaben, setEingaben] = useState<Record<string, string>>({});
   const [speichert, setSpeichert] = useState(false);
+  const [offen, setOffen] = useState<string | null>(null);
+  const [verlauf, setVerlauf] = useState<{ datum: string; wert_cm: number }[] | null>(null);
+
+  useEffect(() => {
+    if (!offen) { setVerlauf(null); return; }
+    let gilt = true;
+    setVerlauf(null);
+    api.get<{ datum: string; wert_cm: number }[]>(`/body/masse/verlauf?mass=${encodeURIComponent(offen)}`)
+      .then((v) => { if (gilt) setVerlauf(v); })
+      .catch((e) => { if (gilt) setFehler(String(e)); });
+    return () => { gilt = false; };
+  }, [offen, daten]);
 
   useEffect(() => {
     api.get<Koerpermasse>('/body/masse').then(setDaten).catch((e) => setFehler(String(e)));
@@ -105,14 +118,24 @@ export default function KoerpermasseBereich({ onFigur }: { onFigur?: (f: Record<
         const a = daten.aktuell[d.id];
         const diff = a.vorher_cm != null ? a.wert_cm - a.vorher_cm : null;
         return (
-          <div key={d.id} className="flex-between">
-            <span>{d.name}</span>
+          <div key={d.id}>
+          <div className="flex-between" role="button" tabIndex={0} style={{ cursor: 'pointer', minHeight: 36 }}
+               aria-expanded={offen === d.id}
+               onClick={() => setOffen(offen === d.id ? null : d.id)}
+               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOffen(offen === d.id ? null : d.id); } }}>
+            <span>{offen === d.id ? '▾' : '▸'} {d.name}</span>
             <span>
               {cm(a.wert_cm)}
               {diff != null && (
                 <span className="klein gedaempft"> {diff >= 0 ? '+' : '−'}{Math.abs(diff).toLocaleString('de-DE', { maximumFractionDigits: 1 })}</span>
               )}
             </span>
+          </div>
+          {offen === d.id && (
+            verlauf === null ? <p className="klein gedaempft">Lädt …</p>
+            : verlauf.length < 2 ? <p className="klein gedaempft">Für eine Kurve braucht es mindestens zwei Messungen.</p>
+            : <ProgressChart data={verlauf} xKey="datum" hoehe={180} lines={[{ key: 'wert_cm', color: 'var(--primary)', name: `${d.name} (cm)` }]} />
+          )}
           </div>
         );
       })}

@@ -12,7 +12,7 @@ Schreiben im Kopf haben muss, haelt das nicht auf.
 
 Quelle ist `~/docker/scripts/hausregeln/`. Jedes Repo der CI-Liste traegt eine
 Kopie unter `.gitea/hausregeln.py`, verteilt und auf Gleichstand geprueft von
-interne Notiz (der Runner liest nur das
+pruefen.py (der Runner liest nur das
 eigene Repo).
 
 Grundlinie: was beim Einfuehren schon da war, steht je Repo in

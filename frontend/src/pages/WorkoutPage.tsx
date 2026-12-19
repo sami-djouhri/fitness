@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { api, NetzFehler } from '../api';
 import type { Workout, WorkoutSet, Exercise, Uebungsbild as Bild, PlanListItem, Plan, OverloadSuggestion, LastWeightEntry, TrainingJetzt, PlanTarget, StartUebung } from '../types';
-import { startzustand, ziel } from '../trainingjetzt';
+import { heuteOhne, jetztPfad, startzustand, ziel } from '../trainingjetzt';
 import { aufIdAufloesung } from '../warteschlange';
 import { jetztAusVorrat, jetztMerken, lokalEntfernen, lokalLaden, lokalSpeichern, namenAus, offlineStarten } from '../offlinetraining';
 import ExercisePicker from '../components/ExercisePicker';
@@ -83,7 +83,7 @@ export default function WorkoutPage() {
       loadWorkout(parseInt(id)).catch((e) => setLadeFehler(String(e instanceof Error ? e.message : e)));
     } else {
       api.get<PlanListItem[]>('/plans').then(setPlans).catch(() => {});
-      api.get<TrainingJetzt>('/training/jetzt')
+      api.get<TrainingJetzt>(jetztPfad(null, heuteOhne()))
         .then((j) => { setJetzt(j); setVorratAm(null); jetztMerken(j); })
         .catch((e) => {
           // Offline: der zuletzt gemerkte Vorschlag, mit seinem Stand.

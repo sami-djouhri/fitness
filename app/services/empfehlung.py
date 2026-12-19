@@ -112,6 +112,8 @@ class EmpfehlungsService:
         self.profil = ProfilService(db)
         self.koerpergewicht = self.profil.koerpergewicht()
         self.volumen = VolumenService(db, self.koerpergewicht)
+        #: Muskelgruppen, die heute ausgelassen werden (``heute_ohne``).
+        self.ohne_gruppen: set[str] = set()
 
     # ------------------------------------------------------------------
     # Uebungsbestand des Nutzers
@@ -312,7 +314,7 @@ class EmpfehlungsService:
 
     def empfehlen(self, anzahl_gruppen: int = 3) -> list[Gruppenempfehlung]:
         """Die Gruppen, die heute anstehen, jeweils mit passenden Uebungen."""
-        gruppen = self.gruppen_nach_bedarf()
+        gruppen = [g for g in self.gruppen_nach_bedarf() if g.gruppe not in self.ohne_gruppen]
         # Der Stufenfilter gehoert hierher und nicht in
         # ``verfuegbare_uebungen``: dort waeren die uebrigen Stufen auch aus
         # der Uebungsliste und aus dem Plan-Editor verschwunden, und dort
@@ -325,6 +327,10 @@ class EmpfehlungsService:
 
         # Anteile einmal vorberechnen, nicht je Gruppe erneut.
         anteile_je_uebung = {u.id: gruppenanteile(u) for u in uebungen}
+        if self.ohne_gruppen:
+            from app.services.heute_ohne import belastet
+            uebungen = [u for u in uebungen
+                        if not belastet(anteile_je_uebung[u.id], self.ohne_gruppen)]
         vergeben: set[int] = set()
         ergebnis: list[Gruppenempfehlung] = []
 

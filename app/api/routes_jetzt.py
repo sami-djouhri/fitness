@@ -11,7 +11,7 @@ danach auf eine ausgewiesene Vorgabe zurueck (``'vorgabe'``), statt eine Zahl
 zu erfinden, die wie eine gemessene aussieht.
 """
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -31,7 +31,16 @@ def jetzt(
                     "Trainingsblock beim Kalender und rechnet erst danach mit "
                     "einer Vorgabe, die er als solche ausweist.",
     ),
+    ohne: list[str] = Query(
+        [],
+        description="Bereiche, die heute ausgelassen werden: beine, ruecken, "
+                    "schulter, arme. Gilt nur fuer diese Anfrage.",
+    ),
     db: Session = Depends(get_db),
 ):
     """Die Einheit fuer jetzt: Plan, Zeit und Erholung zusammengefuehrt."""
-    return JetztService(db).training(minuten=minuten)
+    try:
+        svc = JetztService(db, ohne=ohne)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return svc.training(minuten=minuten)

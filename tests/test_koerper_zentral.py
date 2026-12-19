@@ -99,7 +99,8 @@ def test_nach_der_pause_wird_nachgereicht_statt_zurueckgedreht(monkeypatch):
     """Vorher: nach 301 s gewann der alte zentrale Wert, die Eingabe war still weg."""
     uhr = _Uhr()
     monkeypatch.setattr(koerper_zentral.time, "monotonic", uhr)
-    zentral = {**_leer(), "gewicht_kg": 80.0}
+    # shell-api nennt immer `aktualisiert_am`; hier vor der eigenen Eingabe
+    zentral = {**_leer(), "gewicht_kg": 80.0, "aktualisiert_am": "2020-01-01T00:00:00"}
     netz = {"oben": False}
     gesendet = []
 

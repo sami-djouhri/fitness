@@ -6,7 +6,7 @@ interface AppShellProps {
   bottomNav?: ReactNode;
   children: ReactNode;
   variant?: 'wide' | 'reading';
-  /** Footer-Markenname, default 'meisterminze' */
+  /** Footer-Markenname, default 'app' */
   brand?: string;
 }
 
@@ -16,7 +16,7 @@ export function AppShell({
   bottomNav,
   children,
   variant = 'wide',
-  brand = 'meisterminze',
+  brand = 'app',
 }: AppShellProps) {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text-primary">
