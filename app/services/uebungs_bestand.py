@@ -35,6 +35,10 @@ ERLAUBT = {"typ", "name", "kategorie", "equipment", "muster", "bewegung", "muske
            "grunduebung", "einseitig", "ist_zeit", "kg_anteil", "griff", "reihe", "stufe",
            "wdh_min", "wdh_max", "pause_s"}
 PFLICHT = ("name", "kategorie", "equipment", "muster", "muskeln")
+# Mindestkopf jeder Wissensinsel (wissen-fitness/werkzeug/mindestkopf.py, dort geprueft).
+# Fitness liest ihn nicht, laesst ihn aber zu; zugeordnet wird weiter ueber ``name``.
+MINDESTKOPF = {"schema", "id", "titel", "pruefstatus", "quellen"}
+ERLAUBT |= MINDESTKOPF
 
 
 @dataclasses.dataclass(frozen=True)
@@ -136,7 +140,7 @@ def _uebung(pfad: Path, katalogeintrag, befunde: list[str]):
     felder = {f.name: f for f in dataclasses.fields(katalogeintrag)}
     werte = {}
     for feld, wert in kopf.items():
-        if feld in ("typ", "bewegung", "benoetigt", "muskeln"):
+        if feld in ("typ", "bewegung", "benoetigt", "muskeln") or feld in MINDESTKOPF:
             continue
         typ = {"float": float, "int": int, "bool": bool, "str": str}.get(felder[feld].type, str)
         if not _art(wert, typ):

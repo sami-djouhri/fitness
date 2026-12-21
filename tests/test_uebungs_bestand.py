@@ -82,3 +82,19 @@ def test_abgleich_fasst_bei_befund_nichts_an(db_session, monkeypatch):
     zahlen = katalog.katalog_einspielen(db_session)
     assert zahlen["befunde"] == 1 and zahlen["angelegt"] == 0
     assert db_session.query(Exercise).execution_options(skip_tenant=True).count() == vorher
+
+
+def test_mindestkopf_wird_zugelassen_und_aendert_nichts(kopie):
+    """Der Mindestkopf (schema, id, titel, pruefstatus, quellen) aus
+    wissen-fitness/werkzeug/mindestkopf_setzen.py bricht den Leser nicht."""
+    vorher = {e.name: e for e in lesen(kopie, k.Katalogeintrag).eintraege}
+    for datei in (kopie / "uebungen").glob("*.md"):
+        text = datei.read_text(encoding="utf-8")
+        if "\nschema: " in text:
+            continue
+        zusatz = ('schema: "fitness-uebung-v1"\nid: "x-' + str(abs(hash(datei.stem))) + '"\n'
+                  'titel: "egal"\npruefstatus: "entwurf"\nquellen: []\n')
+        datei.write_text(text.replace("typ: uebung\n", "typ: uebung\n" + zusatz, 1), encoding="utf-8")
+    b = lesen(kopie, k.Katalogeintrag)
+    assert b.befunde == []
+    assert {e.name: e for e in b.eintraege} == vorher
