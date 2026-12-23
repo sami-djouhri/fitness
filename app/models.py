@@ -231,7 +231,9 @@ class Workout(Base):
     plan_day: Mapped[PlanDay | None] = relationship("PlanDay")
     sets: Mapped[list[WorkoutSet]] = relationship(
         "WorkoutSet", back_populates="workout", cascade="all, delete-orphan",
-        order_by="WorkoutSet.set_number",
+        # Satznummer, dann Anlegereihenfolge: ein Seitenpaar teilt die Nummer,
+        # und die zuerst angelegte (schwache) Seite steht oben.
+        order_by="[WorkoutSet.set_number, WorkoutSet.id]",
     )
 
 
@@ -264,6 +266,7 @@ class WorkoutSet(Base):
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     anlege_schluessel: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    seite: Mapped[str | None] = mapped_column(String(6), nullable=True)
 
     workout: Mapped[Workout] = relationship("Workout", back_populates="sets")
     exercise: Mapped[Exercise] = relationship("Exercise")

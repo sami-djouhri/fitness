@@ -13,11 +13,11 @@ from app.db import get_db
 from app.schemas import (
     EinheitsvorschlagOut, GruppenempfehlungOut, GruppenfrischeOut,
     GruppenwocheOut, MuskelOut, MuskelgruppeOut, MuskelstandOut,
-    RegistryOut, UebungsvorschlagOut,
+    RegistryOut, SeitenOut, UebungsvorschlagOut,
 )
 from app.services.empfehlung import EmpfehlungsService
 from app.services.muskulatur import GRUPPEN, MUSKELN, REGIONEN
-from app.services import uebungsbilder
+from app.services import seiten as seiten_dienst, uebungsbilder
 from app.services.profil import ProfilService
 from app.services.volumen import VolumenService
 
@@ -123,3 +123,10 @@ def einheit(minuten: int = Query(45, ge=10, le=180), db: Session = Depends(get_d
         gruppen=roh["gruppen"],
         uebungen=[UebungsvorschlagOut(**u.__dict__) for u in roh["uebungen"]],
     )
+
+
+@router.get("/seiten", response_model=SeitenOut)
+def seiten(wochen: int = Query(seiten_dienst.STANDARD_WOCHEN, ge=1, le=104),
+           db: Session = Depends(get_db)):
+    """Links gegen rechts je einseitiger Uebung: Bestwert, Abstand, Verlauf."""
+    return seiten_dienst.zusammenfassung(db, wochen)

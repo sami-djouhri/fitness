@@ -345,6 +345,7 @@ export interface WorkoutSet {
   /** Abgehakt oder nur geplant. Vorbefuellte Saetze aus dem Plan sind false. */
   is_completed: boolean;
   completed_at: string | null;
+  seite?: 'links' | 'rechts' | null;
 }
 
 export interface PlanTarget {

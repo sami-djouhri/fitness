@@ -18,6 +18,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import time
 
 from fastapi import HTTPException, status
@@ -55,8 +56,12 @@ def sub_from_bearer(authorization: str) -> str:
     expected = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
     try:
         got = _b64url_decode(sig_b64)
+        header = json.loads(_b64url_decode(header_b64))
     except Exception as exc:  # noqa: BLE001
         raise _unauth("bad signature encoding") from exc
+    # Nur HS256, wie in den uebrigen Kopien dieser Pruefung (medien, finanzen, postfach).
+    if not isinstance(header, dict) or header.get("alg") != "HS256":
+        raise _unauth("bad alg")
     if not hmac.compare_digest(expected, got):
         raise _unauth("bad signature")
 
@@ -64,6 +69,8 @@ def sub_from_bearer(authorization: str) -> str:
         payload = json.loads(_b64url_decode(payload_b64))
     except Exception as exc:  # noqa: BLE001
         raise _unauth("bad payload") from exc
+    if not isinstance(payload, dict):
+        raise _unauth("bad payload")
 
     if payload.get("iss") != _ISSUER:
         raise _unauth("bad issuer")
@@ -74,10 +81,12 @@ def sub_from_bearer(authorization: str) -> str:
 
     exp = payload.get("exp")
     try:
-        if exp is None or time.time() > float(exp) + _CLOCK_SKEW_SEC:
-            raise _unauth("expired")
+        ablauf = float(exp)
     except (TypeError, ValueError) as exc:
         raise _unauth("bad exp") from exc
+    # NaN oder Infinity waere nie erreicht und galte damit ewig.
+    if not math.isfinite(ablauf) or time.time() > ablauf + _CLOCK_SKEW_SEC:
+        raise _unauth("expired")
 
     sub = payload.get("sub")
     if not sub or not isinstance(sub, str):

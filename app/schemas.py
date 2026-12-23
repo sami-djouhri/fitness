@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, PlainSerializer
 
@@ -47,6 +47,10 @@ UtcEingabe = Annotated[datetime, AfterValidator(_nach_utc_naiv)]
 # ---------------------------------------------------------------------------
 # Exercise
 # ---------------------------------------------------------------------------
+
+
+# Seite eines Satzes bei einseitigen Uebungen.
+Seite = Literal["links", "rechts"]
 
 class ExerciseCreate(BaseModel):
     name: str = Field(..., max_length=200)
@@ -292,6 +296,8 @@ class WorkoutSetCreate(BaseModel):
     is_completed: bool = True
     # Kennung des Anlege-Auftrags (eine je Anlegen, beim Wiederholen dieselbe).
     anlege_schluessel: str | None = Field(None, min_length=1, max_length=64)
+    # Nur bei einseitigen Uebungen; None heisst beidseitig.
+    seite: Seite | None = None
 
 
 class WorkoutSetUpdate(BaseModel):
@@ -308,6 +314,8 @@ class WorkoutSetUpdate(BaseModel):
     group_id: str | None = None
     notes: str | None = Field(None, max_length=500)
     is_completed: bool | None = None
+    # Mitgeschicktes null hebt die Seite auf, ein fehlendes Feld laesst sie.
+    seite: Seite | None = None
 
 
 class WorkoutSetOut(BaseModel):
@@ -326,6 +334,7 @@ class WorkoutSetOut(BaseModel):
     notes: str | None
     is_completed: bool = True
     completed_at: UtcDatetime | None = None
+    seite: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -947,3 +956,29 @@ class MasspunktOut(BaseModel):
     datum: date
     wert_cm: float
 
+
+
+class SeitenpunktOut(BaseModel):
+    datum: date
+    links: float
+    rechts: float
+
+
+class SeitenuebungOut(BaseModel):
+    exercise_id: int
+    name: str
+    # "kg" = geschaetztes 1RM, "wdh" = Wiederholungen, "s" = Sekunden
+    einheit: str
+    links: float
+    rechts: float
+    abstand_prozent: float
+    # None = gleich (Abstand unter gleich_bis_prozent)
+    schwache_seite: Seite | None = None
+    verlauf: list[SeitenpunktOut] = []
+
+
+class SeitenOut(BaseModel):
+    wochen: int
+    gleich_bis_prozent: float
+    tendenz: Seite | None = None
+    uebungen: list[SeitenuebungOut]

@@ -9,6 +9,7 @@ from app.domain import DomainError
 from app.models import Exercise, PersonalRecord, Workout, WorkoutSet, PlanDay, PlanExercise
 from app.schemas import WorkoutCreate, WorkoutUpdate, WorkoutSetCreate, WorkoutSetUpdate
 from app.services import ortszeit
+from app.services import seiten as seiten_dienst
 from app.services.satzfilter import arbeitssatz
 
 
@@ -116,18 +117,10 @@ class WorkoutService:
         geplanten Uebungen von Hand aus dem Katalog suchen.
         """
         for pe in self.get_plan_day_exercises(plan_day_id):
-            letzte = self._letzte_werte(pe.exercise_id)
-            for nummer in range(1, max(1, pe.target_sets) + 1):
-                self.db.add(WorkoutSet(
-                    workout_id=workout.id,
-                    exercise_id=pe.exercise_id,
-                    set_number=nummer,
-                    weight_kg=letzte[0],
-                    reps=letzte[1] or pe.target_reps_min,
-                    set_type="normal",
-                    is_warmup=False,
-                    is_completed=False,
-                ))
+            self._saetze_vorbefuellen(
+                workout, pe.exercise, max(1, pe.target_sets),
+                wdh_ersatz=pe.target_reps_min,
+            )
 
     def _prefill_from_exercises(self, workout: Workout, exercise_ids: list[int]) -> None:
         """Vorbefuellen aus einer Uebungsliste ohne Plan (Dashboard-Empfehlung)."""
@@ -138,18 +131,8 @@ class WorkoutService:
             if not self.db.get(Exercise, exercise_id):
                 raise DomainError("Übung nicht gefunden", {"exercise_id": exercise_id})
             gesehen.add(exercise_id)
-            letzte = self._letzte_werte(exercise_id)
-            for nummer in range(1, self.STANDARD_SAETZE + 1):
-                self.db.add(WorkoutSet(
-                    workout_id=workout.id,
-                    exercise_id=exercise_id,
-                    set_number=nummer,
-                    weight_kg=letzte[0],
-                    reps=letzte[1],
-                    set_type="normal",
-                    is_warmup=False,
-                    is_completed=False,
-                ))
+            self._saetze_vorbefuellen(
+                workout, self.db.get(Exercise, exercise_id), self.STANDARD_SAETZE)
 
     def _prefill_from_uebungen(self, workout: Workout, uebungen: list) -> None:
         """Vorbefuellen aus einer fertig zugeschnittenen Einheit.
@@ -171,21 +154,76 @@ class WorkoutService:
                     "Übung nicht gefunden", {"exercise_id": vorgabe.exercise_id}
                 )
             gesehen.add(vorgabe.exercise_id)
-            letzte = self._letzte_werte(vorgabe.exercise_id)
-            for nummer in range(1, max(1, vorgabe.saetze) + 1):
+            self._saetze_vorbefuellen(
+                workout, self.db.get(Exercise, vorgabe.exercise_id),
+                max(1, vorgabe.saetze),
+                gewicht=vorgabe.gewicht_kg, wdh=vorgabe.wdh,
+            )
+
+    def _saetze_vorbefuellen(
+        self, workout: Workout, uebung: Exercise | None, anzahl: int, *,
+        gewicht: float | None = None, wdh: int | None = None,
+        wdh_ersatz: int | None = None,
+    ) -> None:
+        """Legt ``anzahl`` geplante Saetze an; bei einseitigen je Seite einen.
+
+        Fehlende Vorgaben kommen aus dem letzten Arbeitssatz (bei einseitigen
+        Uebungen aus dem letzten Satz derselben Seite), dann aus ``wdh_ersatz``.
+
+        Einseitig (seit 2026-12-22): je Satznummer zwei Zeilen, die schwache
+        Seite zuerst (seiten.reihenfolge). Die starke Seite bekommt die
+        Wiederholungen der schwachen als Vorgabe: wer ausgleichen will, macht
+        auf der starken Seite nicht mehr, als die schwache geschafft hat.
+        Sonst waechst der Abstand mit jedem Training weiter.
+        """
+        if uebung is None:
+            return
+        if not uebung.einseitig:
+            seiten_werte = [(None, self._letzte_werte(uebung.id))]
+        else:
+            erste, zweite = seiten_dienst.reihenfolge(self.db, uebung.id)
+            schwach = self._letzte_werte(uebung.id, erste)
+            stark = self._letzte_werte(uebung.id, zweite)
+            seiten_werte = [
+                (erste, schwach),
+                (zweite, (stark[0], schwach[1] if schwach[1] is not None else stark[1])),
+            ]
+        for nummer in range(1, anzahl + 1):
+            for seite, letzte in seiten_werte:
                 self.db.add(WorkoutSet(
                     workout_id=workout.id,
-                    exercise_id=vorgabe.exercise_id,
+                    exercise_id=uebung.id,
                     set_number=nummer,
-                    weight_kg=vorgabe.gewicht_kg if vorgabe.gewicht_kg is not None else letzte[0],
-                    reps=vorgabe.wdh if vorgabe.wdh is not None else letzte[1],
+                    weight_kg=gewicht if gewicht is not None else letzte[0],
+                    reps=wdh if wdh is not None else (letzte[1] or wdh_ersatz),
                     set_type="normal",
                     is_warmup=False,
                     is_completed=False,
+                    seite=seite,
                 ))
+                # Die Kennung legt die Reihenfolge im Paar fest (order_by),
+                # also je Zeile einzeln schreiben.
+                self.db.flush()
 
-    def _letzte_werte(self, exercise_id: int) -> tuple[float | None, int | None]:
-        """Gewicht und Wiederholungen des letzten Arbeitssatzes dieser Uebung."""
+    def _letzte_werte(
+        self, exercise_id: int, seite: str | None = None,
+    ) -> tuple[float | None, int | None]:
+        """Gewicht und Wiederholungen des letzten Arbeitssatzes dieser Uebung.
+
+        Mit ``seite`` der letzte Satz dieser Seite; gibt es keinen, der letzte
+        ueberhaupt (Uebergang von Saetzen ohne Seite).
+        """
+        if seite is not None:
+            satz = (
+                self.db.query(WorkoutSet)
+                .join(Workout, WorkoutSet.workout_id == Workout.id)
+                .filter(WorkoutSet.exercise_id == exercise_id,
+                        WorkoutSet.seite == seite, *arbeitssatz())
+                .order_by(desc(Workout.started_at), desc(WorkoutSet.set_number))
+                .first()
+            )
+            if satz:
+                return satz.weight_kg, satz.reps
         eintrag = self.get_last_weights([exercise_id])[0]
         return eintrag["weight_kg"], eintrag["reps"]
 
@@ -260,6 +298,7 @@ class WorkoutService:
             is_completed=data.is_completed,
             completed_at=datetime.now(timezone.utc) if data.is_completed else None,
             anlege_schluessel=data.anlege_schluessel,
+            seite=data.seite,
         )
         self.db.add(ws)
         self.db.flush()
@@ -283,6 +322,8 @@ class WorkoutService:
                 setattr(ws, field, val)
         if "group_id" in data.model_fields_set:
             ws.group_id = data.group_id
+        if "seite" in data.model_fields_set:
+            ws.seite = data.seite
 
         # Sync is_warmup <-> set_type
         if data.set_type is not None:

@@ -46,7 +46,7 @@ from sqlalchemy.orm import Session
 from app.models import Exercise, Workout, WorkoutSet
 from app.services.anteile import SCHWELLE_HARTER_SATZ, gruppenanteile, satzvolumen
 from app.services.muskulatur import GRUPPEN, MUSKELN, Gruppe
-from app.services.satzfilter import arbeitssatz
+from app.services.satzfilter import arbeitssatz, satzanteil
 
 # Unterhalb dieses RPE war der Satz zu weit vom Versagen entfernt, um als
 # Wachstumsreiz zu zaehlen. RPE 6 entspricht rund vier Wiederholungen im Tank.
@@ -132,10 +132,11 @@ class VolumenService:
                 continue
             vol = satzvolumen(uebung, satz.weight_kg, satz.reps,
                               self.koerpergewicht_kg)
+            f = satzanteil(satz)
             for gid, anteil in gruppenanteile(uebung).items():
-                gewichtet[gid] = gewichtet.get(gid, 0.0) + anteil
+                gewichtet[gid] = gewichtet.get(gid, 0.0) + anteil * f
                 if anteil >= SCHWELLE_HARTER_SATZ:
-                    direkt[gid] = direkt.get(gid, 0.0) + 1.0
+                    direkt[gid] = direkt.get(gid, 0.0) + f
                 volumen[gid] = volumen.get(gid, 0.0) + vol * anteil
 
         ergebnis: list[Gruppenwoche] = []
@@ -233,10 +234,12 @@ class VolumenService:
                 zeitpunkt = zeitpunkt.replace(tzinfo=timezone.utc)
             stunden = max(0.0, (jetzt - zeitpunkt).total_seconds() / 3600.0)
 
+            f = satzanteil(satz)
             for gid, anteil in gruppenanteile(uebung).items():
                 gruppe = GRUPPEN.get(gid)
                 if not gruppe:
                     continue
+                anteil = anteil * f
                 abfall = math.exp(-stunden / max(1, gruppe.erholung_stunden))
                 belastung[gid] = belastung.get(gid, 0.0) + anteil * abfall
                 vorher = letzter.get(gid)
@@ -296,7 +299,7 @@ class VolumenService:
             eintrag = je_woche.setdefault(woche, {})
             for gid, anteil in gruppenanteile(uebung).items():
                 if anteil >= SCHWELLE_HARTER_SATZ:
-                    eintrag[gid] = eintrag.get(gid, 0.0) + 1.0
+                    eintrag[gid] = eintrag.get(gid, 0.0) + satzanteil(satz)
 
         return [
             {
@@ -334,7 +337,7 @@ class VolumenService:
             vol = satzvolumen(uebung, satz.weight_kg, satz.reps,
                               self.koerpergewicht_kg)
             for mid, anteil in muskel_anteile(uebung).items():
-                saetze[mid] = saetze.get(mid, 0.0) + anteil
+                saetze[mid] = saetze.get(mid, 0.0) + anteil * satzanteil(satz)
                 volumen[mid] = volumen.get(mid, 0.0) + vol * anteil
                 vorher = letzter.get(mid)
                 if vorher is None or tag > vorher:

@@ -55,9 +55,11 @@ services:
       - DEFAULT_OWNER_SUB=${DEFAULT_OWNER_SUB:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
+      interval: 2m
       timeout: 5s
       retries: 3
+      start_period: 60s
+      start_interval: 5s
     memswap_limit: 256m   # == deploy-Limit -> Swap aus, sauberer OOM statt Host-Thrashing
     deploy:
       resources:

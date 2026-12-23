@@ -53,6 +53,11 @@ def test_delete_workout(client):
     w = client.post("/api/workouts", json={"name": "Test"}).json()
     r = client.delete(f"/api/workouts/{w['id']}")
     assert r.status_code == 204
+    # Gegenprobe: weg ist weg, nicht nur 204 gemeldet.
+    weg = client.get(f"/api/workouts/{w['id']}")
+    # Fachfehler meldet die API mit 422 (Hauskonvention), nicht mit 404.
+    assert weg.status_code == 422 and "nicht gefunden" in weg.json()["error"]
+    assert w["id"] not in [x["id"] for x in client.get("/api/workouts").json()]
 
 
 def test_list_workouts(client):

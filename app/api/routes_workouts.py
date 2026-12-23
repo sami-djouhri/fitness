@@ -43,6 +43,7 @@ def _set_out(s: WorkoutSet) -> WorkoutSetOut:
         notes=s.notes,
         is_completed=s.is_completed,
         completed_at=s.completed_at,
+        seite=s.seite,
     )
 
 

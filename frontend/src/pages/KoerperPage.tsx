@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import KoerpermasseBereich from '../components/Koerpermasse';
+import Seitenvergleich from '../components/Seitenvergleich';
 import type { Faerbung } from '../components/Koerpermodell';
 import type {
   Exercise, Registry, Muskelgruppe, Muskel, Muskelstand, Gruppenfrische,
@@ -411,6 +412,7 @@ export default function KoerperPage() {
       )}
 
       <KoerpermasseBereich onFigur={setFigur} />
+      <Seitenvergleich />
     </div>
   );
 }

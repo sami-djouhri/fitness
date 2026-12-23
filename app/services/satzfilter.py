@@ -35,3 +35,14 @@ def arbeitssatz_klausel() -> BooleanClauseList:
     und Workouts ohne passenden Satz ganz aus dem Ergebnis werfen.
     """
     return and_(*arbeitssatz())
+
+
+def satzanteil(satz: WorkoutSet) -> float:
+    """Wie viel ein Satz in einer Satzzaehlung wiegt.
+
+    Ein Satz mit Seite ist eine Haelfte eines Seitenpaars: links und rechts
+    zusammen sind ein Satz je Muskel, so wie vorher die eine Zeile ohne Seite.
+    Ohne diese Haelftelung haette das Erfassen je Seite das Wochenvolumen
+    einseitiger Uebungen ueber Nacht verdoppelt und die Landmarks verfaelscht.
+    """
+    return 0.5 if satz.seite else 1.0

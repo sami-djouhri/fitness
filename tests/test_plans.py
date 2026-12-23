@@ -65,6 +65,9 @@ def test_delete_plan(client):
     p = client.post("/api/plans", json={"name": "Delete Me"}).json()
     r = client.delete(f"/api/plans/{p['id']}")
     assert r.status_code == 204
+    weg = client.get(f"/api/plans/{p['id']}")
+    assert weg.status_code == 422 and "nicht gefunden" in weg.json()["error"]
+    assert p["id"] not in [x["id"] for x in client.get("/api/plans").json()]
 
 
 def test_delete_day(client):
@@ -72,6 +75,10 @@ def test_delete_day(client):
     d = client.post(f"/api/plans/{p['id']}/days", json={"name": "Push"}).json()
     r = client.delete(f"/api/plans/days/{d['id']}")
     assert r.status_code == 204
+    # Der Tag ist aus dem Plan verschwunden, der Plan selbst bleibt.
+    plan = client.get(f"/api/plans/{p['id']}")
+    assert plan.status_code == 200
+    assert d["id"] not in [x["id"] for x in plan.json()["days"]]
 
 
 def test_update_plan_exercise(client):

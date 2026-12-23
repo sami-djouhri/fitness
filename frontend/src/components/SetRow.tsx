@@ -90,12 +90,13 @@ export default function SetRow({ set, onUpdate, onDelete, onToggleCompleted, zie
     ? SET_TYPE_LABELS[set.set_type]
     : set.set_type;
   const typeColor = SET_TYPE_COLORS[set.set_type];
-  const displayNum = typeLabel || set.set_number;
+  const seitenKuerzel = set.seite === 'links' ? ' L' : set.seite === 'rechts' ? ' R' : '';
+  const displayNum = `${typeLabel || set.set_number}${seitenKuerzel}`;
 
   if (editing) {
     return (
       <div className="row" style={{ padding: '4px 0' }}>
-        <span style={{ width: 30, color: typeColor || 'var(--text-muted)', fontSize: '0.85rem', fontWeight: typeLabel ? 700 : 400 }}>
+        <span style={{ width: 36, whiteSpace: 'nowrap', color: typeColor || 'var(--text-muted)', fontSize: '0.85rem', fontWeight: typeLabel ? 700 : 400 }}>
           {displayNum}
         </span>
         <input
@@ -151,7 +152,7 @@ export default function SetRow({ set, onUpdate, onDelete, onToggleCompleted, zie
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <span style={{ width: 30, color: typeColor || 'var(--text-muted)', fontWeight: typeLabel ? 700 : 400 }}>
+        <span style={{ width: 36, whiteSpace: 'nowrap', color: typeColor || 'var(--text-muted)', fontWeight: typeLabel ? 700 : 400 }}>
           {displayNum}
         </span>
         {/* Geplante Saetze stehen blass da, bis sie abgehakt sind. Ohne diesen

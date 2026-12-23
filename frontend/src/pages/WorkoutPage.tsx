@@ -286,11 +286,47 @@ export default function WorkoutPage() {
     void api.putRobust(`/workouts/${workout.id}`, { [feld]: wert });
   }
 
-  async function addSet(exerciseId: number, setType: string = 'normal', groupId?: string) {
+  async function seitenFuer(exerciseId: number, einseitig?: boolean): Promise<Array<'links' | 'rechts'>> {
+    const mitSeite = (workout?.sets ?? []).filter(s => s.exercise_id === exerciseId && s.seite);
+    if (mitSeite.length) {
+      const erste = Math.min(...mitSeite.map(s => s.set_number));
+      const folge = mitSeite.filter(s => s.set_number === erste).map(s => s.seite!) as Array<'links' | 'rechts'>;
+      return folge.length === 2 ? folge : ['links', 'rechts'];
+    }
+    if (!einseitig) return [];
+    try {
+      const stand = await api.get<{ tendenz: 'links' | 'rechts' | null; uebungen: { exercise_id: number; schwache_seite: 'links' | 'rechts' | null }[] }>('/analyse/seiten');
+      const schwach = stand.uebungen.find(u => u.exercise_id === exerciseId)?.schwache_seite ?? stand.tendenz ?? 'links';
+      return schwach === 'links' ? ['links', 'rechts'] : ['rechts', 'links'];
+    } catch {
+      return ['links', 'rechts'];
+    }
+  }
+
+  async function addSet(exerciseId: number, setType: string = 'normal', groupId?: string, einseitig?: boolean) {
     if (!workout) return;
     const exerciseSets = workout.sets.filter(s => s.exercise_id === exerciseId);
-    const nextNum = exerciseSets.length + 1;
-    const lastSet = exerciseSets[exerciseSets.length - 1];
+    // Höchste Nummer statt Anzahl: ein Seitenpaar teilt sich eine Nummer.
+    const nextNum = exerciseSets.reduce((m, s) => Math.max(m, s.set_number), 0) + 1;
+    const seiten = await seitenFuer(exerciseId, einseitig);
+    if (!seiten.length) {
+      await satzAnlegen(exerciseId, setType, groupId, nextNum, null, exerciseSets[exerciseSets.length - 1]);
+      return;
+    }
+    let schwachWdh: number | null | undefined;
+    for (const seite of seiten) {
+      const letzterDerSeite = [...exerciseSets].reverse().find(s => s.seite === seite);
+      const satz = await satzAnlegen(exerciseId, setType, groupId, nextNum, seite, letzterDerSeite, schwachWdh);
+      if (schwachWdh === undefined) schwachWdh = satz?.reps ?? null;
+    }
+  }
+
+  async function satzAnlegen(
+    exerciseId: number, setType: string, groupId: string | undefined, nextNum: number,
+    seite: 'links' | 'rechts' | null, lastSet: WorkoutSet | undefined, wdhVorgabe?: number | null,
+  ): Promise<WorkoutSet | undefined> {
+    if (!workout) return undefined;
+    const exerciseSets = workout.sets.filter(s => s.exercise_id === exerciseId);
 
     let weight = lastSet?.weight_kg ?? lastWeights[exerciseId]?.weight_kg ?? null;
     let reps = lastSet?.reps ?? lastWeights[exerciseId]?.reps ?? null;
@@ -300,6 +336,7 @@ export default function WorkoutPage() {
       weight = sug.suggested_weight_kg;
       reps = sug.suggested_reps;
     }
+    if (wdhVorgabe != null) reps = wdhVorgabe;
 
     const rumpf = {
       exercise_id: exerciseId,
@@ -309,6 +346,7 @@ export default function WorkoutPage() {
       set_type: setType,
       is_warmup: setType === 'warmup',
       group_id: groupId ?? null,
+      seite,
     };
 
     const neuerSatz = await api.postRobust<WorkoutSet>(
@@ -332,13 +370,17 @@ export default function WorkoutPage() {
         notes: null,
         is_completed: true,
         completed_at: null,
+        seite,
       }),
     );
     satzEinfuegen(neuerSatz);
 
+    // Beim Paar startet der zweite Satz den Pausentimer neu, die Pause zählt
+    // also ab dem Paar.
     if (setType !== 'warmup') {
       setRestTimer({ seconds: pauseFuer(exerciseId) });
     }
+    return neuerSatz;
   }
 
   function vorgabeFuer(exerciseId: number): PlanTarget | undefined {
@@ -480,7 +522,7 @@ export default function WorkoutPage() {
     setShowPicker(false);
     if (workout) {
       loadSuggestion(ex.id);
-      addSet(ex.id);
+      addSet(ex.id, 'normal', undefined, ex.einseitig);
     }
   }
 
@@ -849,7 +891,7 @@ export default function WorkoutPage() {
             )}
 
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4 }}>
-              <span style={{ width: 30, display: 'inline-block' }}>#</span>
+              <span style={{ width: 36, display: 'inline-block' }}>#</span>
               <span style={{ flex: 1 }}>Gewicht</span>
               <span style={{ flex: 1, marginLeft: 8 }}>Wdh</span>
               <span style={{ width: 50, marginLeft: 8 }}>RPE</span>

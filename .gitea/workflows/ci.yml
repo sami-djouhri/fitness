@@ -21,7 +21,7 @@ on:
 env:
   CI_PIP: ".[dev]"
   CI_TESTS: "python -m pytest -q"
-  CI_MINDEST: "354"
+  CI_MINDEST: "387"
   CI_RUFF: "--select E9,F63,F7,F82"
   CI_APT: ""
   FITNESS_OHNE_BESTAND: "1"
