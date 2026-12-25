@@ -22,8 +22,8 @@ services:
       - FITNESS_UEBUNGS_BESTAND=/app/uebungen
       - MEALPREP_BASE_URL=http://mealprep:8000
       # Kalender, nur lesend: der Tagestyp entscheidet, ob ein Trainingstag
-      # heute selbstverstaendlich ist. `kalender` loest ueber cc-apps auf,
-      # dasselbe Netz, ueber das mealprep ihn schon erreicht. Ohne Token
+      # heute selbstverstaendlich ist. `kalender` loest ueber das App-Netz auf,
+      # dasselbe, ueber das mealprep ihn schon erreicht. Ohne Token
       # bleibt der Adapter still und die App verhaelt sich wie bisher.
       - KALENDER_BASE_URL=${KALENDER_BASE_URL:-http://kalender:8085}
       - KALENDER_FEED_TOKEN=${KALENDER_FEED_TOKEN:-}
@@ -40,11 +40,10 @@ services:
       # ungeprueften Zustand.
       - FITNESS_TENANT_SECRET=${FITNESS_TENANT_SECRET:-}
       - MEALPREP_TENANT_SECRET=${MEALPREP_TENANT_SECRET:-}
-      - TENANT_HEADER_ENFORCE=${TENANT_HEADER_ENFORCE:-0}
+      - TENANT_HEADER_ENFORCE=${TENANT_HEADER_ENFORCE:-1}
       # Benachrichtigungskanal (optional, siehe app/mqtt.py). Leer = aus, und
-      # der Dienst laeuft unveraendert. Im Haus traegt der bestehende
-      # Broker-Nutzer, es braucht keinen eigenen: die Datei kommt aus dem
-      # Tresor (Notiz infra-mqtt) nach ./secrets/mqtt_password.
+      # der Dienst laeuft unveraendert. Das Kennwort kommt als eingehaengte
+      # Datei (MQTT_PASSWORD_FILE), nicht als Variable.
       - MQTT_HOST=${MQTT_HOST:-}
       - MQTT_PORT=${MQTT_PORT:-1883}
       - MQTT_USERNAME=${MQTT_USERNAME:-}

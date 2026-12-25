@@ -283,7 +283,12 @@ export default function WorkoutPage() {
   function bereitschaftSetzen(feld: 'fatigue_level' | 'sleep_quality' | 'motivation', wert: number) {
     if (!workout) return;
     setWorkout({ ...workout, [feld]: wert });
-    void api.putRobust(`/workouts/${workout.id}`, { [feld]: wert });
+    // Den Hinweis rechnet der Dienst (services/bereitschaft.py). Offline kommt
+    // keine Antwort, dann bleibt der alte stehen, bis die Seite neu lädt.
+    void api.putRobust<Workout>(`/workouts/${workout.id}`, { [feld]: wert }).then(antwort => {
+      if (!antwort) return;
+      setWorkout(w => (w && w.id === antwort.id ? { ...w, bereitschaft_hinweis: antwort.bereitschaft_hinweis ?? null } : w));
+    }).catch(() => undefined);
   }
 
   async function seitenFuer(exerciseId: number, einseitig?: boolean): Promise<Array<'links' | 'rechts'>> {
@@ -750,6 +755,12 @@ export default function WorkoutPage() {
           onWert={bereitschaftSetzen}
           onSchliessen={() => setBereitschaftZu(true)}
         />
+      )}
+
+      {isActive && workout.bereitschaft_hinweis && (
+        <div className="card klein gedaempft" role="status" style={{ marginBottom: 12 }}>
+          {workout.bereitschaft_hinweis}
+        </div>
       )}
 
       {/* Pre-workout readiness data */}

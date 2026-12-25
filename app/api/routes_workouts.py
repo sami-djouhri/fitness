@@ -3,7 +3,7 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.config import settings
 from app.db import get_db
@@ -20,7 +20,7 @@ from app.schemas import (
     LastWeightEntry,
     PlanTargetOut,
 )
-from app.services import aktivitaet, kalender_melder
+from app.services import aktivitaet, bereitschaft, kalender_melder
 from app.services.workouts import WorkoutService
 
 router = APIRouter(prefix="/api/workouts", tags=["workouts"])
@@ -60,6 +60,11 @@ def _plan_target_out(pe: PlanExercise) -> PlanTargetOut:
     )
 
 
+def _bereitschaft_hinweis(w: Workout) -> str | None:
+    db = object_session(w)
+    return bereitschaft.hinweis_fuer(db, w) if db is not None else None
+
+
 def _workout_out(w: Workout, plan_targets: list[PlanExercise] | None = None) -> WorkoutOut:
     return WorkoutOut(
         id=w.id,
@@ -74,6 +79,7 @@ def _workout_out(w: Workout, plan_targets: list[PlanExercise] | None = None) -> 
         sleep_quality=w.sleep_quality,
         motivation=w.motivation,
         pre_notes=w.pre_notes,
+        bereitschaft_hinweis=_bereitschaft_hinweis(w),
         sets=[_set_out(s) for s in w.sets],
         plan_targets=[_plan_target_out(pe) for pe in (plan_targets or [])],
     )

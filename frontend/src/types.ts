@@ -372,6 +372,8 @@ export interface Workout {
   sleep_quality: number | null;
   motivation: number | null;
   pre_notes: string | null;
+  /** Readiness Stufe 1: ein Satz bei schlechtem Check, die Sätze bleiben. */
+  bereitschaft_hinweis?: string | null;
   sets: WorkoutSet[];
   /** Vorgaben des Trainingstages, leer bei freiem Training. */
   plan_targets: PlanTarget[];

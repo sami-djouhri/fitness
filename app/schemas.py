@@ -415,6 +415,9 @@ class WorkoutOut(BaseModel):
     sleep_quality: int | None = None
     motivation: int | None = None
     pre_notes: str | None = None
+    # Stufe 1 der Readiness (services/bereitschaft.py): nur ein Satz, die
+    # Saetze bleiben unveraendert.
+    bereitschaft_hinweis: str | None = None
     sets: list[WorkoutSetOut] = []
     plan_targets: list[PlanTargetOut] = []
 

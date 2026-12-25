@@ -23,10 +23,12 @@ class Settings(BaseSettings):
 
     # Echtheitsnachweis fuer den X-Saganta-Sub-Header (app/tenant_auth.py).
     # Eigenes Geheimnis je Dienst. Leer => bisheriges Verhalten, Header gilt
-    # ungeprueft. TENANT_HEADER_ENFORCE: 0 = beobachten, 1 = 401 erzwingen.
-    # Erst scharf schalten, wenn die Protokolle ueber Tage still bleiben.
+    # ungeprueft. TENANT_HEADER_ENFORCE: 1 = Unsigniertes gibt 401 (Vorgabe),
+    # 0 = beobachten und protokollieren. Wer ein Geheimnis setzt, bekommt die
+    # Pruefung damit scharf; die Beobachtungsphase beim Nachziehen der Absender
+    # muss man ausdruecklich mit 0 einschalten.
     FITNESS_TENANT_SECRET: str = ""
-    TENANT_HEADER_ENFORCE: int = 0
+    TENANT_HEADER_ENFORCE: int = 1
 
     # Geheimnis fuer die Mandanten-Signatur BEIM AUFRUF von MealPrep
     # (X-Saganta-Sub-Sig). Das ist das Geheimnis von MealPrep, nicht das

@@ -102,3 +102,29 @@ def test_falsches_geheimnis_traegt_nicht(monkeypatch):
 
 def test_signatur_ist_je_sub_verschieden():
     assert erwartete_signatur(SUB, GEHEIM) != erwartete_signatur(FREMD, GEHEIM)
+
+
+# --- Vorgabe -----------------------------------------------------------------
+
+def test_vorgabe_ist_erzwingen(monkeypatch):
+    """Wer nur das Geheimnis setzt, bekommt die Pruefung scharf.
+
+    Mit der frueheren Vorgabe 0 nahm ein Dienst mit gesetztem Geheimnis
+    Unsigniertes weiter an, bis jemand an den zweiten Schalter dachte.
+    """
+    from app.config import Settings
+
+    monkeypatch.delenv("TENANT_HEADER_ENFORCE", raising=False)
+    assert Settings(_env_file=None).TENANT_HEADER_ENFORCE == 1
+
+
+def test_geheimnis_allein_lehnt_unsigniertes_ab(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.delenv("TENANT_HEADER_ENFORCE", raising=False)
+    monkeypatch.setattr(settings, "FITNESS_TENANT_SECRET", GEHEIM)
+    monkeypatch.setattr(settings, "TENANT_HEADER_ENFORCE", Settings(_env_file=None).TENANT_HEADER_ENFORCE)
+    with pytest.raises(HTTPException) as fehler:
+        loese_owner_sub(anfrage(**{"x-saganta-sub": SUB}))
+    assert fehler.value.status_code == 401
+
