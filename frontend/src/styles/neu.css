@@ -1,0 +1,984 @@
+/**
+ * Stile für die überarbeiteten Seiten: Körpermodell, Zahlen, Profil.
+ *
+ * Eigene Datei statt Anbau an global.css, damit sichtbar bleibt, was zur
+ * Überarbeitung von 2026-09 gehört. Die Variablen kommen aus global.css und
+ * werden nicht neu erfunden: die App soll wie eine App aussehen und nicht wie
+ * zwei nebeneinander.
+ *
+ * Die Grundentscheidung: mehr Ruhe. Vorher war fast jede Zeile eine Karte mit
+ * Rahmen und Schatten, was alles gleich wichtig aussehen ließ. Jetzt tragen
+ * Abstand und Schriftgröße die Gliederung, Rahmen nur noch dort, wo etwas
+ * wirklich abgegrenzt gehört.
+ */
+
+/* ------------------------------------------------------------------ */
+/*  Grundbausteine                                                     */
+/* ------------------------------------------------------------------ */
+
+.seiten-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.klein { font-size: var(--saganta-text-klein); }
+.gedaempft { color: var(--text-muted); }
+.warnung { color: var(--warning); }
+
+.leer {
+  padding: 18px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--saganta-text-mittel);
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+}
+
+.karte {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.karte.flach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+
+.karte.hinweis {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.karte-kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.knopf-flach {
+  background: transparent;
+  color: var(--primary);
+  padding: 2px 6px;
+  font-size: var(--saganta-text-klein);
+}
+
+.etikett {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--saganta-text-klein);
+  font-weight: 600;
+  color: var(--auf-primary);
+}
+
+.etikett.gruen { background: var(--success); }
+
+/* Segmentierte Umschalter statt Knopfreihen: sie zeigen, dass genau eine
+   Möglichkeit gilt. */
+.segment {
+  display: inline-flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.segment.breit { display: flex; width: 100%; margin-bottom: 14px; }
+.segment.klein button { font-size: var(--saganta-text-klein); padding: 4px 10px; }
+
+.segment button {
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: var(--saganta-text-fein);
+  flex: 1;
+  white-space: nowrap;
+}
+
+.segment button.aktiv {
+  background: var(--primary);
+  color: var(--auf-primary);
+  font-weight: 600;
+}
+
+.segment button:disabled { opacity: 0.4; cursor: default; }
+
+/* ------------------------------------------------------------------ */
+/*  Körpermodell                                                       */
+/* ------------------------------------------------------------------ */
+
+.koerpermodell {
+  background: radial-gradient(ellipse at 50% 35%, #2a2318 0%, var(--bg) 78%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.koerpermodell-buehne {
+  width: 100%;
+  cursor: grab;
+}
+
+.koerpermodell-buehne:active { cursor: grabbing; }
+
+.koerpermodell-hilfe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.modell-knopf {
+  background: var(--bg-input);
+  color: var(--text);
+  padding: 4px 10px;
+  font-size: var(--saganta-text-klein);
+  border-radius: 999px;
+}
+
+.koerpermodell-fuss {
+  padding: 8px 12px;
+  text-align: center;
+  font-size: var(--saganta-text-mittel);
+  font-weight: 600;
+  border-top: 1px solid var(--border);
+}
+
+.modell-fehler {
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: var(--saganta-text-mittel);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.legende {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+}
+
+.legende-eintrag { display: inline-flex; align-items: center; gap: 5px; }
+
+.legende-punkt {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Muskelgruppen und Übungsliste                                      */
+/* ------------------------------------------------------------------ */
+
+.gruppen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.gruppen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: var(--saganta-text-klein);
+}
+
+.gruppen-chip.aktiv {
+  border-color: var(--primary);
+  color: var(--text);
+  background: var(--primary-soft);
+}
+
+.gruppen-chip-punkt {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.filterzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 8px;
+  flex-wrap: wrap;
+}
+
+.schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+}
+
+.schalter input { width: auto; }
+
+.abdeckung-hinweis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.uebungsliste { list-style: none; }
+
+.uebungszeile {
+  display: grid;
+  grid-template-columns: 28px 1fr 46px 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.uebungszeile.aus { opacity: 0.42; }
+
+.zeilen-haken {
+  background: transparent;
+  padding: 0;
+  font-size: var(--saganta-text-basis);
+  color: var(--primary);
+  line-height: 1;
+}
+
+.uebungszeile.aus .zeilen-haken { color: var(--text-muted); }
+
+.zeilen-titel {
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.zeilen-titel > span:first-child {
+  font-size: var(--saganta-text-mittel);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zeilen-pfeil {
+  color: var(--text-muted);
+  font-size: var(--saganta-text-gross);
+  text-align: center;
+}
+
+/* Wie stark die Übung die gewählte Stelle trifft. Ein Balken statt einer
+   Prozentzahl: man vergleicht ihn quer über die Liste in einem Blick. */
+.anteil-balken {
+  height: 4px;
+  background: var(--bg-input);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.anteil-balken > div {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Volumen-Korridor                                                   */
+/* ------------------------------------------------------------------ */
+
+.korridor { margin: 10px 0 4px; }
+
+.korridor-schiene {
+  position: relative;
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.korridor-mav {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(34, 197, 94, 0.42);
+}
+
+.korridor-marke {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--warning);
+}
+
+.korridor-text {
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Zahlen                                                             */
+/* ------------------------------------------------------------------ */
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.kennzahl {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.kennzahl-wert {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kennzahl-text {
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+.volumenzeile {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.volumenzeile-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* Der Ist-Wert im Bild des Korridors. Ohne den Bezug sagt eine Satzzahl
+   nichts: 14 Sätze sind für den Latissimus wenig und für den unteren
+   Rücken zu viel. */
+.volumenbalken {
+  position: relative;
+  height: 10px;
+  background: var(--bg-input);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+.vb-korridor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.vb-grenze {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(168, 85, 247, 0.75);
+}
+
+.vb-schwelle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(250, 204, 21, 0.7);
+}
+
+.vb-ist {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 3px;
+  opacity: 0.95;
+}
+
+.vorschlagszeile {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 6px 0;
+}
+
+.grossezahl {
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grossezahl .einheit {
+  font-size: var(--saganta-text-mittel);
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 3px;
+}
+
+.stufenleiste {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.stufe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: var(--bg-input);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+}
+
+.stufe em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stufe.aktiv { background: var(--primary); color: var(--auf-primary); }
+.stufe.aktiv em { color: var(--auf-primary); }
+
+.heatmap {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.heatmap-woche { display: flex; flex-direction: column; gap: 2px; }
+
+.heatmap-tag {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Profil                                                             */
+/* ------------------------------------------------------------------ */
+
+.vorlagen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.vorlage {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px;
+  color: var(--text);
+}
+
+.vorlage:hover { border-color: var(--primary); }
+
+.ausruestung-kopf {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 6px 16px;
+}
+.ausruestung-stand { display: grid; gap: 5px; min-width: 210px; font-size: var(--saganta-text-fein); color: var(--text-muted); }
+.ausruestung-stand b { color: var(--text); font-weight: 600; }
+.stand-balken { display: block; height: 6px; border-radius: 999px; background: var(--bg-input); overflow: hidden; }
+.stand-balken > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--transition-normal); }
+
+.neu-im-katalog {
+  display: grid; gap: 8px; padding: 12px; margin-bottom: 14px;
+  border-radius: var(--radius); background: var(--warning-soft);
+  border: 1px solid rgb(var(--saganta-warnung-rgb) / 0.45);
+}
+.neu-im-katalog > strong { color: var(--warning); }
+.neu-im-katalog > p { margin: -4px 0 2px; }
+.neu-zeile { display: flex; align-items: center; gap: 8px; }
+.neu-zeile .geraet-text { flex: 1; }
+
+.geraete-gruppe { margin-bottom: 12px; }
+.gruppen-titel {
+  display: flex; align-items: baseline; gap: 8px; margin: 14px 0 8px;
+  font-size: var(--saganta-text-klein); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+.gruppen-titel span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+.geraeteliste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.geraet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  font-size: var(--saganta-text-mittel);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.geraet:hover { background: var(--bg-elevated); }
+.geraet input { position: absolute; opacity: 0; pointer-events: none; }
+.geraet:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.geraet-haken {
+  flex: none; width: 18px; height: 18px; border-radius: 6px;
+  border: 1.5px solid var(--text-dim); display: grid; place-items: center;
+}
+.geraet.hat { border-color: rgb(var(--saganta-akzent-rgb) / 0.55); background: var(--primary-soft); }
+.geraet.hat .geraet-haken { background: var(--primary); border-color: var(--primary); }
+.geraet.hat .geraet-haken::after {
+  content: ""; width: 5px; height: 9px; margin-top: -2px;
+  border: solid var(--auf-primary); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.geraet-text { display: grid; min-width: 0; line-height: 1.25; }
+.geraet-name { color: var(--text); font-weight: 500; }
+.geraet:not(.hat) .geraet-name { color: var(--text-muted); }
+.geraet-zusatz { font-size: var(--saganta-text-klein); color: var(--text-dim); }
+
+/* Sagt, was der Haken bringt. Eine Liste mit dreißig Kästchen ohne
+   sichtbare Wirkung füllt niemand aus. */
+.geraet-gewinn {
+  font-size: var(--saganta-text-klein);
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Übungsliste: Schalter "nur mit meinen Geräten" und Fehlhinweis */
+.geraete-schalter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.geraete-schalter .klein { margin-left: 4px; }
+.fehlt-hinweis { font-size: var(--saganta-text-klein); color: var(--warning); margin-top: 4px; }
+.braucht-wahl { display: flex; flex-wrap: wrap; gap: 6px; }
+.braucht-wahl .geraet { min-height: 36px; padding: 5px 9px; }
+
+.wahlgruppe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.wahl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px;
+  color: var(--text);
+}
+
+.wahl.aktiv { border-color: var(--primary); background: var(--primary-soft); }
+
+.feldgruppe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.feld-gruppe { display: flex; flex-direction: column; gap: 4px; }
+.feld-gruppe label { font-size: var(--saganta-text-klein); color: var(--text-muted); }
+
+.verweise { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.verweis {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: var(--saganta-text-fein);
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Untere Leiste                                                      */
+/* ------------------------------------------------------------------ */
+
+.unterleiste {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-around;
+  background: rgba(31, 27, 21, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 4px 4px env(safe-area-inset-bottom);
+}
+
+/* Vorher 0,62rem (knapp 10 px) und 4x8 px Innenabstand: lesbar nur mit
+   Brille, und das Tippziel war kleiner als ein Daumen. Jetzt wie die
+   NavigationBar der APK: 56 px hoch, Beschriftung 12 px, aktiver Punkt
+   mit Messing-Pille hinter dem Symbol. */
+.unterleiste-punkt {
+  flex: 1;
+  max-width: 120px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--saganta-text-klein);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.unterleiste-punkt svg {
+  width: 44px;
+  height: 26px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.unterleiste-punkt.aktiv { color: var(--text); font-weight: 600; }
+.unterleiste-punkt.aktiv svg { background: var(--primary-soft); color: var(--primary); }
+
+/* ------------------------------------------------------------------ */
+/*  Saganta-Kopf                                                       */
+/* ------------------------------------------------------------------ */
+
+saganta-kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 150; }
+
+/* ------------------------------------------------------------------ */
+/*  Heute                                                              */
+/* ------------------------------------------------------------------ */
+
+.heute-karte {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text);
+  border-radius: 4px 14px 14px 4px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.heute-oberzeile {
+  font-size: var(--saganta-text-klein);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.heute-titel {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+.heute-uebungen {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 12px;
+}
+
+.heute-uebung {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--saganta-text-fein);
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.heute-uebung .ziel {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.begruendung {
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.dauerwahl { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+
+.dauerwahl button {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: var(--saganta-text-klein);
+}
+
+.dauerwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
+
+.planwarnung {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 9px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  font-size: var(--saganta-text-fein);
+}
+
+.planwarnung strong { display: block; margin-bottom: 3px; }
+
+/* ------------------------------------------------------------------ */
+/*  Plan-Editor                                                        */
+/* ------------------------------------------------------------------ */
+
+.planzeile {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.planzeile-werte {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--saganta-text-klein);
+  color: var(--text-muted);
+}
+
+.planzeile-werte input {
+  width: 48px;
+  padding: 3px 5px;
+  font-size: var(--saganta-text-klein);
+  text-align: center;
+}
+
+.tagkopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tagkopf input {
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 3px 5px;
+}
+
+.tagkopf input:focus {
+  border-color: var(--border);
+  background: var(--bg-input);
+}
+
+.wochentagwahl {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.wochentagwahl button {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: var(--saganta-text-klein);
+}
+
+.wochentagwahl button.aktiv { background: var(--primary); color: var(--auf-primary); }
+
+/* Fokus sichtbar in der Hausfarbe, nur bei Tastatur, nicht beim Tippen. */
+:focus-visible {
+  outline: 2px solid var(--saganta-focus);
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+
+/* Haken und Auswahlpunkte in Messing statt im Systemblau. */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+
+/* Kein Doppeltipp-Zoom auf Bedienelementen: das Zoomen per zwei Fingern
+   bleibt erlaubt (Lesbarkeit), nur die 300-ms-Verzögerung entfällt. */
+a, button, input, select, label { touch-action: manipulation; }
+
+/* Abstand vor jedem Abschnittstitel, der nicht ganz oben steht. Ohne ihn
+   klebte z. B. „Ziel“ auf der Profilseite am Hinweis darüber. */
+.page > h2:not(:first-child) { margin-top: 22px; }
+
+/* Leises Etikett (z. B. „ergänzt“): ohne Grundfarbe stand dunkle Schrift
+   auf dunkler Karte (1,2:1). */
+.etikett.leise { background: var(--bg-input); color: var(--text-muted); }
+
+/* Löschen als leiser Knopf: Kreuz in gedämpfter Farbe, rot erst beim
+   Darüberfahren. Ersetzt das rot gefüllte `btn-danger btn-sm` in Listen. */
+.knopf-loeschen {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: var(--saganta-text-gross);
+  line-height: 1;
+}
+.knopf-loeschen:hover { color: var(--danger); border-color: var(--danger); }
+.knopf-loeschen.klein { font-size: var(--saganta-text-mittel); }
+
+/* Eine ganze Karte als Knopf (Planliste): sieht aus wie die Karte. */
+.zeilenknopf { width: 100%; text-align: left; color: var(--text); }
+.zeilenknopf:hover { border-color: var(--border-stark); }
+
+/* „Satz gelöscht · Rückgängig“: über der unteren Leiste, 5 s lang. */
+.rueckgaengig-leiste {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--leiste-hoehe) + env(safe-area-inset-bottom) + 12px);
+  transform: translateX(-50%);
+  z-index: 160;
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 4px 16px;
+  background: var(--saganta-surface-hover);
+  border: 1px solid var(--border-stark);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  font-size: var(--saganta-text-mittel);
+}
+.rueckgaengig-leiste button {
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Diagramm-Legende in gedämpfter Textfarbe; die Farbe trägt das Symbol.
+   recharts schreibt die Linienfarbe als Inline-Stil auf den Text, bei der
+   halbtransparenten Säule ergab das 2,5:1. */
+.recharts-legend-item-text { color: var(--text-muted) !important; }
+
+/* Die Reiterleiste der Zahlen-Seite passt am Handy nicht mit vollem
+   Innenabstand in 390 px und schob die Seite um 20 px seitlich. */
+@media (max-width: 480px) {
+  .segment.breit button { padding: 6px 8px; }
+}
+
+/* Tippflächen am Handy: mindestens 44 px. Wo die Fläche sichtbar wachsen
+   darf, wächst sie; wo die Dichte zählt (Chips, Dauerwahl), wächst nur die
+   unsichtbare Trefferfläche. Am Schreibtisch bleibt alles wie es war. */
+@media (pointer: coarse) {
+  .btn-sm, .knopf-loeschen { min-height: 44px; min-width: 44px; }
+  .verweis { display: inline-flex; align-items: center; min-height: 44px; }
+  .geraet { min-height: 44px; }
+  .zeilenknopf { min-height: 48px; }
+  .schalter { min-height: 44px; }
+  .karte.flach > a { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+
+  /* Übungsliste unter dem Körpermodell: Haken, Titel und Pfeil füllen die
+     Zeile, die Zeile ist 44 px hoch. */
+  .uebungszeile { min-height: 44px; padding: 0; align-items: stretch; grid-template-columns: 44px 1fr 40px 44px; }
+  .uebungszeile > .zeilen-haken,
+  .uebungszeile > .zeilen-titel,
+  .uebungszeile > .zeilen-pfeil { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  .uebungszeile > .zeilen-titel { justify-content: center; align-items: flex-start; }
+  .uebungszeile > .anteil-balken { align-self: center; }
+  .geraet input[type="checkbox"] { width: 18px; height: 18px; }
+  .unterleiste-punkt { min-height: 56px; }
+
+  /* Der Übungsname in der Heute-Liste führt zur Übung: ganze Zeilenhöhe. */
+  .heute-uebung { align-items: center; }
+  .heute-uebung a { display: inline-flex; align-items: center; min-height: 44px; margin: -5px 0; }
+
+  .dauerwahl button,
+  .segment button,
+  .modell-knopf,
+  .gruppen-chip,
+  .wochentagwahl button,
+  .knopf-flach {
+    position: relative;
+  }
+  .dauerwahl button::after,
+  .segment button::after,
+  .modell-knopf::after,
+  .gruppen-chip::after,
+  .wochentagwahl button::after,
+  .knopf-flach::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

@@ -1,0 +1,83 @@
+services:
+  fitness:
+    build: .
+    container_name: fitness
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    ports:
+      - "127.0.0.1:8094:8000"
+    volumes:
+      - fitness-data:/app/data
+      - ${UEBUNGS_BESTAND_WIRT:-../wissen-fitness/bestand}:/app/uebungen:ro
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - DATABASE_URL=sqlite:////app/data/app.db
+      - FITNESS_UEBUNGS_BESTAND=/app/uebungen
+      - MEALPREP_BASE_URL=http://mealprep:8000
+      # Kalender, nur lesend: der Tagestyp entscheidet, ob ein Trainingstag
+      # heute selbstverstaendlich ist. `kalender` loest ueber das App-Netz auf,
+      # dasselbe, ueber das mealprep ihn schon erreicht. Ohne Token
+      # bleibt der Adapter still und die App verhaelt sich wie bisher.
+      - KALENDER_BASE_URL=${KALENDER_BASE_URL:-http://kalender:8085}
+      - KALENDER_FEED_TOKEN=${KALENDER_FEED_TOKEN:-}
+      # Trainingszeit an den Kalender (app/services/kalender_melder.py). Leer = aus.
+      - KALENDER_ZEIT_TOKEN=${KALENDER_ZEIT_TOKEN:-}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}   # aus .env (git-ignored), F1 Admin-Gate
+      # Native Apps: HS256-Backend-JWT verifizieren (aud=fitness-api). Wert aus
+      # .env (git-ignored), muss == SAGANTA_BACKEND_SECRET des auth-service sein.
+      - SAGANTA_BACKEND_SECRET=${SAGANTA_BACKEND_SECRET:-}
+      # Dieser Dienst hat KEIN env_file. Alles aus .env muss hier einzeln
+      # durchgereicht werden, sonst steht der Wert in der Datei und kommt im
+      # Container nie an. Beim Mandanten-Geheimnis waere das besonders tueckisch:
+      # das Ausrollskript meldet einen Fingerabdruck, der Dienst bliebe still im
+      # ungeprueften Zustand.
+      - FITNESS_TENANT_SECRET=${FITNESS_TENANT_SECRET:-}
+      - MEALPREP_TENANT_SECRET=${MEALPREP_TENANT_SECRET:-}
+      - TENANT_HEADER_ENFORCE=${TENANT_HEADER_ENFORCE:-1}
+      # Benachrichtigungskanal (optional, siehe app/mqtt.py). Leer = aus, und
+      # der Dienst laeuft unveraendert. Das Kennwort kommt als eingehaengte
+      # Datei (MQTT_PASSWORD_FILE), nicht als Variable.
+      - MQTT_HOST=${MQTT_HOST:-}
+      - MQTT_PORT=${MQTT_PORT:-1883}
+      - MQTT_USERNAME=${MQTT_USERNAME:-}
+      - MQTT_PASSWORD_FILE=${MQTT_PASSWORD_FILE:-}
+      # Token fuer POST /api/anstoss/pruefen. Leer = Endpunkt gesperrt.
+      - ANSTOSS_TOKEN=${ANSTOSS_TOKEN:-}
+      # Mandant fuer headerlose interne Aufrufer. Leer = niemand, fail-closed.
+      - DEFAULT_OWNER_SUB=${DEFAULT_OWNER_SUB:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2m
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
+    memswap_limit: 256m   # == deploy-Limit -> Swap aus, sauberer OOM statt Host-Thrashing
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: "0.5"
+    networks:
+      - eingang-net
+      - app-net
+
+volumes:
+  fitness-data:
+
+networks:
+  eingang-net:
+    ipam:
+      config:
+        - subnet: 10.212.1.0/24
+  app-net:
+    ipam:
+      config:
+        - subnet: 10.212.2.0/24
