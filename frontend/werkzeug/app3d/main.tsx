@@ -6,6 +6,7 @@ import '../../src/styles/warm.css';
 
 interface Daten {
   werte: Record<string, number>; faerbung: Faerbung; ausgewaehlt: string | null;
+  gruppe?: string[];
   /** Breitenfaktoren aus `/api/body/masse` (seit 0.12.0 der App); fehlt bei älteren Fassungen. */
   figur?: Record<string, number>;
 }
@@ -44,6 +45,7 @@ function Figur() {
       werte={daten.werte}
       faerbung={daten.faerbung}
       ausgewaehlt={daten.ausgewaehlt}
+      hervorgehoben={daten.gruppe}
       onMuskelKlick={(id) => window.Fitness?.muskel(id)}
       hoehe={hoehe}
       figur={daten.figur ?? null}

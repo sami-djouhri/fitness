@@ -8,10 +8,10 @@ import { hautRechnen, type HautPaket } from '../koerper/haut';
 import { bewegungFuer, LAGEN, neigungBei, type Pose } from '../koerper/bewegungen';
 import { figurSchluessel, mitFaktoren, proportionieren, type Figurfaktoren } from '../koerper/proportionen';
 
-export type Faerbung = 'frische' | 'abdeckung';
+export type Faerbung = 'muskeln' | 'frische' | 'abdeckung';
 
 interface Props {
-  /** Muskelkennung auf einen Wert zwischen 0 und 1. */
+  /** Skalenwert 0 bis 1, in der Muskelansicht ein Palettenindex. */
   werte: Record<string, number>;
   faerbung: Faerbung;
   ausgewaehlt?: string | null;
@@ -51,6 +51,10 @@ interface Props {
 // Warmes Schwarz wie die übrigen Saganta-Apps: die Haut ein warmer Stein,
 // Muskeln ohne Wert eine Spur heller, damit die Gliederung auch ungefärbt
 // lesbar bleibt.
+// Ruhiger Grundton und unterschiedliche Helligkeit je Muskel. Gold bleibt
+// im Auswahlmodus ausschließlich dem aktiven Ziel vorbehalten.
+const ATLAS_HAUT = new THREE.Color('#435466');
+const ATLAS = ['#acd0ce', '#76b4bb', '#88a7c3', '#b6c8dc'].map(f => new THREE.Color(f));
 const HAUT = new THREE.Color('#9a7358');
 const MUSKEL_GRUND = new THREE.Color('#a47b5f');
 /** Helligkeit der Fuge zwischen zwei Muskeln. */
@@ -230,6 +234,8 @@ interface Kamera {
   drehungY: number;
   drehungX: number;
   abstand: number;
+  x: number;
+  y: number;
 }
 
 /** Liegt die Figur, schaut die Kamera tiefer und tritt zurück. */
@@ -299,7 +305,7 @@ function KoerpermodellBuehne({
 
   // Ziel und Ist der Kamera: gezogen wird am Ziel, die Kamera folgt weich.
   const ziel = useRef<Kamera>({
-    drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, abstand: STANDARDABSTAND,
+    drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, x: 0, y: 0, abstand: STANDARDABSTAND,
   });
   const ist = useRef<Kamera>({ ...ziel.current });
   const gezeichnetRef = useRef(onGezeichnet);
@@ -308,11 +314,11 @@ function KoerpermodellBuehne({
   const ersterBlick = useRef(true);
   useEffect(() => {
     if (ersterBlick.current) { ersterBlick.current = false; return; }
-    ziel.current = { drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, abstand: STANDARDABSTAND };
+    ziel.current = { drehungY: startDrehung * GRAD, drehungX: startNeigung * GRAD, x: 0, y: 0, abstand: STANDARDABSTAND };
     ist.current = { ...ziel.current };
   }, [startDrehung, startNeigung]);
   const zeiger = useRef({
-    unten: false, letzteX: 0, letzteY: 0, bewegt: 0, startAbstand: 0,
+    unten: false, letzteX: 0, letzteY: 0, bewegt: 0, startAbstand: 0, mitteX: 0, mitteY: 0,
     schwungY: 0, schwungX: 0,
   });
 
@@ -500,6 +506,8 @@ function KoerpermodellBuehne({
       z.drehungX = Math.max(-1.1, Math.min(1.1, z.drehungX));
       k.drehungY += (z.drehungY - k.drehungY) * 0.2;
       k.drehungX += (z.drehungX - k.drehungX) * 0.2;
+      k.x += (z.x - k.x) * 0.2;
+      k.y += (z.y - k.y) * 0.2;
       k.abstand += (z.abstand - k.abstand) * 0.2;
 
       // Bewegung, falls ein Muster gesetzt ist.
@@ -518,14 +526,17 @@ function KoerpermodellBuehne({
       faktor = fest ? zielFaktor : faktor + (zielFaktor - faktor) * 0.12;
       const d = k.abstand * faktor;
 
+      // Seitlicher Ausschnitt folgt der Blickrichtung beim Drehen.
+      const x = k.x * Math.cos(k.drehungY);
+      const tiefe = -k.x * Math.sin(k.drehungY);
       kamera.position.set(
-        d * Math.cos(k.drehungX) * Math.sin(k.drehungY),
-        blickY + d * Math.sin(k.drehungX),
-        d * Math.cos(k.drehungX) * Math.cos(k.drehungY),
+        x + d * Math.cos(k.drehungX) * Math.sin(k.drehungY),
+        blickY + k.y + d * Math.sin(k.drehungX),
+        tiefe + d * Math.cos(k.drehungX) * Math.cos(k.drehungY),
       );
       // Auf die Mitte der Figur schauen, nicht auf den Ursprung: sonst sitzt
       // sie außermittig im Rahmen und wird an einem Ende abgeschnitten.
-      kamera.lookAt(0, blickY, 0);
+      kamera.lookAt(x, blickY + k.y, tiefe);
 
       if (bew) {
         const t = ((performance.now() - uhrStart) % (bew.dauer * 2)) / bew.dauer;
@@ -620,10 +631,17 @@ function KoerpermodellBuehne({
       let f = jeMuskel.get(id);
       if (f) return f;
       const wert = werte[id];
-      f = wert === undefined || wert === null ? MUSKEL_GRUND.clone() : ausSkala(skala, wert);
-      if (ausgewaehlt === id) f.lerp(AUSWAHL, 0.6);
-      else if (hervor.has(id)) f.lerp(HERVOR, 0.4);
-      else if (ueberfahren === id) f.lerp(WEISS, 0.2);
+      if (faerbung === 'muskeln') {
+        const index = Number.isFinite(wert) ? Math.abs(Math.trunc(wert)) % ATLAS.length : 0;
+        f = ATLAS[index].clone();
+        if (ausgewaehlt === id || hervor.has(id)) f.copy(AUSWAHL);
+        else if (ausgewaehlt || hervor.size) f.multiplyScalar(0.52);
+      } else {
+        f = wert == null ? MUSKEL_GRUND.clone() : ausSkala(skala, wert);
+        if (ausgewaehlt === id) f.lerp(AUSWAHL, 0.6);
+        else if (hervor.has(id)) f.lerp(HERVOR, 0.4);
+        else if (ueberfahren === id) f.lerp(WEISS, 0.2);
+      }
       jeMuskel.set(id, f);
       return f;
     };
@@ -632,7 +650,7 @@ function KoerpermodellBuehne({
       const roh = h.roh;
       for (let i = 0; i < h.muskel.length; i++) {
         const id = h.muskel[i];
-        const f = id ? farbeFuer(id) : HAUT;
+        const f = id ? farbeFuer(id) : faerbung === 'muskeln' ? ATLAS_HAUT : HAUT;
         roh[i * 3] = f.r;
         roh[i * 3 + 1] = f.g;
         roh[i * 3 + 2] = f.b;
@@ -654,7 +672,9 @@ function KoerpermodellBuehne({
           b += roh[x * 3 + 2];
           zahl++;
         }
-        const dunkel = (1 - (1 - FUGE) * Math.min(1, h.fuge[i])) / zahl;
+        const dunkel = (faerbung === 'muskeln'
+          ? 1 - 0.88 * Math.min(1, h.fuge[i] * 1.65)
+          : 1 - (1 - FUGE) * Math.min(1, h.fuge[i])) / zahl;
         a[i * 3] = r * dunkel;
         a[i * 3 + 1] = g * dunkel;
         a[i * 3 + 2] = b * dunkel;
@@ -685,11 +705,24 @@ function KoerpermodellBuehne({
     if (!teil) return null;
     // Der Muskel der nächstgelegenen Ecke des getroffenen Dreiecks.
     const { a, b, c } = schnitt.face;
-    return teil.muskel[a] ?? teil.muskel[b] ?? teil.muskel[c] ?? null;
+    const punktLokal = teil.mesh.worldToLocal(schnitt.point.clone());
+    const distanz = (i: number) => new THREE.Vector3()
+      .fromBufferAttribute(teil.mesh.geometry.attributes.position, i).distanceToSquared(punktLokal);
+    // An der Hautkante kann die nächste Ecke bereits außerhalb liegen.
+    for (const i of [a, b, c].sort((i, j) => distanz(i) - distanz(j))) {
+      if (teil.muskel[i]) return teil.muskel[i];
+    }
+    return null;
   }, []);
 
   const beiZeigerRunter = (ev: React.PointerEvent) => {
     const p = zeiger.current;
+    if (!ev.isPrimary) {
+      p.unten = false;
+      p.bewegt = Infinity;
+      p.schwungX = p.schwungY = 0;
+      return;
+    }
     p.unten = true;
     p.letzteX = ev.clientX;
     p.letzteY = ev.clientY;
@@ -721,39 +754,59 @@ function KoerpermodellBuehne({
     }
   };
 
+  const letzterTipp = useRef<string | null>(null);
   const beiZeigerHoch = (ev: React.PointerEvent) => {
     const p = zeiger.current;
+    if (!p.unten || !ev.isPrimary) return;
     p.unten = false;
     // Unter zehn Pixel Bewegung war es ein Antippen, kein Drehen.
     if (p.bewegt < 10) {
       p.schwungY = 0;
       p.schwungX = 0;
       const id = treffer(ev);
-      if (id && onMuskelKlick) onMuskelKlick(id);
+      if (id && onMuskelKlick) {
+        letzterTipp.current = id;
+        onMuskelKlick(id);
+      }
     }
+  };
+
+  // Den Punkt zwischen den Fingern beim Skalieren festhalten. Gleicher
+  // Fingerabstand verschiebt nur den Ausschnitt, etwa vom Knie zur Wade.
+  const zoom = (faktor: number, x = 0, y = 0, dx = 0, dy = 0) => {
+    const z = ziel.current;
+    const hoehe = behaelterRef.current?.clientHeight;
+    if (!hoehe) return;
+    const neu = Math.max(6, Math.min(STANDARDABSTAND, z.abstand * faktor));
+    const skala = 2 * Math.tan(FOV * GRAD / 2) / hoehe;
+    const rand = 1 - neu / STANDARDABSTAND;
+    const begrenze = (v: number, max: number) => THREE.MathUtils.clamp(v, -max * rand, max * rand);
+    z.x = begrenze(z.x + (x * (z.abstand - neu) - dx * z.abstand) * skala, 5);
+    z.y = begrenze(z.y - (y * (z.abstand - neu) - dy * z.abstand) * skala, 9);
+    z.abstand = neu;
   };
 
   const beiRad = (ev: React.WheelEvent) => {
-    const z = ziel.current;
-    z.abstand = Math.max(12, Math.min(60, z.abstand + ev.deltaY * 0.03));
+    const r = ev.currentTarget.getBoundingClientRect();
+    zoom(Math.exp(ev.deltaY * 0.002), ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
   };
 
-  // Zwei Finger zum Zoomen.
   const beiBeruehrung = (ev: React.TouchEvent) => {
-    if (ev.touches.length !== 2) return;
+    const p = zeiger.current;
+    if (ev.touches.length !== 2) { p.startAbstand = 0; return; }
+    p.unten = false;
+    p.schwungX = p.schwungY = 0;
     const [a, b] = [ev.touches[0], ev.touches[1]];
     const abstand = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    const p = zeiger.current;
-    if (ev.type === 'touchstart') {
-      p.startAbstand = abstand;
-      return;
+    const r = ev.currentTarget.getBoundingClientRect();
+    const x = (a.clientX + b.clientX - r.width) / 2 - r.left;
+    const y = (a.clientY + b.clientY - r.height) / 2 - r.top;
+    if (ev.type === 'touchmove' && p.startAbstand && abstand) {
+      zoom(p.startAbstand / abstand, x, y, x - p.mitteX, y - p.mitteY);
     }
-    if (p.startAbstand > 0) {
-      const faktor = p.startAbstand / abstand;
-      const z = ziel.current;
-      z.abstand = Math.max(12, Math.min(60, z.abstand * (1 + (faktor - 1) * 0.25)));
-      p.startAbstand = abstand;
-    }
+    p.mitteX = x;
+    p.mitteY = y;
+    p.startAbstand = abstand;
   };
 
   const ansicht = (drehungY: number) => {
@@ -762,17 +815,22 @@ function KoerpermodellBuehne({
     zeiger.current.schwungX = 0;
     z.drehungY = winkelZiel(z.drehungY, drehungY);
     z.drehungX = 0.05;
+    z.x = z.y = 0;
     z.abstand = STANDARDABSTAND;
   };
 
   useEffect(() => {
-    if (!ausgewaehlt || nurBuehne) return;
+    const id = ausgewaehlt ?? (ohneLeiste ? hervorgehoben?.[0] : null);
+    const getippt = letzterTipp.current;
+    letzterTipp.current = null;
+    if (!id || nurBuehne) return;
     const z = ziel.current;
-    const blick = blickAuf(ausgewaehlt, z.drehungY);
-    if (blick === null) return;
-    zeiger.current.schwungY = 0;
-    z.drehungY = winkelZiel(z.drehungY, blick);
-  }, [ausgewaehlt, nurBuehne]);
+    // Ein Tipp bleibt im Ausschnitt. Bei Wechsel per Liste kann das Ziel
+    // auf der anderen Körperseite oder weit außerhalb des Bildes liegen.
+    if (z.abstand < STANDARDABSTAND && ausgewaehlt === getippt && getippt) return;
+    const blick = blickAuf(id, z.drehungY);
+    ansicht(blick ?? z.drehungY);
+  }, [ausgewaehlt, nurBuehne, ohneLeiste, ohneLeiste ? hervorgehoben?.[0] : null]);
 
   if (fehler) {
     return <div className="modell-fehler">{fehler}</div>;
@@ -787,12 +845,19 @@ function KoerpermodellBuehne({
         onPointerDown={beiZeigerRunter}
         onPointerMove={beiZeigerBewegung}
         onPointerUp={beiZeigerHoch}
+        onPointerCancel={() => { zeiger.current.unten = false; zeiger.current.startAbstand = 0; }}
         onPointerLeave={() => { zeiger.current.unten = false; setUeberfahren(null); }}
         onWheel={beiRad}
         onTouchStart={beiBeruehrung}
         onTouchMove={beiBeruehrung}
         onTouchEnd={() => { zeiger.current.startAbstand = 0; }}
       />
+      {ohneLeiste && !nurBuehne && <div className="figur-werkzeuge" role="group" aria-label="Kamera">
+        <button aria-label="Vergrößern" onClick={() => zoom(0.67)}>+</button>
+        <button aria-label="Verkleinern" onClick={() => zoom(1.5)}>−</button>
+        <button aria-label="Ganze Figur von vorne" onClick={() => ansicht(0)}>Vorn</button>
+        <button aria-label="Ganze Figur von hinten" onClick={() => ansicht(Math.PI)}>Hinten</button>
+      </div>}
       {!nurBuehne && !ohneLeiste && <div className="koerpermodell-hilfe">
         <span>Ziehen dreht, zwei Finger zoomen</span>
         <div className="modell-ansichten" role="group" aria-label="Ansicht">
